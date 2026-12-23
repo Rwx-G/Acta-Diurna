@@ -42,10 +42,10 @@
 		<Report {view} mode="slide" assetBase={`/r/${params.token}/assets`} />
 	{/key}
 {:else if data.state === 'verified'}
-	<div class="render-error" role="alert">
+	<main class="render-error">
 		<h1>This report cannot be displayed</h1>
 		<p>Its stored format is not one this version can render.</p>
-	</div>
+	</main>
 {:else}
 	<VerifyCard state={cardState} />
 {/if}

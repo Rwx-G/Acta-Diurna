@@ -212,4 +212,27 @@ describe('TableBlock changes since the previous issue', () => {
 		expect(cells[1].querySelector('.cell-change')).toBeNull();
 		expect(container.textContent).toContain('Changes are against the previous issue.');
 	});
+
+	it('shows the change of a linked first cell, and says so when nothing moved', () => {
+		const block = plainTable({
+			columns: [
+				{ key: 'count', label: 'Count', showChange: true },
+				{ key: 'name', label: 'Name' }
+			],
+			rows: [{ name: 'Core', count: 5 }],
+			rowLinks: ['core-detail'],
+			priorValues: [{ count: 5 }]
+		});
+		const { container } = render(TableBlock, { block });
+		const cell = container.querySelector('tbody td');
+		expect(cell?.querySelector('a.row-link')?.textContent?.trim()).toBe('5');
+		expect(cell?.querySelector('.cell-change')?.textContent).toContain('no change');
+	});
+
+	it('aligns figures under their header, including those a CSV brought in as text', () => {
+		const block = plainTable({ rows: [{ name: 'Alpha', count: '3' }, { name: 'Beta' }] });
+		const { container } = render(TableBlock, { block });
+		expect(container.querySelector('th.numeric')?.textContent?.trim()).toBe('Count');
+		expect(container.querySelectorAll('td.numeric')).toHaveLength(2);
+	});
 });

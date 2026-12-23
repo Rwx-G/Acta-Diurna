@@ -22,7 +22,7 @@
 	<meta name="robots" content="noindex, nofollow" />
 </svelte:head>
 
-<div class="neutral">
+<main class="neutral">
 	<div class="card" role="region" aria-label="This link is not available">
 		<p class="wordmark">ACTA DIURNA</p>
 		<h1>This link is not available</h1>
@@ -31,7 +31,7 @@
 			one.
 		</p>
 	</div>
-</div>
+</main>
 
 <style>
 	.neutral {

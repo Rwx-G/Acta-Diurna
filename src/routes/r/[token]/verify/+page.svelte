@@ -30,7 +30,7 @@
 	<meta name="robots" content="noindex, nofollow" />
 </svelte:head>
 
-<div class="gateway">
+<main class="gateway">
 	<div class="card" role="region" aria-label="Confirm to read this report">
 		<p class="wordmark">ACTA DIURNA</p>
 		{#if data.state === 'confirm'}
@@ -48,7 +48,7 @@
 			<a class="action" href={sharePath}>Request a new link</a>
 		{/if}
 	</div>
-</div>
+</main>
 
 <style>
 	.gateway {

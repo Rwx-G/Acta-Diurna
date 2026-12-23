@@ -37,8 +37,8 @@
 	// straight off the validated document here - this component does NO computation
 	// and never sees the prior issue's data, only the baked delta.
 	//
-	// Accessible by more than colour (NFR14): an explicit direction glyph AND the
-	// signed figure carry the movement, with a visually-hidden word ("up"/"down"/"no
+	// No colour: green for a rising count of incidents would tell the reader the opposite
+	// of the truth. An explicit direction glyph AND the signed figure carry the movement, with a visually-hidden word ("up"/"down"/"no
 	// change") for assistive tech. When the binding carries no `delta` (a first issue,
 	// no comparable prior value, a non-numeric value) the indicator is OMITTED
 	// entirely - never a placeholder or a misleading zero.
@@ -76,19 +76,10 @@
 		font-size: var(--text-xs);
 	}
 
-	.kpi-delta-up .glyph,
-	.kpi-delta-up .figure {
-		color: var(--report-trend-up);
-	}
-
-	.kpi-delta-down .glyph,
-	.kpi-delta-down .figure {
-		color: var(--report-trend-down);
-	}
-
 	.figure {
 		font-variant-numeric: tabular-nums;
 		font-weight: 600;
+		color: var(--report-text);
 	}
 
 	.baseline {
