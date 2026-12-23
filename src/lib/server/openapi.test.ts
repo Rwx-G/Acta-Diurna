@@ -54,6 +54,7 @@ describe('buildOpenApiDocument (D8)', () => {
 				'/reports/generate/outline',
 				'/reports/generate/fill',
 				'/whoami',
+				'/assets',
 				'/data-sets',
 				'/schema'
 			].sort()

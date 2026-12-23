@@ -680,6 +680,58 @@ export function buildOpenApiDocument(): Record<string, unknown> {
 					}
 				}
 			},
+			'/assets': {
+				post: {
+					summary: 'Upload an image',
+					operationId: 'uploadAsset',
+					description:
+						'Stores the raw request body as an image and returns its id, to use as the `assetId` of an image block. The type is detected from the bytes (PNG, JPEG, GIF or WebP), not from `Content-Type`. The limit is 10 MB.',
+					parameters: [
+						{
+							name: 'X-Filename',
+							in: 'header',
+							required: false,
+							description: 'A percent-encoded label for the image (metadata only).',
+							schema: { type: 'string' }
+						}
+					],
+					requestBody: {
+						required: true,
+						description: 'The raw image bytes.',
+						content: { 'image/*': { schema: { type: 'string', format: 'binary' } } }
+					},
+					responses: {
+						'201': {
+							description: 'The stored image.',
+							content: {
+								'application/json': {
+									schema: {
+										type: 'object',
+										required: ['asset'],
+										properties: {
+											asset: {
+												type: 'object',
+												required: ['id', 'filename', 'mimeType', 'byteSize', 'createdAt'],
+												properties: {
+													id: { type: 'string', format: 'uuid' },
+													filename: { type: 'string' },
+													mimeType: { type: 'string' },
+													byteSize: { type: 'integer' },
+													createdAt: { type: 'string', format: 'date-time' }
+												}
+											}
+										}
+									}
+								}
+							}
+						},
+						'400': problemResponse('The request body is empty.'),
+						'401': UNAUTHORIZED,
+						'413': problemResponse('The image exceeds the 10 MB limit.'),
+						'415': problemResponse('The bytes are not a supported image.')
+					}
+				}
+			},
 			'/schema': {
 				get: {
 					summary: 'Fetch the published document schema',
