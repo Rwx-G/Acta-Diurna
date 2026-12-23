@@ -1,7 +1,7 @@
 services:
   app:
     # The published image of this version; `--build` makes one from the sources instead.
-    image: ghcr.io/rwx-g/acta-diurna:0.18.0
+    image: ghcr.io/rwx-g/acta-diurna:0.19.0
     build: .
     # Permanent boot failures (bad env, failed migration) must stop, not loop silently.
     restart: on-failure:5

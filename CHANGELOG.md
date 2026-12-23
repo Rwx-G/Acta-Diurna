@@ -4,6 +4,8 @@ All notable changes to Acta Diurna are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-23
+
 ### Added
 
 - **Installation without a build.** `docker compose up -d` downloads the published image, for Intel, AMD and ARM machines. Add `--build` to run your own changes. (Romain G.)
