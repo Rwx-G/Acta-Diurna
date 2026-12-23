@@ -33,7 +33,7 @@ describe('ReaderWidthControl', () => {
 			onChange: vi.fn()
 		});
 
-		await expect.element(getByRole('button', { name: 'Reader width (Full width)' })).toBeVisible();
+		await expect.element(getByRole('button', { name: 'Reader width Full width' })).toBeVisible();
 		await open(container);
 		await expect.element(getByRole('group', { name: 'Reader width', exact: true })).toBeVisible();
 	});
@@ -44,7 +44,7 @@ describe('ReaderWidthControl', () => {
 			editable: true,
 			onChange: vi.fn()
 		});
-		await expect.element(getByRole('button', { name: 'Reader width (1280 px)' })).toBeVisible();
+		await expect.element(getByRole('button', { name: 'Reader width 1280 px' })).toBeVisible();
 	});
 
 	it('switches to a fixed width with a sensible default', async () => {
@@ -131,6 +131,6 @@ describe('ReaderWidthControl', () => {
 			editable: false,
 			onChange: vi.fn()
 		});
-		await expect.element(getByRole('button', { name: /Reader width/ })).toBeDisabled();
+		await expect.element(getByRole('button', { name: /Reader width/i })).toBeDisabled();
 	});
 });

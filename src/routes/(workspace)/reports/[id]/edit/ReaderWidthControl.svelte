@@ -95,13 +95,12 @@
 		bind:ref={toggleButton}
 		class="width-trigger"
 		variant="secondary"
-		aria-label={`Reader width (${triggerLabel})`}
 		aria-expanded={open}
 		aria-haspopup="true"
 		disabled={!editable}
 		onclick={() => (open = !open)}
 	>
-		<span class="trigger-key">Width</span>
+		<span class="trigger-key"><span class="sr-only">Reader</span> Width</span>
 		<span class="trigger-value">{triggerLabel}</span>
 		<span class="trigger-caret" aria-hidden="true"><UiIcon name="chevron-down" /></span>
 	</Button>

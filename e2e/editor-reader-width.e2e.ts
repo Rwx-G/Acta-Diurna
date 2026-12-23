@@ -26,7 +26,7 @@ test('sets a fixed reader width that persists and caps the /view render', async 
 	await expect(page.getByText('Saved at', { exact: false })).toBeVisible();
 
 	await page.goto(editPath);
-	await expect(page.getByRole('button', { name: 'Reader width (1080 px)' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Reader width 1080 px' })).toBeVisible();
 
 	// The reader view caps the report column at the chosen width via --reader-width.
 	await page.goto(`/reports/${reportId}/view`);
