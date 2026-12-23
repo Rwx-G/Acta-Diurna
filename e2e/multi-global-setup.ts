@@ -37,7 +37,7 @@ import {
 // failure to start either container throws and fails the suite loudly.
 const PORT = E2E_MULTI_PORT;
 const BUILD_ENTRY = path.resolve(process.cwd(), 'build/index.js');
-const MAILPIT_IMAGE = 'axllent/mailpit:v1.27';
+const MAILPIT_IMAGE = 'axllent/mailpit:v1.35';
 
 /**
  * Seeds the published fixture report with a NULL owner. The app's boot inheritance
