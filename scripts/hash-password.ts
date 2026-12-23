@@ -2,7 +2,7 @@
  * Prints the argon2id PHC hash to put in the AUTHOR_PASSWORD_HASH env
  * variable. Run `pnpm auth:hash` and type the password at the hidden prompt
  * (preferred), or `pnpm auth:hash -- <password>` as a fallback (requires
- * Node >= 22.18 for native type stripping; the repo pins Node 22 via `.nvmrc`).
+ * a Node with native type stripping; the repo pins its version in `.nvmrc`).
  *
  * The hash contains `$` characters: wrap the value in single quotes in the
  * env file so docker compose does not try to interpolate it.

@@ -1,7 +1,7 @@
 /**
  * Writes the published document JSON Schema to `static/schema/v1.json`.
- * Run via `pnpm schema:export` (requires Node >= 22.18 for native type
- * stripping; the repo pins Node 22 via `.nvmrc`).
+ * Run via `pnpm schema:export` (requires a Node with native type
+ * stripping; the repo pins its version in `.nvmrc`).
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';

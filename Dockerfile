@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1
 
 # ---- Build stage -------------------------------------------------------------
-# node:22-alpine = Node 22.24.0 at pin time
-FROM node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS build
+# node:24-alpine = Node 24.24.0 at pin time
+FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS build
 
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
     npm_config_store_dir=/pnpm/store
@@ -26,8 +26,8 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm prune --prod
 
 # ---- Runtime stage -----------------------------------------------------------
-# node:22-alpine = Node 22.24.0 at pin time
-FROM node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+# node:24-alpine = Node 24.24.0 at pin time
+FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
 
 # Patch OS packages (openssl/libssl3/libcrypto3 and friends) to the latest
 # alpine point releases so the shipped image carries no fixed HIGH/CRITICAL CVE
