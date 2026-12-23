@@ -6,19 +6,20 @@ One weekly report, from the editor to its readers. The data is invented.
 ## The report, as readers see it
 
 A report opens in the browser, with nothing to install. The author chose to start this one
-with a summary of what changed. The total was filled from a CSV file, and its change since
-the previous issue was worked out when the report was published.
+with a summary of what changed since the previous issue. The key figures and the trend
+follow.
 
 <p align="center">
-  <img src="screenshots/reader-cover.png" alt="Summary of the changes since the previous issue, then the title Operations report, week 25, and a figure with its change" width="100%"><br>
+  <img src="screenshots/reader-cover.png" alt="Summary of the changes since the previous issue, then the title Operations report, week 25, and four key figures above a line chart" width="100%"><br>
   <em>The opening of a report</em>
 </p>
 
 Tables show how each figure moved. Teams are recognised by their name, so a team that
-changed place is still compared with itself.
+changed place is still compared with itself. The colours of the states are declared once for
+the whole report.
 
 <p align="center">
-  <img src="screenshots/reader-table.png" alt="Table of open items by team, with the change since the previous issue under each number, above a bar chart" width="100%"><br>
+  <img src="screenshots/reader-table.png" alt="Table of open items by team, with the change since the previous issue under each number and a coloured state, above a bar chart" width="100%"><br>
   <em>A table and a chart, filled from the same file</em>
 </p>
 

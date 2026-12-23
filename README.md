@@ -23,7 +23,7 @@ Acta Diurna replaces the slide deck for recurring reports. A report is one versi
 You write reports in the browser, through the REST API, or by letting an AI agent do it over MCP. All three go through the same validation. *Acta Diurna* were the daily public gazettes of ancient Rome.
 
 <p align="center">
-  <img src="docs/screenshots/reader-table.png" alt="A report section in the browser: a table with the change since the previous issue under each number, above a bar chart" width="100%"><br>
+  <img src="docs/screenshots/hero.png" alt="A weekly operations report in a browser window, with four key figures and a line chart, and the same report on a phone with a table and a bar chart" width="100%"><br>
   <em>A report, as its readers see it. <a href="docs/tour.md">More screenshots</a></em>
 </p>
 
