@@ -68,7 +68,7 @@ function emailDomain(email: string): string {
 	return email.slice(email.lastIndexOf('@') + 1).toLowerCase();
 }
 
-const envSchema = z
+export const envSchema = z
 	.object({
 		NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
 		DATABASE_URL: z
@@ -240,16 +240,9 @@ const envSchema = z
 		// All-or-nothing SMTP: if any SMTP_* var is present, the relay essentials
 		// (host, port, from) must all be present so a half-configured relay never
 		// reaches send time. User/password are optional (some relays accept
-		// unauthenticated localhost submission); TLS mode defaults at the mailer.
-		const smtpKeys = [
-			'SMTP_HOST',
-			'SMTP_PORT',
-			'SMTP_USER',
-			'SMTP_PASSWORD',
-			'SMTP_FROM',
-			'SMTP_FROM_NAME',
-			'SMTP_TLS_MODE'
-		] as const;
+		// unauthenticated localhost submission). The TLS mode and the sender name
+		// only qualify a relay: a template that prefills them configures nothing.
+		const smtpKeys = ['SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASSWORD', 'SMTP_FROM'] as const;
 		const anySmtp = smtpKeys.some((key) => env[key] !== undefined);
 		if (anySmtp) {
 			for (const key of ['SMTP_HOST', 'SMTP_PORT', 'SMTP_FROM'] as const) {
@@ -257,7 +250,7 @@ const envSchema = z
 					ctx.addIssue({
 						code: 'custom',
 						path: [key],
-						message: 'required when any SMTP_* variable is set (relay is half-configured)'
+						message: 'required when an SMTP relay is configured (relay is half-configured)'
 					});
 				}
 			}

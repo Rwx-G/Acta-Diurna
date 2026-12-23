@@ -70,9 +70,25 @@ docker compose --profile proxy up -d --build
 
 Caddy provisions a certificate for `CADDY_DOMAIN`, overwrites any client-supplied
 `X-Forwarded-For` with the real peer IP (see `Caddyfile`), and proxies to the app
-on the internal network. Do not also publish the app port to the public network
-when you run this profile. If you already operate nginx, Traefik, or another
+on the internal network. The app port itself is published on `127.0.0.1` only
+(`BIND_ADDRESS`); keep it that way with this profile, because a client reaching
+the app around the proxy could forge its address. Set `BIND_ADDRESS=0.0.0.0` only
+when a proxy on another host forwards to this one, and restrict the port to that
+proxy with a firewall. If you already operate nginx, Traefik, or another
 ingress, skip the profile and use the manual snippets below instead.
+
+### Trying it locally with TLS and a mail double
+
+`docker-compose.dev.yml` adds Mailpit, which captures every message instead of
+sending it. With `CADDY_DOMAIN=localhost`, Caddy issues a certificate from its own
+local authority, so the whole multi-author flow can be rehearsed on one machine:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml --profile proxy up -d --build
+```
+
+Captured mail is at `http://localhost:8025`. The settings to use are listed at the
+top of `docker-compose.dev.yml`. Never run this file on a public host.
 
 ### nginx
 

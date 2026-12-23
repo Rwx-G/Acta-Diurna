@@ -1,0 +1,24 @@
+# Local development and evaluation only: never on a public host.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db mailpit
+#
+# publishes the database on loopback for `pnpm dev` and starts Mailpit, an SMTP
+# double that captures every message at http://localhost:8025. To try the
+# multi-author mode, set in .env:
+#   SMTP_HOST=mailpit (or localhost for `pnpm dev`), SMTP_PORT=1025,
+#   SMTP_TLS_MODE=none, SMTP_FROM, AUTHOR_EMAIL_DOMAIN, INITIAL_OWNER_EMAIL
+services:
+  db:
+    ports:
+      - '127.0.0.1:${DEV_DB_PORT:-5432}:5432'
+
+  mailpit:
+    image: axllent/mailpit:v1.27
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:1025:1025'
+      - '127.0.0.1:${DEV_MAIL_PORT:-8025}:8025'
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

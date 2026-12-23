@@ -6,6 +6,7 @@
 # a fresh per-IP rate-limit bucket. Pair it with ADDRESS_HEADER=x-forwarded-for and
 # ORIGIN=https://<domain> in the app environment so adapter-node reads this value.
 {$CADDY_DOMAIN} {
+	encode zstd gzip
 	reverse_proxy app:3000 {
 		header_up X-Forwarded-For {remote_host}
 		header_up X-Forwarded-Proto https

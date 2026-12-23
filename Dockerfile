@@ -63,6 +63,11 @@ COPY --from=build /app/build ./build
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/package.json ./package.json
 COPY drizzle/ drizzle/
+# Operator helpers run with `docker compose run` / `exec`, so installing the
+# product never requires Node on the host.
+COPY scripts/hash-password.ts scripts/smtp-test.ts scripts/
+# smtp-test validates its settings with the same schema as the app.
+COPY src/lib/server/env.ts src/lib/server/env.ts
 
 USER 10001
 EXPOSE 3000

@@ -35,5 +35,5 @@ LICENSE
 
 # Docker files themselves
 Dockerfile
-docker-compose.yml
+docker-compose*.yml
 .dockerignore
