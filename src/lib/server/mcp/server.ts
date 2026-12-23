@@ -24,7 +24,8 @@ import {
 	publishReportTool,
 	pushDataSetTool,
 	unpublishReportTool,
-	updateReportTool
+	updateReportTool,
+	uploadImageTool
 } from '$lib/server/mcp/tools';
 
 // A permissive document shape: the SERVICE's validateDocument is the real
@@ -73,7 +74,8 @@ export function buildMcpServer(scope: AuthorScope): McpServer {
 				'and examples (get_schema), list skeletons and reports and read a single report ' +
 				'to orient, then author with create_report / update_report / publish_report / ' +
 				'unpublish_report / delete_report. Push CSV or JSON data onto a draft report and ' +
-				'auto-rebind its blocks with push_data_set. To author with AI, call generate_outline ' +
+				'auto-rebind its blocks with push_data_set. Store a picture with upload_image and put the ' +
+				'returned id in an image block. To author with AI, call generate_outline ' +
 				'to get a proposed outline plus its hash, review and (if needed) edit it, then call ' +
 				'generate_report with the approved outline and that hash to fill a schema-valid draft ' +
 				'(AI generation must be configured and enabled on the instance). The same service ' +
@@ -272,6 +274,22 @@ export function buildMcpServer(scope: AuthorScope): McpServer {
 			annotations: { readOnlyHint: false, idempotentHint: false, openWorldHint: false }
 		},
 		(input) => pushDataSetTool(input, scope)
+	);
+
+	server.registerTool(
+		'upload_image',
+		{
+			title: 'Upload an image',
+			description:
+				'Stores a PNG, JPEG, GIF or WebP image (10 MB maximum) and returns { asset }. Use ' +
+				'`asset.id` as the `assetId` of an image block. SVG is refused.',
+			inputSchema: {
+				contentBase64: z.string().describe('The image file bytes, base64-encoded.'),
+				filename: z.string().max(300).optional().describe('A label for the image (metadata only).')
+			},
+			annotations: { readOnlyHint: false, idempotentHint: false, openWorldHint: false }
+		},
+		(input) => uploadImageTool(input, scope)
 	);
 
 	// Outline-first generation tools (item 18: the FR32 parity of the workspace

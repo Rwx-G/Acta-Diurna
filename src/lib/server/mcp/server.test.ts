@@ -100,6 +100,7 @@ const WRITE_TOOLS = [
 	'unpublish_report',
 	'delete_report',
 	'push_data_set',
+	'upload_image',
 	'generate_outline',
 	'generate_report'
 ];
