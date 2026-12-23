@@ -4,6 +4,8 @@ All notable changes to Acta Diurna are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-23
+
 The first published version. The history of its development, story by story, is in [docs/qa/changelog-development.md](docs/qa/changelog-development.md).
 
 ### Added
