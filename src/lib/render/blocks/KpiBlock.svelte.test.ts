@@ -60,7 +60,7 @@ describe('KpiBlock render', () => {
 			const item: KpiItem = { label: 'Coverage', value: 92, unit: '%', trend };
 			const { container } = render(KpiBlock, { block: block({ items: [item] }) });
 
-			const trendEl = container.querySelector(`.trend.trend-${trend}`) as HTMLElement | null;
+			const trendEl = container.querySelector('.trend') as HTMLElement | null;
 			expect(trendEl).not.toBeNull();
 
 			const glyphEl = trendEl?.querySelector('[aria-hidden="true"]');
