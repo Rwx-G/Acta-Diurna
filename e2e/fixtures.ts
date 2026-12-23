@@ -31,7 +31,9 @@ export {
 	CHANGE_SUMMARY_MOVEMENT_FIGURE
 } from './fixtures/change-summary.ts';
 
-export const E2E_PORT = 4173;
+// Overridable so two shards can run side by side, each with its own server,
+// container and state files (`E2E_PORT=4183 playwright test --shard=2/2`).
+export const E2E_PORT = Number(process.env.E2E_PORT ?? 4173);
 export const E2E_BASE_URL = `http://localhost:${E2E_PORT}`;
 
 /**
@@ -43,14 +45,14 @@ export const E2E_MULTI_PORT = 4273;
 export const E2E_MULTI_BASE_URL = `http://localhost:${E2E_MULTI_PORT}`;
 
 /** Where the `setup` project saves the authenticated author storage state. */
-export const AUTH_STATE = 'e2e/.auth/author.json';
+export const AUTH_STATE = `e2e/.auth/author-${E2E_PORT}.json`;
 
 /**
  * Where globalSetup writes the ephemeral testcontainer DATABASE_URL, for specs
  * that need a direct DB seam (the reader-verification spec). Gitignored with the
  * rest of `.auth/`.
  */
-export const DB_URL_FILE = 'e2e/.auth/db-url.txt';
+export const DB_URL_FILE = `e2e/.auth/db-url-${E2E_PORT}.txt`;
 
 /**
  * The multi-mode harness writes its OWN container DATABASE_URL here, kept separate

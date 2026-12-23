@@ -17,6 +17,7 @@
  * never leaked as a tool result. Auth failure is NOT a tool result: it is the
  * transport-level 401 the `apiAuth` hook returns before the route runs.
  */
+import { storeAsset } from '$lib/server/assets';
 import type { AuthorScope } from '$lib/server/authors';
 import {
 	createReport,
@@ -268,6 +269,19 @@ export function pushDataSetTool(
 			diagnostics: result.diagnostics,
 			summary: result.summary,
 			rebound: result.rebound
+		});
+	});
+}
+
+/** Stores a base64 image through the same service as `POST /api/v1/assets`. */
+export function uploadImageTool(
+	input: { contentBase64: string; filename?: string },
+	scope: AuthorScope
+): Promise<McpToolResult> {
+	return withProblemMapping(async () => {
+		const bytes = Buffer.from(input.contentBase64, 'base64');
+		return jsonResult({
+			asset: await storeAsset({ bytes, filename: input.filename ?? 'image', scope })
 		});
 	});
 }

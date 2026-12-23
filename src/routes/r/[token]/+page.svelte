@@ -9,7 +9,7 @@
 	// the neutral `sent` / `invalid` / `throttled` states. The card and the report
 	// both consume `--report-*` tokens, so the gateway is branded, not a generic
 	// auth wall (UX Flow C).
-	let { data, form }: PageProps = $props();
+	let { data, form, params }: PageProps = $props();
 
 	const view = $derived(
 		data.state === 'verified' && data.document !== null ? toReportView(data.document) : null
@@ -39,7 +39,7 @@
 
 {#if data.state === 'verified' && view !== null && data.document !== null}
 	{#key data.document}
-		<Report {view} mode="slide" />
+		<Report {view} mode="slide" assetBase={`/r/${params.token}/assets`} />
 	{/key}
 {:else if data.state === 'verified'}
 	<div class="render-error" role="alert">

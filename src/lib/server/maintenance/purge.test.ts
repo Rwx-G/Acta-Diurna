@@ -239,7 +239,11 @@ describe('runPurgeSweep (access-record retention gate)', () => {
 		// Tokens + orphan data sets always sweep; access_records is NOT touched when
 		// the retention var is unset, so the audit trail is kept indefinitely.
 		expect(whereCalls.map((call) => call.table)).not.toContain('access_records');
-		expect(whereCalls.map((call) => call.table)).toEqual(['verification_tokens', 'data_sets']);
+		expect(whereCalls.map((call) => call.table)).toEqual([
+			'verification_tokens',
+			'data_sets',
+			'assets'
+		]);
 	});
 
 	it('sweeps access_records when ACCESS_RECORD_RETENTION_DAYS is set', async () => {

@@ -20,11 +20,14 @@
 		matrixBlocks?: Map<string, ComparisonMatrixBlock>;
 		/** Resolved theme name, for scale colour resolution at render. */
 		theme?: string;
+		/** URL prefix the image blocks load from. */
+		assetBase?: string;
 		/** Optional cover snippet rendered above the first section's content. */
 		cover?: Snippet;
 	}
 
-	let { section, index, total, mode, scales, matrixBlocks, theme, cover }: Props = $props();
+	let { section, index, total, mode, scales, matrixBlocks, theme, assetBase, cover }: Props =
+		$props();
 </script>
 
 <!-- In slide mode the section is its own scroll container (content taller than
@@ -61,7 +64,7 @@
 
 		<div class="section-body">
 			{#each section.blocks as blockView (blockView.anchorId)}
-				<BlockRenderer view={blockView} {scales} {matrixBlocks} {theme} />
+				<BlockRenderer view={blockView} {scales} {matrixBlocks} {theme} {assetBase} />
 			{/each}
 		</div>
 	</div>

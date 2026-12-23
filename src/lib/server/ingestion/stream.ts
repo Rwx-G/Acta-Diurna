@@ -10,7 +10,7 @@ import { MAX_UPLOAD_BYTES } from './ingestion.ts';
 import { tooLarge } from './errors.ts';
 
 /**
- * Reads `stream` into a single `Uint8Array`, aborting at `MAX_UPLOAD_BYTES`.
+ * Reads `stream` into a single `Uint8Array`, aborting at `maxBytes`.
  *
  * Pulls chunks one at a time and sums their lengths; the moment the running
  * total exceeds the cap the reader is cancelled (so the remaining, potentially
@@ -18,7 +18,10 @@ import { tooLarge } from './errors.ts';
  * caller decides what an empty result means - this helper returns the assembled
  * bytes (zero-length when the body was empty) and does not impose a 400.
  */
-export async function readStreamToCap(stream: ReadableStream<Uint8Array>): Promise<Uint8Array> {
+export async function readStreamToCap(
+	stream: ReadableStream<Uint8Array>,
+	maxBytes: number = MAX_UPLOAD_BYTES
+): Promise<Uint8Array> {
 	const reader = stream.getReader();
 	const chunks: Uint8Array[] = [];
 	let total = 0;
@@ -28,11 +31,11 @@ export async function readStreamToCap(stream: ReadableStream<Uint8Array>): Promi
 			if (done) break;
 			if (value === undefined) continue;
 			total += value.byteLength;
-			if (total > MAX_UPLOAD_BYTES) {
+			if (total > maxBytes) {
 				// Stop AT the cap: cancel the stream so the remaining (potentially
 				// unbounded) body is never pulled into memory.
 				await reader.cancel();
-				throw tooLarge(MAX_UPLOAD_BYTES);
+				throw tooLarge(maxBytes);
 			}
 			chunks.push(value);
 		}
