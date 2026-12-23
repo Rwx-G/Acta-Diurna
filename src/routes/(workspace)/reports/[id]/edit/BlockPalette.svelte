@@ -83,10 +83,12 @@
 									}
 								}
 								class="palette-entry"
-								aria-label={`Add a ${entry.label} block`}
 								onclick={() => choose(entry.type)}
 							>
-								<span class="entry-label">{entry.label}</span>
+								<span class="entry-label">
+									<span class="sr-only">Add a</span>
+									{entry.label} <span class="sr-only">block</span>
+								</span>
 								<span class="entry-description">{entry.description}</span>
 							</Button>
 						{/each}
