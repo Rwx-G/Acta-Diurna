@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { SubmitFunction } from '$app/forms';
 	import { enhanceForm } from '#lib/ui/enhance-form.ts';
-	import { refreshAll } from '$app/navigation';
 	import Button from '#lib/ui/Button.svelte';
 	import type { Outline } from '#lib/server/ai/generate.ts';
 	import type { PageData } from './$types';
@@ -16,19 +15,25 @@
 		skeletons: PageData['skeletons'];
 		dataSets: PageData['dataSets'];
 		disabled: boolean;
+		/** The fill replaces the document, so it asserts the version the editor holds. */
+		expectedUpdatedAt: string;
+		/** Cancels the submit while the editor still has edits to save. */
+		bindingGuard: (cancel: () => void) => boolean;
+		/** Called once the filled document is stored: the editor must reload it. */
+		onFilled: () => Promise<void>;
 	}
 
-	let { skeletons, dataSets, disabled }: Props = $props();
+	let { skeletons, dataSets, disabled, expectedUpdatedAt, bindingGuard, onFilled }: Props =
+		$props();
 
 	let intent = $state('');
 	let skeletonId = $state('');
 	let dataSetId = $state('');
 
 	// The outline under review, edited in place. null = no outline yet (request
-	// stage). When the author edits any field, the approval is invalidated: the
-	// posted hash is the one the server minted for the UNEDITED outline, so a
-	// since-edited outline is rejected at fill (the re-approval AC), but we also
-	// re-request a fresh outline rather than post a knowingly stale one.
+	// stage). An edit invalidates the approval, because the hash the server minted
+	// covers the unedited outline; approving the edited one mints a new hash
+	// without another model call.
 	let outline = $state<Outline | null>(null);
 	let outlineHash = $state('');
 	let requesting = $state(false);
@@ -62,20 +67,40 @@
 		};
 	};
 
-	// Editing the outline invalidates the prior approval: clear the hash so the
-	// author must re-request (the only way to obtain a server-minted hash for the
-	// current outline). A fill posted without a matching hash is refused server-side.
 	function onOutlineEdit(): void {
 		outlineHash = '';
-		message = 'The outline changed - re-request to approve the new version.';
+		message = null;
 	}
+
+	const submitApproval: SubmitFunction = ({ formData }) => {
+		const approved = JSON.stringify(outline);
+		formData.set('outline', approved);
+		message = null;
+		return async ({ result }) => {
+			if (result.type === 'success') {
+				const payload = result.data as { generate?: { outlineHash?: string } };
+				// An edit made while the request was in flight is not covered by it.
+				if (JSON.stringify(outline) === approved) outlineHash = payload.generate?.outlineHash ?? '';
+			} else if (result.type === 'failure') {
+				const payload = result.data as { generate?: { message?: string } };
+				message = payload.generate?.message ?? 'The outline could not be approved.';
+			} else if (result.type === 'error') {
+				message = 'The outline could not be approved: the server could not be reached.';
+			}
+		};
+	};
 
 	const submitFill: SubmitFunction = ({ formData, cancel }) => {
 		if (!outline || !outlineHash) {
 			cancel();
-			message = 'Re-request the outline to approve it before generating content.';
+			message = 'Approve the outline before generating content.';
 			return;
 		}
+		if (!bindingGuard(cancel)) {
+			message = 'Saving your latest edits - try again in a moment.';
+			return;
+		}
+		formData.set('expectedUpdatedAt', expectedUpdatedAt);
 		formData.set('outline', JSON.stringify(outline));
 		formData.set('outlineHash', outlineHash);
 		formData.set('skeletonId', skeletonId);
@@ -85,10 +110,9 @@
 		return async ({ result }) => {
 			filling = false;
 			if (result.type === 'success') {
+				await onFilled();
 				stage = 'done';
 				message = 'Report generated. The editor now shows the filled draft.';
-				// Reload the editor so it renders the freshly written document.
-				await refreshAll();
 			} else if (result.type === 'failure') {
 				const payload = result.data as { generate?: { message?: string } };
 				message = payload.generate?.message ?? 'Content generation failed.';
@@ -191,11 +215,17 @@
 		{/each}
 
 		<div class="actions">
-			<form method="POST" action="?/generate-fill" {@attach enhanceForm(submitFill)}>
-				<Button type="submit" variant="primary" disabled={filling || !outlineHash}>
-					{filling ? 'Generating content...' : 'Approve outline & generate'}
-				</Button>
-			</form>
+			{#if outlineHash}
+				<form method="POST" action="?/generate-fill" {@attach enhanceForm(submitFill)}>
+					<Button type="submit" variant="primary" disabled={filling}>
+						{filling ? 'Generating content...' : 'Approve outline & generate'}
+					</Button>
+				</form>
+			{:else}
+				<form method="POST" action="?/approve-outline" {@attach enhanceForm(submitApproval)}>
+					<Button type="submit" variant="primary">Approve edited outline</Button>
+				</form>
+			{/if}
 			<Button variant="secondary" onclick={reset} disabled={filling}>Start over</Button>
 		</div>
 	{:else if stage === 'done'}

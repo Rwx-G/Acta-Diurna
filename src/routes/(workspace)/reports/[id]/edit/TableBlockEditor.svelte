@@ -56,6 +56,12 @@
 			delete row[key];
 		}
 	}
+
+	// Each cell is a live input: a bound table of thousands of rows would freeze the
+	// page if they were all rendered.
+	const ROWS_PER_PAGE = 50;
+	let visibleRows = $state(ROWS_PER_PAGE);
+	const hiddenRows = $derived(Math.max(0, (block.rows?.length ?? 0) - visibleRows));
 </script>
 
 <p class="field-label">Columns</p>
@@ -162,7 +168,7 @@
 </Button>
 
 <p class="field-label">Static rows</p>
-{#each block.rows ?? [] as row, rowIndex (rowIndex)}
+{#each (block.rows ?? []).slice(0, visibleRows) as row, rowIndex (rowIndex)}
 	<div class="field-row">
 		{#each block.columns as column (column.key)}
 			<input
@@ -220,10 +226,16 @@
 		</Button>
 	</div>
 {/each}
+{#if hiddenRows > 0}
+	<Button onclick={() => (visibleRows += ROWS_PER_PAGE)}>
+		Show more rows ({hiddenRows} hidden)
+	</Button>
+{/if}
 <Button
 	onclick={() => {
 		const row = Object.fromEntries(block.columns.map((column) => [column.key, '']));
 		(block.rows ??= []).push(row);
+		visibleRows = Math.max(visibleRows, block.rows.length);
 		onEdit();
 	}}
 >

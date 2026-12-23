@@ -1,7 +1,6 @@
-import { isHttpError, isRedirect, type ActionFailure } from '@sveltejs/kit';
+import { isHttpError, type ActionFailure } from '@sveltejs/kit';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { validateDocument, type DocumentV1, type DocumentV1Input } from '#lib/schema/index.ts';
-import { performLogout } from '#lib/server/auth/logout.ts';
 import {
 	getReport,
 	publishReport,
@@ -30,12 +29,13 @@ vi.mock('#lib/server/ingestion/index.ts', () => ({
 }));
 vi.mock('#lib/server/skeletons/skeletons.ts', () => ({ listSkeletons: vi.fn() }));
 vi.mock('#lib/server/ai/connector.ts', () => ({ isAiEnabled: vi.fn() }));
-vi.mock('#lib/server/ai/generate.ts', () => ({
+vi.mock('#lib/server/ai/generate.ts', async (importActual) => ({
+	approveOutline: (await importActual<typeof import('#lib/server/ai/generate.ts')>())
+		.approveOutline,
 	generateOutline: vi.fn(),
 	fillFromOutline: vi.fn(),
 	hashOutline: vi.fn()
 }));
-vi.mock('#lib/server/auth/logout.ts', () => ({ performLogout: vi.fn() }));
 vi.mock('#lib/server/authors/index.ts', () => ({
 	resolveAuthorScope: (authorId = '01970000-0000-7000-8000-0000000000aa') =>
 		Promise.resolve({ authorId })
@@ -51,7 +51,6 @@ const listDataSetsMock = vi.mocked(listDataSets);
 const bindBlockMock = vi.mocked(bindBlock);
 const rebindReportMock = vi.mocked(rebindReport);
 const remapFieldMock = vi.mocked(remapField);
-const logoutMock = vi.mocked(performLogout);
 const listSkeletonsMock = vi.mocked(listSkeletons);
 const isAiEnabledMock = vi.mocked(isAiEnabled);
 const generateOutlineMock = vi.mocked(generateOutline);
@@ -669,6 +668,28 @@ describe('generate-outline action (FR32 stage 1)', () => {
 	});
 });
 
+describe('approve-outline action', () => {
+	const approve = (outline: string) =>
+		actions['approve-outline'](generateEvent('approve-outline', { outline }) as never);
+
+	it('returns a hash for the edited outline without any model call', async () => {
+		const result = (await approve(JSON.stringify(sampleOutline))) as {
+			generate: { stage: string; outlineHash: string };
+		};
+
+		expect(result.generate.stage).toBe('approved');
+		expect(result.generate.outlineHash).toMatch(/^[0-9a-f]{64}$/);
+		expect(generateOutlineMock).not.toHaveBeenCalled();
+	});
+
+	it.each(['{not json', '{"title":"No sections","sections":[]}'])(
+		'refuses a misshapen outline: %s',
+		async (outline) => {
+			expect(await approve(outline)).toMatchObject({ status: 400 });
+		}
+	);
+});
+
 describe('generate-fill action (FR32 stage 2)', () => {
 	it('fills the approved outline and returns the saved timestamp', async () => {
 		fillFromOutlineMock.mockResolvedValue(
@@ -678,13 +699,16 @@ describe('generate-fill action (FR32 stage 2)', () => {
 		const result = (await actions['generate-fill'](
 			generateEvent('generate-fill', {
 				outline: JSON.stringify(sampleOutline),
-				outlineHash: 'hash-abc'
+				outlineHash: 'hash-abc',
+				expectedUpdatedAt: '2026-06-12T09:30:00.000Z'
 			})
 		)) as { generate: { stage: string; savedAt: string } };
 
 		expect(fillFromOutlineMock).toHaveBeenCalledOnce();
-		const [fillInput, , reportId] = fillFromOutlineMock.mock.calls[0];
+		const [fillInput, , reportId, expectedUpdatedAt] = fillFromOutlineMock.mock.calls[0];
 		expect(reportId).toBe(REPORT_ID);
+		// The fill replaces the whole document: it must assert the version on screen.
+		expect(expectedUpdatedAt).toEqual(new Date('2026-06-12T09:30:00.000Z'));
 		expect(fillInput.approvedHash).toBe('hash-abc');
 		expect(result.generate.stage).toBe('filled');
 		expect(result.generate.savedAt).toBe('2026-06-12T13:00:00.000Z');
@@ -876,19 +900,5 @@ describe('unpublish action', () => {
 			status: 'draft',
 			savedAt: '2026-06-12T14:30:00.000Z'
 		});
-	});
-});
-
-describe('logout action', () => {
-	it('performs the shared logout and redirects to /login', async () => {
-		try {
-			await actions.logout({ cookies: {} } as Parameters<typeof actions.logout>[0]);
-			expect.unreachable('logout must redirect');
-		} catch (thrown) {
-			expect(isRedirect(thrown) && thrown.status === 303 && thrown.location === '/login').toBe(
-				true
-			);
-		}
-		expect(logoutMock).toHaveBeenCalledExactlyOnceWith({});
 	});
 });

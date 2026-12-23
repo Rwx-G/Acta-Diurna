@@ -843,9 +843,9 @@ export function assertShareable(report: Pick<Report, 'status'>): void {
 /**
  * Publishes a draft: validates the document (a draft may be invalid, so this is
  * where the 422 surfaces; a published report is never invalid), freezes it into
- * the published snapshot with a publish timestamp, and flips the status. The
- * draft `document` is untouched, so editing after publish evolves the draft
- * while readers keep seeing the snapshot until the next publish.
+ * the published snapshot with a publish timestamp, and flips the status. A
+ * published report is read-only: editing it again goes through
+ * `unpublishToDraft`, which closes it to readers until the next publish.
  *
  * Idempotent: publishing an already-published report is a no-op success - it
  * returns the report unchanged without re-snapshotting (the snapshot is the
