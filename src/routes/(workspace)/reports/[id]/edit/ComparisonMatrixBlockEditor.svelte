@@ -9,6 +9,9 @@
 	import { resolveScaleRef } from '$lib/schema';
 	import Button from '$lib/ui/Button.svelte';
 	import UiIcon from '$lib/ui/UiIcon.svelte';
+	import FindingsPaste from './FindingsPaste.svelte';
+	import LinkTargetSelect from './LinkTargetSelect.svelte';
+	import { SOURCE_STATES, TREATMENT_STATUSES } from './findings-paste';
 	import { moveItem } from './editor-state';
 
 	// The comparison-matrix is the most complex rich block (Story 10.4): the structured
@@ -16,11 +19,8 @@
 	// scales), then per finding its category, label, severity (an entry of the severity
 	// scale), optional tag, the per-source cells (state + note, one row per sources-scale
 	// entry), and the treatment (before / after / status). Findings add / remove and
-	// reorder (move up / down). Every edit mutates the bound finding in place, so the
-	// optional `linkTo` (the Epic 11 internal-link twin) and any field this editor does
-	// not surface are PRESERVED untouched. SCOPED here: bulk paste of findings (a grid
-	// import) is explicitly DEFERRED, not silently missing - the structured per-finding
-	// authoring is the 10.4 deliverable. The block has no `binding` field (findings are
+	// reorder (move up / down), or arrive in bulk from a pasted grid. A finding can open
+	// another section (`linkTo`). The block has no `binding` field (findings are
 	// NOT routed through the 2.4 flat-CSV path). The `scales` prop is the document's
 	// scales, threaded down so the severity/source selects offer the declared entry keys.
 	interface Props {
@@ -34,22 +34,6 @@
 	const scaleOptions = $derived(scales ?? []);
 	const severityEntries = $derived(resolveScaleRef(scales, block.severityScale)?.entries ?? []);
 	const sourceEntries = $derived(resolveScaleRef(scales, block.sourceScale)?.entries ?? []);
-
-	const SOURCE_STATES: { value: SourceState; label: string }[] = [
-		{ value: 'found', label: 'Found' },
-		{ value: 'missing', label: 'Missed' },
-		{ value: 'none', label: 'Not covered' }
-	];
-
-	// Lifecycle order: a finding moves decision-required -> action -> in-progress -> done,
-	// with deferred as the parked side state.
-	const TREATMENT_STATUSES: { value: TreatmentStatus; label: string }[] = [
-		{ value: 'decision-required', label: 'Decision required' },
-		{ value: 'action', label: 'Action' },
-		{ value: 'in-progress', label: 'In progress' },
-		{ value: 'deferred', label: 'Deferred' },
-		{ value: 'done', label: 'Done' }
-	];
 
 	// Optional per-block override of the two treatment column headers. The toggle seeds
 	// BOTH labels with the current defaults so the field is never half-filled (the schema
@@ -247,6 +231,15 @@
 					}}
 					aria-label={`Finding ${findingIndex + 1} tag`}
 				/>
+				<LinkTargetSelect
+					value={finding.linkTo}
+					label={`Finding ${findingIndex + 1} internal link`}
+					onChange={(sectionId) => {
+						if (sectionId === '') delete finding.linkTo;
+						else finding.linkTo = sectionId;
+						onEdit();
+					}}
+				/>
 			</div>
 
 			<p class="field-label">Sources</p>
@@ -340,6 +333,7 @@
 	>
 		Add finding
 	</Button>
+	<FindingsPaste bind:block {severityEntries} {sourceEntries} {onEdit} />
 </div>
 
 <style>

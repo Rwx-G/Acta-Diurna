@@ -6,6 +6,8 @@
 	import Button from '$lib/ui/Button.svelte';
 	import UiIcon from '$lib/ui/UiIcon.svelte';
 	import type { EditorSelection } from './editor-types';
+	import { reorderable } from './reorder';
+	import { getEditorContext } from './editor-context';
 	import CalloutBlockEditor from './CalloutBlockEditor.svelte';
 	import CardGridBlockEditor from './CardGridBlockEditor.svelte';
 	import ChartBlockEditor from './ChartBlockEditor.svelte';
@@ -101,6 +103,13 @@
 			: null
 	);
 
+	const editor = getEditorContext();
+	const dropPosition = $derived(
+		editor.dropTarget?.kind === 'block' && editor.dropTarget.id === block.id
+			? editor.dropTarget.position
+			: undefined
+	);
+
 	function selectBlock(): void {
 		onSelect({ kind: 'block', id: block.id });
 	}
@@ -143,6 +152,8 @@
 	aria-label={`${block.type} block`}
 	tabindex="-1"
 	data-block-id={block.id}
+	data-drop={dropPosition}
+	{@attach reorderable(editor, { kind: 'block', id: block.id })}
 	onclickcapture={selectBlock}
 	onfocusin={selectBlock}
 >
@@ -158,7 +169,7 @@
 			</div>
 		</div>
 		<div class="gutter">
-			<span class="gutter-hint" aria-hidden="true"><UiIcon name="grip" /></span>
+			<span class="gutter-hint" aria-hidden="true" data-drag-handle><UiIcon name="grip" /></span>
 			<div class="controls">
 				<Button
 					class="row-control"
@@ -322,15 +333,14 @@
 		flex-shrink: 0;
 	}
 
-	/* The persistent affordance hint is a faint drag-grip glyph (replacing the bare
-	   ellipsis): it reads as "this row reorders" and sits at ink-25 at rest. It is
-	   DECORATIVE (aria-hidden) - the actual reorder is the revealed move buttons (kept
-	   in the tab order for the keyboard, NFR15); the grip is not itself a control. */
+	/* The drag handle, and the persistent hint that the card reorders. Pointer only
+	   (aria-hidden): the move buttons are the keyboard path (NFR15). */
 	.gutter-hint {
 		display: inline-flex;
 		align-items: center;
 		color: var(--color-ink-25);
 		font-size: 18px;
+		cursor: grab;
 	}
 
 	.controls {

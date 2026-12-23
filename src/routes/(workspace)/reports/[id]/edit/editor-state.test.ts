@@ -1,16 +1,31 @@
 import { describe, expect, it } from 'vitest';
-import { blockSchema, validateDocument, type BlockType, type DocumentV1Input } from '$lib/schema';
 import {
+	blockSchema,
+	validateDocument,
+	type BlockType,
+	type DocumentV1Input,
+	type Section,
+	type TableBlock
+} from '$lib/schema';
+import {
+	applyDrop,
 	applyNarrativeFields,
 	blockPaletteEntries,
 	groupErrorsByLocation,
 	humanizePath,
+	isSectionLinked,
 	moveItem,
+	moveTableRow,
 	newBlock,
+	newDetailPage,
 	newRun,
 	newSection,
 	optimisticDocumentIssues,
+	removeTableRow,
+	sectionPlacement,
 	setRunLink,
+	setSectionPlacement,
+	setTableRowLink,
 	toggleRunMark
 } from './editor-state';
 
@@ -495,5 +510,118 @@ describe('optimisticDocumentIssues', () => {
 		expect(
 			groupErrorsByLocation(issues, documentWith([newBlock('text')]))['document']
 		).toBeDefined();
+	});
+});
+
+describe('internal links follow their table row', () => {
+	const table = (): TableBlock => ({
+		type: 'table',
+		id: 'findings',
+		columns: [{ key: 'name', label: 'Name' }],
+		rows: [{ name: 'a' }, { name: 'b' }, { name: 'c' }],
+		rowLinks: ['detail-a']
+	});
+
+	it('moves the link with the row', () => {
+		const block = table();
+		moveTableRow(block, 0, 1);
+		expect(block.rows).toEqual([{ name: 'b' }, { name: 'a' }, { name: 'c' }]);
+		expect(block.rowLinks).toEqual([null, 'detail-a', null]);
+	});
+
+	it('drops the link with the row, and the field with the last link', () => {
+		const block = table();
+		removeTableRow(block, 0);
+		expect(block.rows).toEqual([{ name: 'b' }, { name: 'c' }]);
+		expect(block.rowLinks).toBeUndefined();
+	});
+
+	it('sets and clears a row link', () => {
+		const block = table();
+		setTableRowLink(block, 2, 'detail-c');
+		expect(block.rowLinks).toEqual(['detail-a', null, 'detail-c']);
+		setTableRowLink(block, 0, '');
+		setTableRowLink(block, 2, '');
+		expect(block.rowLinks).toBeUndefined();
+	});
+});
+
+describe('applyDrop', () => {
+	const text = (id: string) => ({ ...newBlock('text'), id });
+	const sections = (): Section[] => [
+		{ id: 'one', title: 'One', blocks: [text('a'), text('b'), text('c')] },
+		{ id: 'two', title: 'Two', blocks: [text('d')] }
+	];
+	const layout = (list: Section[]) =>
+		list.map((section) => [section.id, ...section.blocks.map((block) => block.id)].join(' '));
+	const block = (id: string) => ({ kind: 'block' as const, id });
+	const section = (id: string) => ({ kind: 'section' as const, id });
+
+	it.each([
+		[
+			'a block after a later one',
+			block('a'),
+			{ ...block('c'), position: 'after' },
+			['one b c a', 'two d']
+		],
+		[
+			'a block before an earlier one',
+			block('c'),
+			{ ...block('a'), position: 'before' },
+			['one c a b', 'two d']
+		],
+		[
+			'a block beside a block of another section',
+			block('a'),
+			{ ...block('d'), position: 'before' },
+			['one b c', 'two a d']
+		],
+		[
+			'a block to the end of a section',
+			block('a'),
+			{ ...section('two'), position: 'inside' },
+			['one b c', 'two d a']
+		],
+		[
+			'a section after another',
+			section('one'),
+			{ ...section('two'), position: 'after' },
+			['two d', 'one a b c']
+		]
+	] as const)('moves %s', (_name, dragged, target, expected) => {
+		const list = sections();
+		expect(applyDrop(list, dragged, target)).toBe(true);
+		expect(layout(list)).toEqual(expected);
+	});
+
+	it('leaves the document alone when the target is itself or gone', () => {
+		const list = sections();
+		expect(applyDrop(list, block('a'), { ...block('a'), position: 'after' })).toBe(false);
+		expect(applyDrop(list, block('a'), { ...block('gone'), position: 'after' })).toBe(false);
+		expect(applyDrop(list, section('one'), { ...section('gone'), position: 'after' })).toBe(false);
+		expect(layout(list)).toEqual(['one a b c', 'two d']);
+	});
+});
+
+describe('section placement', () => {
+	it('keeps annex and detail mutually exclusive', () => {
+		const section = newDetailPage();
+		expect(sectionPlacement(section)).toBe('detail');
+		setSectionPlacement(section, 'annex');
+		expect(section).toMatchObject({ annex: true });
+		expect(section.kind).toBeUndefined();
+		setSectionPlacement(section, 'flow');
+		expect(sectionPlacement(section)).toBe('flow');
+		expect('annex' in section).toBe(false);
+	});
+
+	it('finds links on runs, table rows and findings', () => {
+		const withBlock = (block: unknown) => [{ ...newSection(), blocks: [block] }] as Section[];
+		expect(isSectionLinked(withBlock({ paragraphs: [[{ text: 'x', linkTo: 'd' }]] }), 'd')).toBe(
+			true
+		);
+		expect(isSectionLinked(withBlock({ rowLinks: [null, 'd'] }), 'd')).toBe(true);
+		expect(isSectionLinked(withBlock({ findings: [{ linkTo: 'd' }] }), 'd')).toBe(true);
+		expect(isSectionLinked(withBlock({ paragraphs: [[{ text: 'd' }]] }), 'd')).toBe(false);
 	});
 });

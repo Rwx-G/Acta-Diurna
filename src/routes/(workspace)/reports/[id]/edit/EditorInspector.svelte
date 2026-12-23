@@ -8,6 +8,14 @@
 	import AudiencePicker from './AudiencePicker.svelte';
 	import SectionNotesEditor from './SectionNotesEditor.svelte';
 	import RemapForm from './RemapForm.svelte';
+	import {
+		isSectionLinked,
+		sectionPlacement,
+		setSectionPlacement,
+		type DropTarget,
+		type EditorElementRef,
+		type SectionPlacement
+	} from './editor-state';
 	import type { BindingGuard, DiagnosticContext, RemapActionResult } from './editor-types';
 
 	// The right-pane inspector (UX redesign): the single, stable place that carries
@@ -31,6 +39,8 @@
 		/** Reports a successful inline remap UP so the editor reconciles the token (Epic 10.5). */
 		onRemapped: (savedAt: string, document: DocumentV1, blockId: string) => void;
 		onEdit: () => void;
+		/** Moves an element elsewhere in the document (here: a block to another section). */
+		onMove: (element: EditorElementRef, target: DropTarget) => void;
 	}
 
 	let {
@@ -39,7 +49,8 @@
 		diagnostics,
 		bindingGuard,
 		onRemapped,
-		onEdit
+		onEdit,
+		onMove
 	}: Props = $props();
 
 	// Resolve the selected element on the LIVE doc by id (not by index): a structural
@@ -63,6 +74,16 @@
 
 	const selectedBlockHit = $derived(selected?.kind === 'block' ? findBlock(selected.id) : null);
 	const selectedBlock = $derived<Block | null>(selectedBlockHit?.block ?? null);
+
+	const placement = $derived(selectedSection ? sectionPlacement(selectedSection) : 'flow');
+	// A report needs a main flow: its last section in it cannot become a detail page.
+	const isOnlyFlowSection = $derived(
+		placement !== 'detail' &&
+			doc.sections.filter((section) => section.kind !== 'detail').length === 1
+	);
+	const isUnlinkedDetail = $derived(
+		selectedSection?.kind === 'detail' && !isSectionLinked(doc.sections, selectedSection.id)
+	);
 
 	// A short, human label for the inspector heading so the author knows what they are
 	// editing without scrolling back to the card.
@@ -129,6 +150,28 @@
 
 	{#if selectedSection}
 		<div class="insp-group">
+			<label class="insp-field">
+				Placement
+				<select
+					value={placement}
+					onchange={(event) => {
+						setSectionPlacement(selectedSection, event.currentTarget.value as SectionPlacement);
+						onEdit();
+					}}
+				>
+					<option value="flow">Main flow</option>
+					<option value="annex">Annex</option>
+					<option value="detail" disabled={isOnlyFlowSection}>Detail page</option>
+				</select>
+			</label>
+			{#if isUnlinkedDetail}
+				<p class="insp-note" role="status">
+					No link opens this page yet, so readers cannot reach it. Set an internal link on some
+					text, a table row or a finding.
+				</p>
+			{/if}
+		</div>
+		<div class="insp-group">
 			<AudiencePicker
 				bind:audiences={selectedSection.audiences}
 				legend="Section audiences"
@@ -141,6 +184,25 @@
 			<SectionNotesEditor bind:notes={selectedSection.notes} {onEdit} />
 		</div>
 	{:else if selectedBlock}
+		{#if doc.sections.length > 1}
+			<div class="insp-group">
+				<label class="insp-field">
+					Section
+					<select
+						value={selectedBlockHit?.section.id}
+						onchange={(event) =>
+							onMove(
+								{ kind: 'block', id: selectedBlock.id },
+								{ kind: 'section', id: event.currentTarget.value, position: 'inside' }
+							)}
+					>
+						{#each doc.sections as section (section.id)}
+							<option value={section.id}>{section.title || 'Untitled'}</option>
+						{/each}
+					</select>
+				</label>
+			</div>
+		{/if}
 		<div class="insp-group">
 			<AudiencePicker bind:audiences={selectedBlock.audiences} legend="Block audiences" {onEdit} />
 		</div>
@@ -217,6 +279,31 @@
 
 	.insp-group {
 		margin-bottom: var(--space-3);
+	}
+
+	.insp-field {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+		font-size: var(--text-sm);
+		font-weight: 600;
+		color: var(--color-ink-65);
+	}
+
+	.insp-field select {
+		padding: var(--space-2) var(--space-3);
+		font: inherit;
+		font-weight: 400;
+		color: var(--color-ink);
+		background: var(--color-surface);
+		border: 1px solid var(--color-ink-25);
+		border-radius: var(--radius-sm);
+	}
+
+	.insp-note {
+		margin: var(--space-2) 0 0;
+		font-size: var(--text-sm);
+		color: var(--color-ink-65);
 	}
 
 	.insp-group:last-child {

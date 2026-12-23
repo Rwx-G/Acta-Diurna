@@ -60,6 +60,7 @@ function renderInspectorForBlock(
 		diagnostics,
 		bindingGuard: () => true,
 		onRemapped: options.onRemapped ?? vi.fn(),
+		onMove: vi.fn(),
 		onEdit: vi.fn()
 	});
 }

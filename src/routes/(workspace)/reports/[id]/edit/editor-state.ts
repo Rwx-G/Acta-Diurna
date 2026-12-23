@@ -16,7 +16,8 @@ import {
 	type DocumentV1,
 	type DocumentV1Input,
 	type InlineRun,
-	type Section
+	type Section,
+	type TableBlock
 } from '$lib/schema';
 // The canonical issue-path formatter, shared with the server `errors.ts` so the
 // optimistic placement matches the server's exactly (finding follow-up: removes the
@@ -24,7 +25,7 @@ import {
 // `$lib/schema` barrel, which the renderer pulls): a direct leaf import keeps it
 // out of the reader-shared render chunk.
 import { formatIssuePath } from '$lib/schema/issue-path';
-import type { EditorIssue } from '$lib/editor';
+import { moveItem, type EditorIssue } from '$lib/editor';
 
 export {
 	groupErrorsByLocation,
@@ -183,6 +184,122 @@ export function newSection(): Section {
 	return { id: newId(), title: 'New section', blocks: [newBlock('text')] };
 }
 
+/** A new detail page: out of the main flow, reachable only through an internal link. */
+export function newDetailPage(): Section {
+	return { ...newSection(), title: 'New detail page', kind: 'detail' };
+}
+
+/** Where a section sits in the report. `annex` and `detail` are mutually exclusive. */
+export type SectionPlacement = 'flow' | 'annex' | 'detail';
+
+export function sectionPlacement(section: Section): SectionPlacement {
+	if (section.kind === 'detail') return 'detail';
+	return section.annex ? 'annex' : 'flow';
+}
+
+export function setSectionPlacement(section: Section, placement: SectionPlacement): void {
+	delete section.kind;
+	delete section.annex;
+	if (placement === 'detail') section.kind = 'detail';
+	if (placement === 'annex') section.annex = true;
+}
+
+/** Whether any internal link in the document (run, table row or finding) opens this section. */
+export function isSectionLinked(sections: readonly Section[], sectionId: string): boolean {
+	const links = (value: unknown): boolean => {
+		if (Array.isArray(value)) return value.some(links);
+		if (typeof value !== 'object' || value === null) return false;
+		return Object.entries(value).some(
+			([name, child]) =>
+				(name === 'linkTo' && child === sectionId) ||
+				(name === 'rowLinks' && Array.isArray(child) && child.includes(sectionId)) ||
+				links(child)
+		);
+	};
+	return sections.some((section) => links(section.blocks));
+}
+
+/** A block or a section, by id. */
+export interface EditorElementRef {
+	kind: 'block' | 'section';
+	id: string;
+}
+
+/** A drop position: beside an element, or `inside` a section (after its last block). */
+export interface DropTarget extends EditorElementRef {
+	position: 'before' | 'after' | 'inside';
+}
+
+/** Moves an element to a drop position in place. Returns false when nothing moved. */
+export function applyDrop(
+	sections: Section[],
+	dragged: EditorElementRef,
+	target: DropTarget
+): boolean {
+	if (dragged.kind === target.kind && dragged.id === target.id) return false;
+	const offset = target.position === 'after' ? 1 : 0;
+
+	if (dragged.kind === 'section') {
+		const from = sections.findIndex((section) => section.id === dragged.id);
+		if (from === -1 || !sections.some((section) => section.id === target.id)) return false;
+		const [moved] = sections.splice(from, 1);
+		sections.splice(sections.findIndex((section) => section.id === target.id) + offset, 0, moved);
+		return true;
+	}
+
+	const holds = (blockId: string) => (section: Section) =>
+		section.blocks.some((block) => block.id === blockId);
+	const source = sections.find(holds(dragged.id));
+	const destination =
+		target.kind === 'section'
+			? sections.find((section) => section.id === target.id)
+			: sections.find(holds(target.id));
+	if (!source || !destination) return false;
+	const from = source.blocks.findIndex((block) => block.id === dragged.id);
+	const [moved] = source.blocks.splice(from, 1);
+	const to =
+		target.kind === 'section'
+			? destination.blocks.length
+			: destination.blocks.findIndex((block) => block.id === target.id) + offset;
+	destination.blocks.splice(to, 0, moved);
+	return true;
+}
+
+/**
+ * `rowLinks` is an array parallel to `rows`, so every structural row edit goes
+ * through these helpers: moving a row without its link would silently point the
+ * link at another row.
+ */
+function paddedRowLinks(block: TableBlock): (string | null)[] {
+	return (block.rows ?? []).map((_, index) => block.rowLinks?.[index] ?? null);
+}
+
+function storeRowLinks(block: TableBlock, links: (string | null)[]): void {
+	if (links.some((link) => link !== null)) block.rowLinks = links;
+	else delete block.rowLinks;
+}
+
+export function moveTableRow(block: TableBlock, index: number, direction: -1 | 1): void {
+	const links = paddedRowLinks(block);
+	moveItem(block.rows ?? [], index, direction);
+	moveItem(links, index, direction);
+	storeRowLinks(block, links);
+}
+
+export function removeTableRow(block: TableBlock, index: number): void {
+	const links = paddedRowLinks(block);
+	block.rows?.splice(index, 1);
+	links.splice(index, 1);
+	storeRowLinks(block, links);
+	if (block.rows?.length === 0) delete block.rows;
+}
+
+export function setTableRowLink(block: TableBlock, index: number, sectionId: string): void {
+	const links = paddedRowLinks(block);
+	links[index] = sectionId === '' ? null : sectionId;
+	storeRowLinks(block, links);
+}
+
 /**
  * One palette entry per member of the block discriminated union (Story 10.2),
  * with a human label and a one-line description so the author picks a block by
@@ -297,8 +414,8 @@ export const blockPaletteGroups: PaletteGroup[] = CATEGORY_ORDER.map(({ category
  * The boolean inline marks the text editor (Story 10.3) exposes per run - the
  * SAME vocabulary the schema (`inlineRunSchema`) and the renderer
  * (`InlineRuns.svelte`) honour: bold, italic, and inline `code`. The `link` mark
- * is edited separately (it carries an href, not a boolean), and `linkTo` is the
- * Epic 11 internal-link twin the core text editor leaves untouched. DERIVED from
+ * and its internal twin `linkTo` are edited separately (they carry a target, not a
+ * boolean). DERIVED from
  * `InlineRun` (the schema's own type) so it is the schema that names the marks, not
  * a hand-kept literal: renaming or removing `bold` / `italic` / `code` in
  * `inlineRunSchema` narrows `keyof InlineRun` and breaks this `Extract`, and the
@@ -335,16 +452,21 @@ export function toggleRunMark(run: InlineRun, mark: RunMark): void {
  * href removes the field entirely (an optional link is omitted, not blanked).
  *
  * A run links internally (the Epic 11 `linkTo`, a section id) OR externally
- * (`link.href`), never both - the schema refines them mutually exclusive. This
- * editor does not surface `linkTo` but preserves it, so when a run already carries
- * one this is a NO-OP: it must not author the conflicting `link`+`linkTo` state the
- * editor could then not clear (the URL input is disabled for the same run, this is
- * the defence-in-depth guard behind it).
+ * (`link.href`), never both - the schema refines them mutually exclusive. The editor
+ * disables whichever control would create the conflict; the guard here and in
+ * `setRunLinkTo` is the defence in depth behind it.
  */
 export function setRunLink(run: InlineRun, href: string): void {
 	if (run.linkTo !== undefined) return;
 	if (href === '') delete run.link;
 	else run.link = { href };
+}
+
+/** Sets or clears a run's INTERNAL link (a section id) in place. */
+export function setRunLinkTo(run: InlineRun, sectionId: string): void {
+	if (run.link !== undefined) return;
+	if (sectionId === '') delete run.linkTo;
+	else run.linkTo = sectionId;
 }
 
 /**
