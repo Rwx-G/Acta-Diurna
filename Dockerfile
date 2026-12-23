@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1
 
 # ---- Build stage -------------------------------------------------------------
-# node:22-alpine = Node 22.22.3 at pin time
-FROM node:22-alpine@sha256:9385cd9f3001dfc3431e8ead12c43e9e1f87cc1b9b5c6cfd0f73865d405b27c4 AS build
+# node:22-alpine = Node 22.24.0 at pin time
+FROM node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS build
 
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
     npm_config_store_dir=/pnpm/store
@@ -26,13 +26,17 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm prune --prod
 
 # ---- Runtime stage -----------------------------------------------------------
-# node:22-alpine = Node 22.22.3 at pin time
-FROM node:22-alpine@sha256:9385cd9f3001dfc3431e8ead12c43e9e1f87cc1b9b5c6cfd0f73865d405b27c4
+# node:22-alpine = Node 22.24.0 at pin time
+FROM node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
 
 # Patch OS packages (openssl/libssl3/libcrypto3 and friends) to the latest
 # alpine point releases so the shipped image carries no fixed HIGH/CRITICAL CVE
 # the pinned base still happens to ship. The Trivy CI gate enforces this.
 RUN apk upgrade --no-cache
+
+# The server starts with node alone. The npm bundled in the base image is unused
+# at runtime and its own dependencies carry CVEs, so it is not shipped.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 ARG GIT_SHA=unknown
 ARG BUILD_DATE=unknown
