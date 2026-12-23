@@ -53,6 +53,8 @@
 		 * the author keeps authoring against the level they picked while they edit.
 		 */
 		onlevelchange?: (level: Audience) => void;
+		/** URL prefix the image blocks load from; the reader view scopes it to the share. */
+		assetBase?: string;
 	}
 
 	let {
@@ -60,7 +62,8 @@
 		mode = 'slide',
 		embedded = false,
 		level = DEFAULT_AUDIENCE,
-		onlevelchange
+		onlevelchange,
+		assetBase = '/assets'
 	}: Props = $props();
 
 	// svelte-ignore state_referenced_locally
@@ -484,6 +487,7 @@
 					scales={view.scales}
 					matrixBlocks={view.matrixBlocks}
 					{theme}
+					{assetBase}
 					cover={index === 0 ? cover : undefined}
 				/>
 			</div>
@@ -519,6 +523,7 @@
 					scales={view.scales}
 					matrixBlocks={view.matrixBlocks}
 					{theme}
+					{assetBase}
 				/>
 			</div>
 		{/each}

@@ -31,12 +31,14 @@
 		view,
 		scales,
 		matrixBlocks,
-		theme
+		theme,
+		assetBase
 	}: {
 		view: BlockView;
 		scales?: Scales;
 		matrixBlocks?: Map<string, ComparisonMatrixBlockType>;
 		theme?: string;
+		assetBase?: string;
 	} = $props();
 
 	// Exhaustiveness guard for the `{#if block.type === ...}` dispatch below. The
@@ -80,7 +82,7 @@
 	{:else if view.block.type === 'kpi'}
 		<KpiBlock block={view.block} />
 	{:else if view.block.type === 'image'}
-		<ImageBlock block={view.block} />
+		<ImageBlock block={view.block} {assetBase} />
 	{:else if view.block.type === 'comparison-matrix'}
 		<ComparisonMatrixBlock block={view.block} {scales} {theme} />
 	{:else if view.block.type === 'field-grid'}
