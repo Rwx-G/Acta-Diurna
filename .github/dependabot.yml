@@ -1,0 +1,41 @@
+# Actions and base images are pinned to a commit or a digest: this is what keeps
+# the pins from going stale. One grouped pull request a month for each family;
+# a major version is a decision, so it is left out.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories: ['/', '/.github/actions/setup']
+    schedule: { interval: monthly }
+    commit-message: { prefix: 'chore(ci)' }
+    groups:
+      actions: { patterns: ['*'] }
+
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: monthly }
+    commit-message: { prefix: 'chore(setup)' }
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+    groups:
+      dependencies: { patterns: ['*'] }
+
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: monthly }
+    commit-message: { prefix: 'chore(ops)' }
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+    groups:
+      base-images: { patterns: ['*'] }
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule: { interval: monthly }
+    commit-message: { prefix: 'chore(ops)' }
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+    groups:
+      service-images: { patterns: ['*'] }
