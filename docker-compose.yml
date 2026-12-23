@@ -1,5 +1,7 @@
 services:
   app:
+    # The published image of this version; `--build` makes one from the sources instead.
+    image: ghcr.io/rwx-g/acta-diurna:0.18.0
     build: .
     # Permanent boot failures (bad env, failed migration) must stop, not loop silently.
     restart: on-failure:5
@@ -99,7 +101,7 @@ services:
       - SETGID
       - SETUID
 
-  # Opt-in hardened reverse proxy: `docker compose --profile proxy up -d --build`.
+  # Opt-in hardened reverse proxy: `docker compose --profile proxy up -d`.
   # Caddy terminates TLS (automatic HTTPS via Let's Encrypt) and OVERWRITES any
   # client-supplied X-Forwarded-For with the real peer IP (see Caddyfile), so a
   # directly-reachable instance cannot be tricked into trusting a spoofed XFF for

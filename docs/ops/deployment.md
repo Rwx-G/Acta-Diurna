@@ -65,7 +65,7 @@ ADDRESS_HEADER=x-forwarded-for
 then bring the stack up with the profile:
 
 ```bash
-docker compose --profile proxy up -d --build
+docker compose --profile proxy up -d
 ```
 
 Caddy provisions a certificate for `CADDY_DOMAIN`, overwrites any client-supplied
@@ -84,7 +84,7 @@ sending it. With `CADDY_DOMAIN=localhost`, Caddy issues a certificate from its o
 local authority, so the whole multi-author flow can be rehearsed on one machine:
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.dev.yml --profile proxy up -d --build
+docker compose -f docker-compose.yml -f docker-compose.dev.yml --profile proxy up -d
 ```
 
 Captured mail is at `http://localhost:8025`. The settings to use are listed at the

@@ -52,13 +52,13 @@ cp .env.example .env
 Fill three values in `.env`: `SESSION_SECRET` and `POSTGRES_PASSWORD`, each with the output of `openssl rand -hex 32`, and `AUTHOR_PASSWORD_HASH`, between single quotes, with the output of:
 
 ```bash
-docker compose run --rm --no-deps --build --entrypoint node app scripts/hash-password.ts
+docker compose run --rm --no-deps --entrypoint node app scripts/hash-password.ts
 ```
 
 Then start it and open `http://localhost:3000`:
 
 ```bash
-docker compose up -d --build
+docker compose up -d
 ```
 
 This gives one author and a port open to this machine only. [Installation](docs/installation.md) covers the next steps: HTTPS, email, upgrades.

@@ -21,13 +21,13 @@ Fill three values in `.env`:
 | `AUTHOR_PASSWORD_HASH` | The hash of the password you will sign in with, from the command below. Keep the single quotes around it: it contains `$` signs |
 
 ```bash
-docker compose run --rm --no-deps --build --entrypoint node app scripts/hash-password.ts
+docker compose run --rm --no-deps --entrypoint node app scripts/hash-password.ts
 ```
 
 Then start the stack:
 
 ```bash
-docker compose up -d --build
+docker compose up -d
 ```
 
 Open `http://localhost:3000` and sign in with the password. The port is published on this
@@ -51,11 +51,27 @@ wrong.
 
 ```bash
 git pull
-docker compose up -d --build
+docker compose up -d
 ```
 
 Database migrations run at start, before the first request. If one fails, the app does not
 start and the database is unchanged: see [Migrations](ops/migrations.md).
+
+## The image
+
+`docker-compose.yml` names the published image of its version, on
+`ghcr.io/rwx-g/acta-diurna`. To run your own changes, add `--build` to
+`docker compose up -d`. `docker compose pull app` goes back to the published image.
+
+To check that the image was built from this repository, with the
+[GitHub CLI](https://cli.github.com):
+
+```bash
+gh attestation verify oci://ghcr.io/rwx-g/acta-diurna:latest --repo Rwx-G/Acta-Diurna
+```
+
+Each [release](https://github.com/Rwx-G/Acta-Diurna/releases) also carries the list of
+what its image contains, in CycloneDX format.
 
 ## Run from source
 
