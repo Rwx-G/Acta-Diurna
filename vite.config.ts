@@ -49,11 +49,7 @@ export default defineConfig({
 					// injection sink. Revisit if the render tier moves dynamic values to
 					// CSS custom properties set via hashed/nonced <style> blocks.
 					'style-src': ['self', 'unsafe-inline'],
-					// 'data:' on img-src is a placeholder-era allowance: images resolve
-					// to local asset paths today and no real image-serving pipeline
-					// exists yet. Revisit (tighten to 'self') when real image serving
-					// lands (Epic 2 follow-up).
-					'img-src': ['self', 'data:'],
+					'img-src': ['self'],
 					'connect-src': ['self'],
 					'base-uri': ['self'],
 					'object-src': ['none'],
