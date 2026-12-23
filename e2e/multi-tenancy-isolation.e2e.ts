@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { E2E_MULTI_BASE_URL, MULTI_AUTHORS } from './fixtures.ts';
+import { PIXEL_PNG } from './fixtures/image.ts';
 import { actorContext, mintPat } from './multi-auth.ts';
 
 // Multi-mode tenancy isolation (Epic 8, story 8.2), end to end. Two distinct
@@ -80,6 +81,26 @@ test('two authors cannot see or fetch each other reports', async ({ browser }) =
 		// tenancy filter, not a broken id).
 		expect(await getReportStatus(aliceToken, aliceReportId)).toBe(200);
 		expect(await getReportStatus(bobToken, bobReportId)).toBe(200);
+	} finally {
+		await aliceContext.close();
+		await bobContext.close();
+	}
+});
+
+test('an author cannot fetch an image another author uploaded', async ({ browser }) => {
+	const aliceContext = await actorContext(browser, { storageState: MULTI_AUTHORS.alice.state });
+	const bobContext = await actorContext(browser, { storageState: MULTI_AUTHORS.bob.state });
+	try {
+		const uploaded = await aliceContext.request.post(`${E2E_MULTI_BASE_URL}/assets`, {
+			headers: { origin: E2E_MULTI_BASE_URL, 'content-type': 'image/png' },
+			data: PIXEL_PNG
+		});
+		expect(uploaded.status()).toBe(201);
+		const { asset } = (await uploaded.json()) as { asset: { id: string } };
+		const url = `${E2E_MULTI_BASE_URL}/assets/${asset.id}`;
+
+		expect((await aliceContext.request.get(url)).status()).toBe(200);
+		expect((await bobContext.request.get(url)).status()).toBe(404);
 	} finally {
 		await aliceContext.close();
 		await bobContext.close();
