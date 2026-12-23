@@ -898,15 +898,19 @@
 					type="button"
 					class="segment"
 					aria-pressed={rightPane === 'inspector'}
-					onclick={() => (rightPane = 'inspector')}><UiIcon name="panel" /> Inspector</button
+					onclick={() => (rightPane = 'inspector')}
 				>
+					<UiIcon name="panel" /> Inspector
+				</button>
 
 				<button
 					type="button"
 					class="segment"
 					aria-pressed={rightPane === 'preview'}
-					onclick={() => (rightPane = 'preview')}><UiIcon name="eye" /> Preview</button
+					onclick={() => (rightPane = 'preview')}
 				>
+					<UiIcon name="eye" /> Preview
+				</button>
 			</div>
 		</div>
 

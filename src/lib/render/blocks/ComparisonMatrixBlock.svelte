@@ -160,8 +160,10 @@
 								<a
 									href={`#${finding.linkTo}`}
 									class="finding-link"
-									data-internal-link={finding.linkTo}>{finding.label}</a
+									data-internal-link={finding.linkTo}
 								>
+									{finding.label}
+								</a>
 							{:else}{finding.label}{/if}
 						</th>
 						<td class="severity-cell">
@@ -186,8 +188,9 @@
 								{:else if finding.sources[column.key]?.text}
 									<span class="cell-text">{finding.sources[column.key]?.text}</span>
 								{:else}
-									<span aria-hidden="true" class="state-glyph">{state === 'found' ? '+' : '/'}</span
-									>
+									<span aria-hidden="true" class="state-glyph">
+										{state === 'found' ? '+' : '/'}
+									</span>
 								{/if}
 							</td>
 						{/each}

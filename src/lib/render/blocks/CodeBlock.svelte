@@ -22,9 +22,9 @@
 		<ul class="code-annotations">
 			{#each block.annotations as annotation, annotationIndex (annotationIndex)}
 				<li>
-					{#if annotation.line !== undefined}<span class="annotation-line"
-							>Line {annotation.line}</span
-						>{/if}<span class="annotation-text">{annotation.text}</span>
+					{#if annotation.line !== undefined}<span class="annotation-line">
+							Line {annotation.line}
+						</span>{/if}<span class="annotation-text">{annotation.text}</span>
 				</li>
 			{/each}
 		</ul>

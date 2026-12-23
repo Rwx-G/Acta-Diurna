@@ -59,9 +59,9 @@
 									class="movement movement-{movement.delta.direction}"
 									data-audiences={audiencesAttr(movement.audiences)}
 								>
-									<span class="movement-glyph" aria-hidden="true"
-										>{DIRECTION_GLYPH[movement.delta.direction]}</span
-									>
+									<span class="movement-glyph" aria-hidden="true">
+										{DIRECTION_GLYPH[movement.delta.direction]}
+									</span>
 									<span class="movement-label">{movement.label}</span>
 									<span class="sr-only">{DIRECTION_WORD[movement.delta.direction]}</span>
 									<span class="movement-figure">{formatDelta(movement.delta)}</span>

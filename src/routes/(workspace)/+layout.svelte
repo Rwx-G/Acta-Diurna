@@ -29,28 +29,38 @@
 		<a
 			href={resolve('/(workspace)/reports')}
 			class={{ active: active('/reports') }}
-			aria-current={active('/reports') ? 'page' : undefined}>Reports</a
+			aria-current={active('/reports') ? 'page' : undefined}
 		>
+			Reports
+		</a>
 		<a
 			href={resolve('/(workspace)/skeletons')}
 			class={{ active: active('/skeletons') }}
-			aria-current={active('/skeletons') ? 'page' : undefined}>Skeletons</a
+			aria-current={active('/skeletons') ? 'page' : undefined}
 		>
+			Skeletons
+		</a>
 		<a
 			href={resolve('/(workspace)/data-sets')}
 			class={{ active: active('/data-sets') }}
-			aria-current={active('/data-sets') ? 'page' : undefined}>Data sets</a
+			aria-current={active('/data-sets') ? 'page' : undefined}
 		>
+			Data sets
+		</a>
 		<a
 			href={resolve('/(workspace)/audit')}
 			class={{ active: active('/audit') }}
-			aria-current={active('/audit') ? 'page' : undefined}>Access audit</a
+			aria-current={active('/audit') ? 'page' : undefined}
 		>
+			Access audit
+		</a>
 		<a
 			href={resolve('/(workspace)/settings')}
 			class={{ active: active('/settings') }}
-			aria-current={active('/settings') ? 'page' : undefined}>Settings</a
+			aria-current={active('/settings') ? 'page' : undefined}
 		>
+			Settings
+		</a>
 
 		<!-- Account block. In multi mode the logged-in author's email is shown above
 		     sign out; in single mode the password author is anonymous, so only the

@@ -84,13 +84,14 @@
 									</td>
 								{:else if link && columnIndex === 0}
 									<td class={{ numeric: isNumeric(row[column.key]) }}>
-										<a href={`#${link}`} class="row-link" data-internal-link={link}
-											>{display(row[column.key])}</a
-										>
+										<a href={`#${link}`} class="row-link" data-internal-link={link}>
+											{display(row[column.key])}
+										</a>
 									</td>
 								{:else}
-									<td class={{ numeric: isNumeric(row[column.key]) }}>{display(row[column.key])}</td
-									>
+									<td class={{ numeric: isNumeric(row[column.key]) }}>
+										{display(row[column.key])}
+									</td>
 								{/if}
 							{/each}
 						</tr>

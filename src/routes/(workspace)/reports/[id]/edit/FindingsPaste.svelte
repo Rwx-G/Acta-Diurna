@@ -57,8 +57,7 @@
 			rows="5"
 			bind:value={text}
 			aria-label="Findings to paste"
-			aria-describedby="{uid}-hint"
-		></textarea>
+			aria-describedby="{uid}-hint"></textarea>
 		<Button onclick={addFindings} disabled={text.trim() === ''}>Add pasted findings</Button>
 		{#if errors.length > 0}
 			<div class="errors" role="alert">

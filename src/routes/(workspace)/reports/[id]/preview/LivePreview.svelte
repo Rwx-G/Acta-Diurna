@@ -58,14 +58,18 @@
 				type="button"
 				class={{ active: viewport === 'desktop' }}
 				aria-pressed={viewport === 'desktop'}
-				onclick={() => (viewport = 'desktop')}>Desktop</button
+				onclick={() => (viewport = 'desktop')}
 			>
+				Desktop
+			</button>
 			<button
 				type="button"
 				class={{ active: viewport === 'mobile' }}
 				aria-pressed={viewport === 'mobile'}
-				onclick={() => (viewport = 'mobile')}>Mobile</button
+				onclick={() => (viewport = 'mobile')}
 			>
+				Mobile
+			</button>
 		</div>
 	</div>
 

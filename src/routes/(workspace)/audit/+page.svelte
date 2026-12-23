@@ -103,9 +103,9 @@
 							{#if data.filter.reportId}
 								<input type="hidden" name="report" value={data.filter.reportId} />
 							{/if}
-							<button type="submit" class="reader-link" title="Filter by this reader"
-								>{entry.readerEmail}</button
-							>
+							<button type="submit" class="reader-link" title="Filter by this reader">
+								{entry.readerEmail}
+							</button>
 						</form>
 					</td>
 					<td class="when">{formatUtcDateTime(entry.accessedAt)}</td>

@@ -43,8 +43,7 @@
 				block.code = event.currentTarget.value;
 				onEdit();
 			}}
-			aria-label="Code source"
-		></textarea>
+			aria-label="Code source"></textarea>
 	</label>
 
 	<p class="field-label">Annotations (optional)</p>

@@ -23,9 +23,9 @@
 				<div class="kpi">
 					<dt>{item.label}</dt>
 					<dd>
-						<span class="value">{item.value}</span>{#if item.unit}<span class="unit"
-								>{item.unit}</span
-							>{/if}
+						<span class="value">{item.value}</span>{#if item.unit}<span class="unit">
+								{item.unit}
+							</span>{/if}
 						{#if item.trend}
 							<span class="trend trend-{item.trend}">
 								<span aria-hidden="true">{DIRECTION_GLYPH[item.trend]}</span>

@@ -157,8 +157,10 @@
 							x={source.cx}
 							y={geometry.strip.height - 4}
 							class="source-label"
-							text-anchor="middle">{source.label}</text
+							text-anchor="middle"
 						>
+							{source.label}
+						</text>
 					{/each}
 				</svg>
 			</li>

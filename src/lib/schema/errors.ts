@@ -26,8 +26,7 @@ export interface ValidationErrorDetail {
 }
 
 export type DocumentValidationResult =
-	| { ok: true; document: DocumentV1 }
-	| { ok: false; errors: ValidationErrorDetail[] };
+	{ ok: true; document: DocumentV1 } | { ok: false; errors: ValidationErrorDetail[] };
 
 /** RFC 9457 problem details for a failed document validation. */
 export interface ValidationProblemDetails {

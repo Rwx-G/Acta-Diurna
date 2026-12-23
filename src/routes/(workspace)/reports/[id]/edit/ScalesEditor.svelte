@@ -241,10 +241,10 @@
 						<span class="scale-caret" aria-hidden="true"><UiIcon name="chevron-down" /></span>
 						<span class="scale-key-chip">{scale.key}</span>
 						<span class="scale-kind">{scale.kind ?? 'no kind'}</span>
-						<span class="scale-entry-count"
-							>{scale.entries.length}
-							{scale.entries.length === 1 ? 'entry' : 'entries'}</span
-						>
+						<span class="scale-entry-count">
+							{scale.entries.length}
+							{scale.entries.length === 1 ? 'entry' : 'entries'}
+						</span>
 						{#if scale.label}<span class="scale-label-preview">{scale.label}</span>{/if}
 					</summary>
 

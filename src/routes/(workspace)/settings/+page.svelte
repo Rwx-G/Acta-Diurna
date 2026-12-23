@@ -108,9 +108,9 @@
 
 		{#if testResult}
 			<p class="result {testResult.sent ? 'ok' : 'failed'}" role="status">
-				<span class="chip {testResult.sent ? 'ok' : 'failed'}"
-					>{testResult.sent ? 'Sent' : 'Failed'}</span
-				>
+				<span class="chip {testResult.sent ? 'ok' : 'failed'}">
+					{testResult.sent ? 'Sent' : 'Failed'}
+				</span>
 				{testResult.message}
 			</p>
 		{/if}

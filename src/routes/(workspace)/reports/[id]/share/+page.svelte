@@ -138,8 +138,7 @@
 							id="recipients"
 							name="recipients"
 							rows="3"
-							placeholder="alice@example.com, bob@example.com"
-						></textarea>
+							placeholder="alice@example.com, bob@example.com"></textarea>
 						<p class="hint">
 							One email per line or comma-separated. Only these addresses can verify and read. You
 							can edit this list later.
