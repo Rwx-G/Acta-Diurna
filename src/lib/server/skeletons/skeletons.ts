@@ -173,7 +173,11 @@ export async function instantiateReport(skeletonId: string, scope: AuthorScope):
 }
 
 /** The resolved data of each bindable block type, rebuilt from the binding on refill. */
-const RESOLVED_DATA_FIELDS = { table: ['rows', 'rowLinks'], chart: ['series'], kpi: ['items'] };
+const RESOLVED_DATA_FIELDS = {
+	table: ['rows', 'rowLinks', 'priorValues'],
+	chart: ['series'],
+	kpi: ['items']
+};
 
 /**
  * Turns a report's current document into a reusable skeleton: structure, wording and
