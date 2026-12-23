@@ -157,7 +157,7 @@ test('the Access=Open form selection creates an open share, not restricted', asy
 
 		// End to end: the freshly created share renders open (its mode chip reads "open"
 		// and it offers Switch-to-restricted), never restricted (a recipient editor).
-		await expect(page.getByText('Your share link', { exact: false })).toBeVisible();
+		await expect(page.getByText('Link created', { exact: false })).toBeVisible();
 		await expect(page.locator('.share-list li').filter({ hasText: 'open' }).first()).toContainText(
 			'Switch to restricted'
 		);
