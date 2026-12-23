@@ -46,8 +46,8 @@ import type { DiffDocument, SectionDiff, SeriesDiff } from './series-diff.ts';
 // Today that is KPI only - `bakeBindingDeltas` (Story 9.4) bakes a binding-level delta
 // onto KPI blocks alone (a table/chart has no single headline figure). The same coupling
 // `series-diff.ts` pins for `DATA_FIELD_BY_TYPE`. When a future delta-eligible block type
-// is added (table-cell or chart deltas), extend this set so its movement is not silently
-// missed from the summary.
+// is added, extend this set so its movement is not silently missed from the summary. A
+// table's cell changes stay on the table: none of them is a headline.
 const DELTA_BEARING_BLOCK_TYPE: BindableBlock['type'] = 'kpi';
 
 /**

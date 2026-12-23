@@ -47,10 +47,16 @@
 				delete row[oldKey];
 			}
 		}
+		if (block.rowKey === oldKey) block.rowKey = key;
+		// The binding rebuilds the column under its own key at the next refill.
+		for (const { name, slot } of block.binding?.fields ?? []) {
+			if (slot?.role === 'column' && (slot.key ?? name) === oldKey) slot.key = key;
+		}
 	}
 
 	function removeColumn(columnIndex: number): void {
 		const key = block.columns[columnIndex].key;
+		if (block.rowKey === key) delete block.rowKey;
 		block.columns.splice(columnIndex, 1);
 		for (const row of block.rows ?? []) {
 			delete row[key];
@@ -107,6 +113,22 @@
 				<option value={scale.key}>{scale.label}</option>
 			{/each}
 		</select>
+		<label
+			class="show-change"
+			title="Readers of the next published issue see how each number changed. The preview does not show it."
+		>
+			<input
+				type="checkbox"
+				checked={column.showChange ?? false}
+				onchange={(event) => {
+					if (event.currentTarget.checked) column.showChange = true;
+					else delete column.showChange;
+					onEdit();
+				}}
+				aria-label={`Column ${columnIndex + 1} shows changes`}
+			/>
+			Changes
+		</label>
 		<Button
 			class="row-control"
 			variant="icon"
@@ -166,6 +188,25 @@
 >
 	Add column
 </Button>
+{#if block.columns.some((column) => column.showChange)}
+	<label class="field-row">
+		<span class="field-label">Match rows with the previous issue by</span>
+		<select
+			value={block.rowKey ?? ''}
+			onchange={(event) => {
+				const value = event.currentTarget.value;
+				if (value === '') delete block.rowKey;
+				else block.rowKey = value;
+				onEdit();
+			}}
+		>
+			<option value="">First text column</option>
+			{#each block.columns as column (column.key)}
+				<option value={column.key}>{column.label}</option>
+			{/each}
+		</select>
+	</label>
+{/if}
 
 <p class="field-label">Static rows</p>
 {#each (block.rows ?? []).slice(0, visibleRows) as row, rowIndex (rowIndex)}
@@ -253,6 +294,13 @@
 		align-items: center;
 		gap: var(--space-2);
 		margin-bottom: var(--space-3);
+	}
+
+	.show-change {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1);
+		font-size: var(--text-sm);
 	}
 
 	.field-error {

@@ -20,7 +20,10 @@ export const tableColumnSchema = z.object({
 	// renders byte-identically to before. The `scaleRef` and every cell value in
 	// the column are cross-referenced against the document `scales` in the
 	// document-level pass (`scales.ts` `validateScaleReferences`).
-	scaleRef: idSchema.optional()
+	scaleRef: idSchema.optional(),
+	// Opt-in: from the second issue on, each number in this column shows its change
+	// against the same row of the previous issue.
+	showChange: z.boolean().optional()
 });
 
 export type TableColumn = z.infer<typeof tableColumnSchema>;
@@ -49,6 +52,16 @@ export const tableBlockSchema = z
 		rowLinks: z
 			.array(idSchema.nullable())
 			.max(10000, 'Too many row links: 10000 maximum.')
+			.optional(),
+		// The key of the column that identifies a row from one issue to the next. When
+		// absent, the first column holding only text is used (`rowKeyColumn`).
+		rowKey: z.string().min(1).max(300, 'Row key too long: 300 characters maximum.').optional(),
+		// Computed at publish and parallel to `rows`: the previous issue's numbers for the
+		// `showChange` columns. A draft never needs it, and publishing overwrites it. Only
+		// the prior number is stored, not a full delta, so a large table stays small.
+		priorValues: z
+			.array(z.record(z.string().max(300), z.number()).nullable())
+			.max(10000, 'Too many prior values: 10000 maximum.')
 			.optional(),
 		binding: bindingSchema.optional(),
 		options: z
@@ -80,6 +93,14 @@ export const tableBlockSchema = z
 			}
 			seen.add(column.key);
 		});
+		if (block.rowKey !== undefined && !seen.has(block.rowKey)) {
+			ctx.addIssue({
+				code: 'custom',
+				message: `Unknown row key column "${block.rowKey}".`,
+				path: ['rowKey'],
+				params: { hint: 'Use the key of one of the table columns, or remove rowKey.' }
+			});
+		}
 	});
 
 export type TableBlock = z.infer<typeof tableBlockSchema>;

@@ -291,3 +291,33 @@ describe('ImageBlockEditor fields', () => {
 		fetchMock.mockRestore();
 	});
 });
+
+describe('TableBlockEditor changes since the previous issue', () => {
+	it('offers the row key once a column shows changes, and keeps it valid', async () => {
+		const block: TableBlock = $state({
+			type: 'table',
+			id: 'metrics',
+			columns: [
+				{ key: 'region', label: 'Region' },
+				{ key: 'value', label: 'Value' }
+			],
+			rows: [{ region: 'EU', value: '42' }],
+			binding: {
+				fields: [{ name: 'region', type: 'string', slot: { role: 'column', order: 0 } }]
+			}
+		});
+		const { getByLabelText } = render(TableBlockEditor, { block, onEdit: vi.fn() });
+		const rowKey = getByLabelText('Match rows with the previous issue by');
+		await expect.element(rowKey).not.toBeInTheDocument();
+
+		await getByLabelText('Column 2 shows changes').click();
+		expect(block.columns[1].showChange).toBe(true);
+		await rowKey.selectOptions('region');
+		expect(block.rowKey).toBe('region');
+
+		// A rename reaches the row key and the binding, so the next refill still matches.
+		await getByLabelText('Column 1 key').fill('area');
+		expect(block.rowKey).toBe('area');
+		expect(block.binding?.fields[0].slot?.key).toBe('area');
+	});
+});

@@ -26,7 +26,7 @@ import { reportSeries, reports, type ReportRow } from '#lib/server/db/schema.ts'
 import { MAX_DOCUMENT_BYTES } from '#lib/editor/index.ts';
 import { logger } from '#lib/server/logger.ts';
 import { AppError } from '#lib/server/problem.ts';
-import { bakeBindingDeltas } from './bake-delta.ts';
+import { bakeBindingDeltas, bakeTableChanges } from './bake-delta.ts';
 import { bakeChangeSummary } from './bake-change-summary.ts';
 
 export type ReportStatus = 'draft' | 'published';
@@ -869,8 +869,10 @@ export async function publishReport(
 	// into the published snapshot, so the reader reads the delta straight off the
 	// validated document with no prior-issue data shipped.
 	//
-	// No second full `validateOrThrow` on the baked result: both bakes are
+	// No second full `validateOrThrow` on the baked result: every bake is
 	// structure-preserving over an already-validated current-version document.
+	// `bakeTableChanges` only sets or removes `priorValues`, numbers copied from the
+	// predecessor's own validated cells.
 	// `bakeBindingDeltas` only adds or removes the optional, schema-valid
 	// `binding.delta` (computed by the schema-package `computeBindingDelta`, which emits a
 	// finite-numbers-only `BindingDelta`); `bakeChangeSummary` only sets the optional,
@@ -879,7 +881,7 @@ export async function publishReport(
 	// A second full schema walk would be a redundant cost on every publish; the
 	// structure-preserving post-condition is pinned by the bake tests.
 	const predecessor = await predecessorSnapshot(row.predecessorId, scope, migrations);
-	const withDeltas = bakeBindingDeltas(validated, predecessor);
+	const withDeltas = bakeTableChanges(bakeBindingDeltas(validated, predecessor), predecessor);
 	// Story 9.5: bake the OPT-IN reader-facing change summary AFTER the delta bake, so its
 	// headline movements read the freshly-baked KPI deltas. The diff over the (baked issue,
 	// predecessor) pair is computed ONCE here and shared with the bake, so the publish path

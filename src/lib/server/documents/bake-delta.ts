@@ -9,13 +9,8 @@
  * document - no `#lib/server` in the render path, no client compute, and the prior
  * issue's raw data is never shipped to the reader (only the computed delta is).
  *
- * Scope (Story 9.4, the conservative floor): KPI deltas only. The epic flagged
- * "whether table-cell deltas are v2-scope or KPI-only first" as an OPEN kickoff
- * question, and the AC reads "a data-bound KPI block (and, where it applies, a table
- * cell)" - permissive, with no mandate. So this bakes the unambiguous KPI core; table
- * cells are deferred to a kickoff confirmation rather than guessed expansively. When
- * the decision lands, the matched-block walk extends to tables here, and the engine
- * already matches every block by id.
+ * Tables follow the same path with one difference: the author opts in per column, so a
+ * hand-typed table qualifies too, and rows are matched by `matchRows`.
  *
  * Matching is strictly BY STABLE BLOCK ID, the same precondition the diff engine
  * relies on (Story 9.1: `duplicateReport` keeps ids across issues). A KPI block whose
@@ -23,18 +18,58 @@
  * or whose predecessor block is not a KPI, simply gets no `delta` baked - the
  * omit-rather-than-mislead rule, never a zero or fabricated movement.
  */
-import { computeBindingDelta, type ComparableValue, type DocumentV1 } from '#lib/schema/index.ts';
+import {
+	cellNumber,
+	computeBindingDelta,
+	priorTableValues,
+	type ComparableValue,
+	type DocumentV1,
+	type TableBlock
+} from '#lib/schema/index.ts';
+
+/** Stamps the previous issue's numbers onto each table with a `showChange` column. */
+export function bakeTableChanges(
+	published: DocumentV1,
+	predecessor: DocumentV1 | null
+): DocumentV1 {
+	const previousTables = new Map<string, TableBlock>();
+	for (const section of predecessor?.sections ?? []) {
+		for (const block of section.blocks) {
+			if (block.type === 'table' && !previousTables.has(block.id)) {
+				previousTables.set(block.id, block);
+			}
+		}
+	}
+
+	return {
+		...published,
+		sections: published.sections.map((section) => ({
+			...section,
+			blocks: section.blocks.map((block) => {
+				if (block.type !== 'table') return block;
+				const previous = previousTables.get(block.id);
+				const priorValues = previous && priorTableValues(block, previous);
+				if (priorValues !== undefined) return { ...block, priorValues };
+				// A value sent by a client is not a comparison this server made.
+				if (block.priorValues === undefined) return block;
+				const unstamped = { ...block };
+				delete unstamped.priorValues;
+				return unstamped;
+			})
+		}))
+	};
+}
 
 /**
  * A KPI block's single comparable figure: the value of its sole item. A MULTI-item KPI
  * has no single binding-level figure (a binding-level delta would be ambiguous - which
  * item does it annotate?), so it yields `undefined` and bakes no delta - the
  * omit-rather-than-mislead rule. The bound-KPI delta contract is therefore
- * single-item by construction.
+ * single-item by construction. A CSV figure is stored as text and still compares.
  */
-function kpiValue(block: { items?: { value: ComparableValue }[] }): ComparableValue {
+function kpiValue(block: { items?: { value: string | number }[] }): ComparableValue {
 	if (block.items === undefined || block.items.length !== 1) return undefined;
-	return block.items[0].value;
+	return cellNumber(block.items[0].value);
 }
 
 /**
