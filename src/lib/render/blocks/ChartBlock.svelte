@@ -184,8 +184,11 @@
 {/if}
 
 <style>
+	/* The drawing scales as a whole, so an unbounded width would make it taller than the
+	   screen, with oversized labels. */
 	.chart-block {
-		margin: 0;
+		max-width: 880px;
+		margin: 0 auto;
 	}
 
 	.chart-svg {

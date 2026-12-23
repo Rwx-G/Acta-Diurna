@@ -27,7 +27,7 @@
 								{item.unit}
 							</span>{/if}
 						{#if item.trend}
-							<span class="trend trend-{item.trend}">
+							<span class="trend">
 								<span aria-hidden="true">{DIRECTION_GLYPH[item.trend]}</span>
 								<span class="sr-only">{TREND_LABEL[item.trend]}</span>
 							</span>
@@ -98,17 +98,7 @@
 	.trend {
 		margin-left: auto;
 		font-size: var(--text-sm);
-	}
-
-	.trend-up {
-		color: var(--report-trend-up);
-	}
-
-	.trend-down {
-		color: var(--report-trend-down);
-	}
-
-	.trend-flat {
+		/* One colour both ways: whether going up is good depends on the figure. */
 		color: var(--report-text-muted);
 	}
 

@@ -27,6 +27,7 @@ pnpm test                     # unit and component tests
 pnpm test:e2e                 # needs Docker
 pnpm test:e2e:multi           # the multi-author mode, needs Docker
 pnpm reader:budget            # size of the JavaScript sent to readers
+node scripts/image-test.ts <image>   # installs a built image and uses it
 ```
 
 Build again before each end-to-end run, otherwise it tests the previous code. CI runs all of

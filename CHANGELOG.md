@@ -4,6 +4,14 @@ All notable changes to Acta Diurna are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+### Changed
+
+- **Charts keep a readable size on wide screens.** A chart used to grow with the page until it was taller than the screen, with oversized labels. It now stops growing and stays centred. (Romain G.)
+
+### Fixed
+
+- **KPI arrows no longer pass judgement.** A figure going down was always red, even when fewer is better, such as open items or delays. Both arrows now have the same neutral colour. (Romain G.)
+
 ## [0.17.0] - 2026-12-23
 
 The first published version. The history of its development, story by story, is in [docs/qa/changelog-development.md](docs/qa/changelog-development.md).
