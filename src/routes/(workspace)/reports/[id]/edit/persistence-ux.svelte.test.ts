@@ -124,6 +124,9 @@ describe('ReportEditor persistence UX (Story 10.7)', () => {
 		const undoButton = getByRole('button', { name: 'Undo', exact: true });
 
 		await expect.element(undoButton).toBeDisabled();
+		// Wait past the load settle: it must not record the untouched document as a step.
+		await new Promise((resolve) => setTimeout(resolve, 400));
+		await expect.element(undoButton).toBeDisabled();
 		// Open the split preview (a view-only toggle, off by default) - itself not a
 		// document edit, so undo must stay disabled after it.
 		await getByRole('button', { name: 'Preview' }).click();

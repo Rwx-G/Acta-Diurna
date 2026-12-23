@@ -33,6 +33,12 @@ describe('EditHistory', () => {
 		expect(history.length).toBe(1);
 	});
 
+	it('does not record a state equal to the current one', () => {
+		const history = new EditHistory<Doc>({ title: 'Loaded' });
+		history.record({ title: 'Loaded' });
+		expect(history.canUndo).toBe(false);
+	});
+
 	it('undo restores the prior document and redo re-applies it', () => {
 		const time = clock();
 		const history = new EditHistory<Doc>({ title: 'v0' }, { now: time.now });

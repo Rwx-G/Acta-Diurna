@@ -101,6 +101,10 @@ export class EditHistory<T> {
 	 * bounded depth by evicting the oldest entry.
 	 */
 	record(snapshot: T): void {
+		// The editor settles once on load and on view-only changes too: a state equal to
+		// the current one is not a step, or undo would light up with nothing to undo.
+		if (JSON.stringify(snapshot) === JSON.stringify(this.#entries[this.#index])) return;
+
 		const now = this.#now();
 		const coalesce =
 			this.#index === this.#entries.length - 1 && now - this.#lastRecordedAt < this.#coalesceMs;
