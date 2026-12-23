@@ -17,8 +17,8 @@
  * never leaked as a tool result. Auth failure is NOT a tool result: it is the
  * transport-level 401 the `apiAuth` hook returns before the route runs.
  */
-import { storeAsset } from '$lib/server/assets';
-import type { AuthorScope } from '$lib/server/authors';
+import { storeAsset } from '#lib/server/assets/index.ts';
+import type { AuthorScope } from '#lib/server/authors/index.ts';
 import {
 	createReport,
 	createReportWithDocument,
@@ -27,26 +27,29 @@ import {
 	listReports,
 	publishReport,
 	unpublishToDraft
-} from '$lib/server/documents/reports';
-import { composeReportUpdate, type ReportUpdate } from '$lib/server/documents/update-composition';
-import { DEFAULT_REPORT_TITLE } from '$lib/server/documents/defaults';
+} from '#lib/server/documents/reports.ts';
+import {
+	composeReportUpdate,
+	type ReportUpdate
+} from '#lib/server/documents/update-composition.ts';
+import { DEFAULT_REPORT_TITLE } from '#lib/server/documents/defaults.ts';
 import {
 	ingestBytes,
 	MAX_UPLOAD_BYTES,
 	rebindReport,
 	tooLarge,
 	type SourceFormat
-} from '$lib/server/ingestion';
+} from '#lib/server/ingestion/index.ts';
 import {
 	fillFromOutline,
 	generateOutline,
 	hashOutline,
 	parseOutlineInput
-} from '$lib/server/ai/generate';
-import { AppError, rateLimited } from '$lib/server/problem';
-import { aiGenerationLimiter, mcpGenerationRateKey } from '$lib/server/auth/rate-limit';
-import { getPublishedSchema } from '$lib/server/schema/published';
-import { listSkeletons } from '$lib/server/skeletons/skeletons';
+} from '#lib/server/ai/generate.ts';
+import { AppError, rateLimited } from '#lib/server/problem.ts';
+import { aiGenerationLimiter, mcpGenerationRateKey } from '#lib/server/auth/rate-limit.ts';
+import { getPublishedSchema } from '#lib/server/schema/published.ts';
+import { listSkeletons } from '#lib/server/skeletons/skeletons.ts';
 
 export interface McpToolResult {
 	content: { type: 'text'; text: string }[];

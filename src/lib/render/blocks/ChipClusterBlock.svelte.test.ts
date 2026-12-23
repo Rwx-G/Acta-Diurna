@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import type { ChipClusterBlock as ChipClusterBlockType, Scales } from '$lib/schema';
+import type { ChipClusterBlock as ChipClusterBlockType, Scales } from '#lib/schema/index.ts';
 import ChipClusterBlock from './ChipClusterBlock.svelte';
 
 const scales: Scales = [

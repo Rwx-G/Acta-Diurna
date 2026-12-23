@@ -11,14 +11,14 @@
  * through the same write contract as a blank report - only the seed differs.
  */
 import { and, desc, eq } from 'drizzle-orm';
-import { validateDocument, type DocumentV1 } from '$lib/schema';
-import { ownerFilter, ownerForInsert, type AuthorScope } from '$lib/server/authors';
-import { getDb } from '$lib/server/db/client';
-import { applyOwnerScopedFilters } from '$lib/server/db/cursor';
-import { UUID_PATTERN, uuidv7 } from '$lib/server/db/ids';
-import { skeletons, type SkeletonRow } from '$lib/server/db/schema';
-import { createReportWithDocument, type Report } from '$lib/server/documents/reports';
-import { AppError } from '$lib/server/problem';
+import { validateDocument, type DocumentV1 } from '#lib/schema/index.ts';
+import { ownerFilter, ownerForInsert, type AuthorScope } from '#lib/server/authors/index.ts';
+import { getDb } from '#lib/server/db/client.ts';
+import { applyOwnerScopedFilters } from '#lib/server/db/cursor.ts';
+import { UUID_PATTERN, uuidv7 } from '#lib/server/db/ids.ts';
+import { skeletons, type SkeletonRow } from '#lib/server/db/schema.ts';
+import { createReportWithDocument, type Report } from '#lib/server/documents/reports.ts';
+import { AppError } from '#lib/server/problem.ts';
 
 /** A persisted skeleton. The document title doubles as the unique library name. */
 export interface Skeleton {

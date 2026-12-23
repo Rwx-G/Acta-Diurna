@@ -6,7 +6,7 @@ import {
 	type DocumentV1Input,
 	type Section,
 	type TableBlock
-} from '$lib/schema';
+} from '#lib/schema/index.ts';
 import {
 	applyDrop,
 	applyNarrativeFields,

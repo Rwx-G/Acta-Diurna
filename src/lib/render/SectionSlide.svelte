@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import type { ComparisonMatrixBlock, Scales } from '$lib/schema';
+	import type { ComparisonMatrixBlock, Scales } from '#lib/schema/index.ts';
 	import type { SectionView } from './document-view.ts';
 	import BlockRenderer from './blocks/BlockRenderer.svelte';
 

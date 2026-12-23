@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { formatUtcDateTime } from '$lib/format';
-	import EmptyState from '$lib/ui/EmptyState.svelte';
-	import PageHeader from '$lib/ui/PageHeader.svelte';
+	import { formatUtcDateTime } from '#lib/format.ts';
+	import EmptyState from '#lib/ui/EmptyState.svelte';
+	import PageHeader from '#lib/ui/PageHeader.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();

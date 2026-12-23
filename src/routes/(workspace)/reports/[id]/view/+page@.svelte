@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { Report, toReportView } from '$lib/render';
+	import { Report, toReportView } from '#lib/render/index.ts';
 	import type { PageProps } from './$types';
 
 	// The reader experience, author-side. SSR renders the full document; on the

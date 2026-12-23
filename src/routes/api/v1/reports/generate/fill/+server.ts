@@ -1,10 +1,9 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { resolveApiAuthorScope } from '$lib/server/authors';
-import { fillFromOutline } from '$lib/server/ai/generate';
-import { aiGenerationLimiter } from '$lib/server/auth/rate-limit';
-import { rateLimited } from '$lib/server/problem';
-import { runApi } from '$lib/server/api';
+import { resolveApiAuthorScope } from '#lib/server/authors/index.ts';
+import { fillFromOutline } from '#lib/server/ai/generate.ts';
+import { aiGenerationLimiter } from '#lib/server/auth/rate-limit.ts';
+import { rateLimited } from '#lib/server/problem.ts';
+import { runApi } from '#lib/server/api.ts';
 import { readFillRequest } from '../body';
 
 /**
@@ -60,5 +59,5 @@ export const POST: RequestHandler = ({ request, locals }) =>
 		// 201 when a fresh draft was seeded (no target report), 200 when an existing
 		// draft was filled in place - matching the create-vs-update status the other
 		// report endpoints use.
-		return json(report, { status: fill.reportId ? 200 : 201 });
+		return Response.json(report, { status: fill.reportId ? 200 : 201 });
 	});

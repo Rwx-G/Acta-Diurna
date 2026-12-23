@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { DocumentV1, Scale, ScaleEntry } from '$lib/schema';
+	import type { DocumentV1, Scale, ScaleEntry } from '#lib/schema/index.ts';
 	import {
 		MAX_SCALES,
 		MAX_SCALE_ENTRIES,
@@ -8,9 +8,9 @@
 		renameEntryKey,
 		renameScaleKey,
 		type ScaleReference
-	} from '$lib/schema';
-	import Button from '$lib/ui/Button.svelte';
-	import UiIcon from '$lib/ui/UiIcon.svelte';
+	} from '#lib/schema/index.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import UiIcon from '#lib/ui/UiIcon.svelte';
 	import { moveItem } from './editor-state';
 
 	// Document-level scales CRUD (the gap: scales were only writable via the whole-doc

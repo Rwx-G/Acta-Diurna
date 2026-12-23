@@ -18,11 +18,11 @@ import { unlink } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
 import { and, isNull, lt, or, isNotNull, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { accessRecords, assets, dataSets, verificationTokens } from '$lib/server/db/schema';
-import type * as schema from '$lib/server/db/schema';
-import { serverEnv } from '$lib/server/env';
-import { logger } from '$lib/server/logger';
-import { MS_PER_DAY } from '$lib/server/time';
+import { accessRecords, assets, dataSets, verificationTokens } from '#lib/server/db/schema.ts';
+import type * as schema from '#lib/server/db/schema.ts';
+import { serverEnv } from '#lib/server/env.ts';
+import { logger } from '#lib/server/logger.ts';
+import { MS_PER_DAY } from '#lib/server/time.ts';
 
 type Db = NodePgDatabase<typeof schema>;
 

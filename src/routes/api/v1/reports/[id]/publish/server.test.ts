@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('$lib/server/documents/reports', () => ({ publishReport: vi.fn() }));
+vi.mock('#lib/server/documents/reports.ts', () => ({ publishReport: vi.fn() }));
 
-import { publishReport, type Report } from '$lib/server/documents/reports';
-import { AppError } from '$lib/server/problem';
+import { publishReport, type Report } from '#lib/server/documents/reports.ts';
+import { AppError } from '#lib/server/problem.ts';
 import { POST } from './+server';
 
 const publishMock = vi.mocked(publishReport);

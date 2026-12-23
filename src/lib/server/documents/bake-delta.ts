@@ -6,7 +6,7 @@
  * snapshot. This is the server side of the precompute-onto-the-binding pattern set by
  * `data_as_of` (Story 6.4): the bake runs once at publish, freezes the delta into the
  * new issue's snapshot, and the PURE renderer reads it straight off the validated
- * document - no `$lib/server` in the render path, no client compute, and the prior
+ * document - no `#lib/server` in the render path, no client compute, and the prior
  * issue's raw data is never shipped to the reader (only the computed delta is).
  *
  * Scope (Story 9.4, the conservative floor): KPI deltas only. The epic flagged
@@ -23,7 +23,7 @@
  * or whose predecessor block is not a KPI, simply gets no `delta` baked - the
  * omit-rather-than-mislead rule, never a zero or fabricated movement.
  */
-import { computeBindingDelta, type ComparableValue, type DocumentV1 } from '$lib/schema';
+import { computeBindingDelta, type ComparableValue, type DocumentV1 } from '#lib/schema/index.ts';
 
 /**
  * A KPI block's single comparable figure: the value of its sole item. A MULTI-item KPI

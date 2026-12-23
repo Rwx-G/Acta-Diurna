@@ -19,8 +19,8 @@ import { iconNameSchema } from '../icons.ts';
  * `columns` is the desktop column count (1..MAX_CARD_COLUMNS); the renderer
  * collapses to a single column at the reader mobile breakpoint via CSS only.
  *
- * Isomorphic by design: this module imports nothing from `$lib/server` or
- * `$lib/ui`.
+ * Isomorphic by design: this module imports nothing from `#lib/server` or
+ * `#lib/ui`.
  */
 
 /**

@@ -6,7 +6,7 @@
  *
  * WHY a wrapper rather than the handle-level boundary alone: SvelteKit's internal
  * `resolve()` wraps endpoint execution in its own try/catch and routes any throw
- * through `handleError` (always a 500, serialized as an error page), BEFORE the
+ * through `handleError` (the error-page shape, not problem+json), BEFORE the
  * thrown value ever reaches a `handle` hook. So a `handle`-level catch cannot see
  * an endpoint throw. This wrapper catches inside the endpoint, where the throw is
  * still an AppError, and is the single seam every `/api/v1` handler composes -
@@ -15,7 +15,7 @@
  * auth stage), and an unexpected (non-AppError) error still falls through to the
  * opaque 500.
  */
-import { AppError, problemResponse } from '$lib/server/problem';
+import { AppError, problemResponse } from '#lib/server/problem.ts';
 
 export async function runApi(handler: () => Promise<Response>): Promise<Response> {
 	try {

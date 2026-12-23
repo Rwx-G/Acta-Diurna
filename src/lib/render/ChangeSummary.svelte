@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import { audiencesAttr, type ChangeSummaryEntry } from '$lib/schema';
+	import { audiencesAttr, type ChangeSummaryEntry } from '#lib/schema/index.ts';
 
 	import { DIRECTION_GLYPH, DIRECTION_WORD } from './blocks/direction.ts';
 	import { formatDelta } from './blocks/KpiDelta.svelte';
@@ -13,7 +13,7 @@
 	// entries (sections added/removed/updated since the predecessor, plus headline KPI
 	// movements). The entries are computed SERVER-SIDE at publish (the `binding.delta`
 	// precedent) and read straight off the validated document here - this component does
-	// NO computation, never touches `$lib/server`, and never sees prior-issue raw data:
+	// NO computation, never touches `#lib/server`, and never sees prior-issue raw data:
 	// only the leak-safe facts (section ids/titles, the change verdict, the section's own
 	// audience tags, and the already-baked deltas) reach it.
 	//

@@ -9,7 +9,7 @@ import { audiencesSchema, idSchema } from './shared.ts';
  * block. The whole referenced scale is rendered (every entry), not an
  * author-selected subset.
  *
- * Isomorphic by design: imports nothing from `$lib/server` or `$lib/ui`. The
+ * Isomorphic by design: imports nothing from `#lib/server` or `#lib/ui`. The
  * block validates its own shape here; the cross-reference of `scaleRef` against
  * the document `scales` happens in the document-level pass (`scales.ts`
  * `validateScaleReferences`), because a block cannot see the document `scales`

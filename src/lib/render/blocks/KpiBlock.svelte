@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { KpiBlock } from '$lib/schema';
+	import type { KpiBlock } from '#lib/schema/index.ts';
 	import BlockPlaceholder from './BlockPlaceholder.svelte';
 	import DataAsOf from './DataAsOf.svelte';
 	import KpiDelta from './KpiDelta.svelte';

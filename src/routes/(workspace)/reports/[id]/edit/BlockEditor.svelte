@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { AUDIENCES, type Block } from '$lib/schema';
-	import type { Scales } from '$lib/schema';
-	import { isBindable } from '$lib/schema';
-	import type { BlockDiagnostic } from '$lib/server/ingestion';
-	import Button from '$lib/ui/Button.svelte';
-	import UiIcon from '$lib/ui/UiIcon.svelte';
+	import { AUDIENCES, type Block } from '#lib/schema/index.ts';
+	import type { Scales } from '#lib/schema/index.ts';
+	import { isBindable } from '#lib/schema/index.ts';
+	import type { BlockDiagnostic } from '#lib/server/ingestion/index.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import UiIcon from '#lib/ui/UiIcon.svelte';
 	import type { EditorSelection } from './editor-types';
 	import { reorderable } from './reorder';
 	import { getEditorContext } from './editor-context';
@@ -24,7 +24,7 @@
 	import TableBlockEditor from './TableBlockEditor.svelte';
 	import TextBlockEditor from './TextBlockEditor.svelte';
 	import TimelineBlockEditor from './TimelineBlockEditor.svelte';
-	import type { BlockType } from '$lib/schema';
+	import type { BlockType } from '#lib/schema/index.ts';
 	import type { EditorIssue, MatrixBlockOption } from './editor-state';
 
 	// Thin dispatcher: owns the calm block chrome (a quiet type chip, a compact

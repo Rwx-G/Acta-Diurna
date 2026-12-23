@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { CalloutBlock } from '$lib/schema';
+	import type { CalloutBlock } from '#lib/schema/index.ts';
 	import Icon from './Icon.svelte';
 	import InlineRuns from './InlineRuns.svelte';
 

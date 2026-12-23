@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import Button from '$lib/ui/Button.svelte';
+	import type { SubmitFunction } from '$app/forms';
+	import { enhanceForm } from '#lib/ui/enhance-form.ts';
+	import Button from '#lib/ui/Button.svelte';
 
 	// The inline remap form (Epic 10.5), shared by the block-level diagnostic
 	// (BlockEditor) and the refill panel (RefillPanel) so a label / a11y change is
@@ -32,7 +32,7 @@
 	const noFields = $derived(fields.length === 0);
 </script>
 
-<form method="POST" action="?/remap" use:enhance={submit} class="remap">
+<form method="POST" action="?/remap" {@attach enhanceForm(submit)} class="remap">
 	<input type="hidden" name="blockId" value={blockId} />
 	<input type="hidden" name="dataSetId" value={dataSetId} />
 	<input type="hidden" name="expectedField" value={expectedField} />

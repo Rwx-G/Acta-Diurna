@@ -20,7 +20,7 @@
  *     operator who allows a domain's subdomains means "everyone at that domain",
  *     so the apex is included rather than requiring it be listed twice.
  */
-import { serverEnv } from '$lib/server/env';
+import { serverEnv } from '#lib/server/env.ts';
 
 /** The domain part of an email (everything after the last '@'), lowercased. */
 function emailDomain(email: string): string {

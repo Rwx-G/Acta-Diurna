@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import type { CardGridBlock as CardGridBlockType } from '$lib/schema';
+import type { CardGridBlock as CardGridBlockType } from '#lib/schema/index.ts';
 import CardGridBlock from './CardGridBlock.svelte';
 
 function block(overrides: Partial<CardGridBlockType> = {}): CardGridBlockType {

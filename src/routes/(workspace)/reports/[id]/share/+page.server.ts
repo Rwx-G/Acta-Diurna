@@ -1,9 +1,9 @@
-import { error, fail } from '@sveltejs/kit';
+import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { resolveAuthorScope } from '$lib/server/authors';
-import type { ReportStatus } from '$lib/server/documents/reports';
-import { getReport } from '$lib/server/documents/reports';
-import { isMultiAuthor } from '$lib/server/mode';
+import { resolveAuthorScope } from '#lib/server/authors/index.ts';
+import type { ReportStatus } from '#lib/server/documents/reports.ts';
+import { getReport } from '#lib/server/documents/reports.ts';
+import { isMultiAuthor } from '#lib/server/mode.ts';
 import {
 	createShare,
 	listShares,
@@ -12,10 +12,10 @@ import {
 	shareUrl,
 	type ShareMode,
 	type ShareSummary
-} from '$lib/server/sharing';
-import { listRecipientsForShares, setShareRecipients } from '$lib/server/sharing';
-import { isPlausibleEmail, normalizeEmail } from '$lib/server/reader';
-import { AppError, errorPageShape } from '$lib/server/problem';
+} from '#lib/server/sharing/index.ts';
+import { listRecipientsForShares, setShareRecipients } from '#lib/server/sharing/index.ts';
+import { isPlausibleEmail, normalizeEmail } from '#lib/server/reader/index.ts';
+import { AppError, throwErrorPage } from '#lib/server/problem.ts';
 
 /** A share plus its restricted-mode recipient list (empty for open shares). */
 interface ShareView extends ShareSummary {
@@ -74,8 +74,7 @@ export const load: PageServerLoad = async ({ params, url, locals }): Promise<Sha
 			multi
 		};
 	} catch (thrown) {
-		if (thrown instanceof AppError) error(thrown.status, errorPageShape(thrown));
-		throw thrown;
+		throwErrorPage(thrown);
 	}
 };
 

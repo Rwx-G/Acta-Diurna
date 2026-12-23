@@ -1,12 +1,12 @@
 import { Column, Param, StringChunk, type SQL } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { validateDocument, type DocumentV1, type DocumentV1Input } from '$lib/schema';
+import { validateDocument, type DocumentV1, type DocumentV1Input } from '#lib/schema/index.ts';
 import {
 	syntheticV0Document,
 	syntheticV0Migration
-} from '$lib/schema/versions/__fixtures__/synthetic-v0.fixture';
-import { structurallyEqual } from '$lib/skeletons/structural-equality';
-import { AppError } from '$lib/server/problem';
+} from '#lib/schema/versions/__fixtures__/synthetic-v0.fixture.ts';
+import { structurallyEqual } from '#lib/skeletons/structural-equality.ts';
+import { AppError } from '#lib/server/problem.ts';
 import type { ReportRow } from '../db/schema';
 import {
 	assertShareable,
@@ -88,7 +88,7 @@ function decodeOrderBy(order: unknown): { column: string; sql: string } {
 	return { column: column.name, sql };
 }
 
-vi.mock('$lib/server/mode', () => ({
+vi.mock('#lib/server/mode.ts', () => ({
 	operatingMode: () => 'single',
 	isMultiAuthor: () => false
 }));
@@ -96,9 +96,9 @@ vi.mock('$lib/server/mode', () => ({
 // A forked series is logged as a warning by orderByPredecessorChain; mock the
 // logger so the warn is assertable and never spams the test output.
 const loggerState = vi.hoisted(() => ({ warn: vi.fn() }));
-vi.mock('$lib/server/logger', () => ({ logger: loggerState }));
+vi.mock('#lib/server/logger.ts', () => ({ logger: loggerState }));
 
-vi.mock('$lib/server/db/client', () => {
+vi.mock('#lib/server/db/client.ts', () => {
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	const db: any = {
 		// create/duplicate run their series + report writes in one transaction; the

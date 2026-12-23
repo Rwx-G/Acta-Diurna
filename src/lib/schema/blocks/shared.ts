@@ -175,7 +175,7 @@ export type ChangeSummaryEntry = z.infer<typeof changeSummaryEntrySchema>;
  * pattern as the `binding.delta`): the platform computes the diff, distills it to a
  * sections-plus-headline-movements summary carrying only reader-visible facts, and
  * freezes it here so the PURE renderer reads it straight off the validated document
- * (no `$lib/server`, no client compute, no prior-issue raw data). `entries` is absent
+ * (no `#lib/server`, no client compute, no prior-issue raw data). `entries` is absent
  * when there is no predecessor (a first issue), the predecessor is unpublished, or the
  * pair drifted substantially - the omit-rather-than-mislead rule, so the panel simply
  * does not appear. Additive and optional throughout: no schema-version bump.
@@ -208,7 +208,7 @@ const isoInstantSchema = z.union(
  * `dataAsOf` is the FR16 data-freshness timestamp (Story 6.4), an ISO-8601
  * datetime stamped onto the binding at bind/rebind time: the bound data set's
  * explicit `data_as_of` when set, otherwise its injection time. It is baked here,
- * server-side, because the renderer is pure (no `$lib/server`, no DB) - so the
+ * server-side, because the renderer is pure (no `#lib/server`, no DB) - so the
  * "Data as of <date>" caption reads it straight off the validated document. It
  * stays optional: a binding authored before an upload, or a data set with no
  * usable timestamp, simply carries none and the caption is omitted (never a
@@ -219,7 +219,7 @@ const isoInstantSchema = z.union(
  * compares this issue's resolved bound value to the id-matched block in the
  * predecessor's published snapshot and freezes the resulting delta onto the binding,
  * so the pure renderer reads the arrow + figure straight off the validated document
- * (no `$lib/server`, no client compute, and the prior issue's raw data never reaches
+ * (no `#lib/server`, no client compute, and the prior issue's raw data never reaches
  * the reader - only the computed delta). It stays optional and additive: a first
  * issue, an unpublished predecessor, a non-numeric or unmatched value, simply carries
  * no `delta` and the indicator is omitted (never a misleading or zero delta).

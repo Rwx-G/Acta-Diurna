@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import type { BlockType } from '$lib/schema';
+import type { BlockType } from '#lib/schema/index.ts';
 import BlockPalette from './BlockPalette.svelte';
 import { blockPaletteEntries } from './editor-state';
 

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { LegendBlock, Scales } from '$lib/schema';
-	import { resolveScaleRef } from '$lib/schema';
+	import type { LegendBlock, Scales } from '#lib/schema/index.ts';
+	import { resolveScaleRef } from '#lib/schema/index.ts';
 	import { scaleEntryColor } from '../theme/scales.ts';
 	import BlockPlaceholder from './BlockPlaceholder.svelte';
 

@@ -17,7 +17,7 @@
  * for inference but never promote a column. A column with no non-empty value is
  * `string`. Deterministic: the same input always yields the same type.
  */
-import type { DataSetField } from '$lib/server/db/schema';
+import type { DataSetField } from '#lib/server/db/schema.ts';
 
 export type FieldType = DataSetField['type'];
 

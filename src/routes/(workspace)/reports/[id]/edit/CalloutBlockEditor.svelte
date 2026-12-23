@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { CalloutBlock } from '$lib/schema';
-	import { CALLOUT_TONES, ICON_NAMES } from '$lib/schema';
+	import type { CalloutBlock } from '#lib/schema/index.ts';
+	import { CALLOUT_TONES, ICON_NAMES } from '#lib/schema/index.ts';
 	import ParagraphsEditor from './ParagraphsEditor.svelte';
 
 	// The callout picks a tone (the closed enum), an optional icon (the 7.6

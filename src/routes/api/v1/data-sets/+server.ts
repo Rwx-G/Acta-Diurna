@@ -1,8 +1,7 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { resolveApiAuthorScope } from '$lib/server/authors';
-import { ingestBytes, rebindReport } from '$lib/server/ingestion';
-import { runApi } from '$lib/server/api';
+import { resolveApiAuthorScope } from '#lib/server/authors/index.ts';
+import { ingestBytes, rebindReport } from '#lib/server/ingestion/index.ts';
+import { runApi } from '#lib/server/api.ts';
 import { formatFromContentType, readBodyBytes, readFilename, readTargetReportId } from './body';
 
 /**
@@ -55,11 +54,11 @@ export const POST: RequestHandler = ({ request, url, locals }) =>
 		const dataSet = await ingestBytes({ bytes, format, filename, scope, reportId });
 
 		if (reportId === null) {
-			return json({ dataSet }, { status: 201 });
+			return Response.json({ dataSet }, { status: 201 });
 		}
 
 		const result = await rebindReport(reportId, dataSet.id, scope);
-		return json(
+		return Response.json(
 			{
 				dataSet,
 				diagnostics: result.diagnostics,

@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { resolveAuthorScope } from '$lib/server/authors';
-import { createReport } from '$lib/server/documents/reports';
+import { resolveAuthorScope } from '#lib/server/authors/index.ts';
+import { createReport } from '#lib/server/documents/reports.ts';
 import { DEFAULT_REPORT_TITLE } from './constants';
 
 // GET has nothing to show: creation is a POST from the reports list.

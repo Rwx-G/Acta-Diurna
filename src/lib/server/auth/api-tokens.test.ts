@@ -38,14 +38,14 @@ function matchRows(decoded: { column: string; value: unknown }): Record<string, 
 	});
 }
 
-vi.mock('$lib/server/mode', () => ({
+vi.mock('#lib/server/mode.ts', () => ({
 	operatingMode: () => 'single',
 	isMultiAuthor: () => false
 }));
 
 const TEST_SCOPE = { authorId: '01970000-0000-7000-8000-0000000000aa' };
 
-vi.mock('$lib/server/db/client', () => ({
+vi.mock('#lib/server/db/client.ts', () => ({
 	getDb: () => ({
 		insert: () => ({
 			values: (row: Record<string, unknown>) => {

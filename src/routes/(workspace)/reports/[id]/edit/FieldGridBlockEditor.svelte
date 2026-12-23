@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { FieldGridBlock } from '$lib/schema';
-	import Button from '$lib/ui/Button.svelte';
-	import UiIcon from '$lib/ui/UiIcon.svelte';
+	import type { FieldGridBlock } from '#lib/schema/index.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import UiIcon from '#lib/ui/UiIcon.svelte';
 
 	// The field grid is author-written metadata (label/value pairs), not bound
 	// data: the block has no `binding` field. Add, edit and remove items. The

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computeChartGeometry } from './chart-geometry.ts';
-import type { ChartBlock } from '$lib/schema';
+import type { ChartBlock } from '#lib/schema/index.ts';
 
 function lineBlock(): ChartBlock {
 	return {

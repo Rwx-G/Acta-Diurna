@@ -19,8 +19,8 @@ import { paragraphSchema } from './text.ts';
  * blocks honour - bold/italic, the 7.8 inline-code chip, and http(s) links - so
  * the description renders escaped with no raw HTML.
  *
- * Isomorphic by design: this module imports nothing from `$lib/server` or
- * `$lib/ui`.
+ * Isomorphic by design: this module imports nothing from `#lib/server` or
+ * `#lib/ui`.
  */
 
 /**

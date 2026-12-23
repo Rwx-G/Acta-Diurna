@@ -1,10 +1,13 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { resolveApiAuthorScope } from '$lib/server/authors';
-import { createReport, createReportWithDocument, listReports } from '$lib/server/documents/reports';
-import { AppError } from '$lib/server/problem';
-import { DEFAULT_REPORT_TITLE } from '$lib/server/documents/defaults';
-import { runApi } from '$lib/server/api';
+import { resolveApiAuthorScope } from '#lib/server/authors/index.ts';
+import {
+	createReport,
+	createReportWithDocument,
+	listReports
+} from '#lib/server/documents/reports.ts';
+import { AppError } from '#lib/server/problem.ts';
+import { DEFAULT_REPORT_TITLE } from '#lib/server/documents/defaults.ts';
+import { runApi } from '#lib/server/api.ts';
 import { readJsonObject } from './body';
 
 /**
@@ -25,7 +28,7 @@ export const GET: RequestHandler = ({ locals, url }) =>
 			cursor,
 			limit
 		});
-		return json({ items: page.items, nextCursor: page.nextCursor });
+		return Response.json({ items: page.items, nextCursor: page.nextCursor });
 	});
 
 /**
@@ -43,7 +46,7 @@ export const POST: RequestHandler = ({ request, locals }) =>
 
 		if (body['document'] !== undefined) {
 			const report = await createReportWithDocument(body['document'], scope);
-			return json(report, { status: 201 });
+			return Response.json(report, { status: 201 });
 		}
 
 		const rawTitle = body['title'];
@@ -56,5 +59,5 @@ export const POST: RequestHandler = ({ request, locals }) =>
 			});
 		}
 		const report = await createReport(rawTitle ?? DEFAULT_REPORT_TITLE, scope);
-		return json(report, { status: 201 });
+		return Response.json(report, { status: 201 });
 	});

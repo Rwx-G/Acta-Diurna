@@ -1,8 +1,12 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { resolveAuthorScope } from '$lib/server/authors';
-import { AppError } from '$lib/server/problem';
-import { deleteSkeleton, instantiateReport, listSkeletons } from '$lib/server/skeletons/skeletons';
+import { resolveAuthorScope } from '#lib/server/authors/index.ts';
+import { AppError } from '#lib/server/problem.ts';
+import {
+	deleteSkeleton,
+	instantiateReport,
+	listSkeletons
+} from '#lib/server/skeletons/skeletons.ts';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	return {

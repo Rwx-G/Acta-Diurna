@@ -1,6 +1,6 @@
-import { serverEnv } from '$lib/server/env';
-import { logger } from '$lib/server/logger';
-import { AppError } from '$lib/server/problem';
+import { serverEnv } from '#lib/server/env.ts';
+import { logger } from '#lib/server/logger.ts';
+import { AppError } from '#lib/server/problem.ts';
 
 /**
  * OpenAI-compatible LLM connector (story 5.3, FR33/NFR18). The ONE place an

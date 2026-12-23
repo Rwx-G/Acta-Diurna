@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import Report from './Report.svelte';
 import { toPreviewView, toReportView } from './document-view.ts';
-import { fullDocument } from '$lib/schema/examples/full';
-import { validateDocument, type DocumentV1 } from '$lib/schema';
+import { fullDocument } from '#lib/schema/examples/full.ts';
+import { validateDocument, type DocumentV1 } from '#lib/schema/index.ts';
 
 function validFull(): DocumentV1 {
 	const result = validateDocument(fullDocument);

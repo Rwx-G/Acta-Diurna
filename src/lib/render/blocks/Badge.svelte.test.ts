@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import type { Scale } from '$lib/schema';
+import type { Scale } from '#lib/schema/index.ts';
 import Badge from './Badge.svelte';
 
 const scale: Scale = {

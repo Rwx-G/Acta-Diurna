@@ -1,8 +1,8 @@
 <script lang="ts">
-	import type { Milestone, Scale, Scales } from '$lib/schema';
-	import { resolveScaleRef } from '$lib/schema';
-	import Button from '$lib/ui/Button.svelte';
-	import UiIcon from '$lib/ui/UiIcon.svelte';
+	import type { Milestone, Scale, Scales } from '#lib/schema/index.ts';
+	import { resolveScaleRef } from '#lib/schema/index.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import UiIcon from '#lib/ui/UiIcon.svelte';
 	import ParagraphsEditor from './ParagraphsEditor.svelte';
 
 	// One timeline milestone row, extracted from TimelineBlockEditor (Story 10.4 QA

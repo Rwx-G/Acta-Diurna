@@ -8,8 +8,8 @@
  * rather than a silently skipped reconcile (the old `as unknown` / ad-hoc casts
  * would have swallowed a renamed field).
  */
-import type { DocumentV1 } from '$lib/schema';
-import type { BindingSummary, BlockDiagnostic } from '$lib/server/ingestion';
+import type { DocumentV1 } from '#lib/schema/index.ts';
+import type { BindingSummary, BlockDiagnostic } from '#lib/server/ingestion/index.ts';
 
 /**
  * The dirty/saving guard a binding action calls before submitting (Epic 10.5):

@@ -11,7 +11,7 @@
  */
 import { scaleBand, scaleLinear, scalePoint } from 'd3-scale';
 import { arc, area, line, pie } from 'd3-shape';
-import type { ChartBlock, ChartKind, ChartSeries } from '$lib/schema';
+import type { ChartBlock, ChartKind, ChartSeries } from '#lib/schema/index.ts';
 
 export interface ChartViewBox {
 	width: number;

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { Scale } from '$lib/schema';
-	import { resolveEntryRef } from '$lib/schema';
+	import type { Scale } from '#lib/schema/index.ts';
+	import { resolveEntryRef } from '#lib/schema/index.ts';
 	import { scaleEntryColor } from '../theme/scales.ts';
 
 	// The shared status pill (Epic 7, Story 7.5): renders ONE scale entry as a

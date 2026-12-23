@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { getBrick } from '$lib/bricks';
-import { sectionSchema, validateDocument } from '$lib/schema';
+import { getBrick } from '#lib/bricks/index.ts';
+import { sectionSchema, validateDocument } from '#lib/schema/index.ts';
 import {
 	appendBrick,
 	groupErrorsByLocation,

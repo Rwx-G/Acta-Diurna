@@ -1,8 +1,7 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { resolveApiAuthorScope } from '$lib/server/authors';
-import { duplicateReport } from '$lib/server/documents/reports';
-import { runApi } from '$lib/server/api';
+import { resolveApiAuthorScope } from '#lib/server/authors/index.ts';
+import { duplicateReport } from '#lib/server/documents/reports.ts';
+import { runApi } from '#lib/server/api.ts';
 
 /**
  * `POST /api/v1/reports/:id/duplicate` - mints a fresh draft from a deep copy of
@@ -15,7 +14,10 @@ import { runApi } from '$lib/server/api';
  */
 export const POST: RequestHandler = ({ params, locals }) =>
 	runApi(async () =>
-		json(await duplicateReport(params.id, await resolveApiAuthorScope(locals.apiIdentity!)), {
-			status: 201
-		})
+		Response.json(
+			await duplicateReport(params.id, await resolveApiAuthorScope(locals.apiIdentity!)),
+			{
+				status: 201
+			}
+		)
 	);

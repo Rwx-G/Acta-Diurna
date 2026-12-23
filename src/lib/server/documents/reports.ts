@@ -8,9 +8,9 @@ import {
 	type DocumentV1,
 	type SeriesDiff,
 	type ValidationErrorDetail
-} from '$lib/schema';
-import { ownerFilter, ownerForInsert, type AuthorScope } from '$lib/server/authors';
-import { getDb } from '$lib/server/db/client';
+} from '#lib/schema/index.ts';
+import { ownerFilter, ownerForInsert, type AuthorScope } from '#lib/server/authors/index.ts';
+import { getDb } from '#lib/server/db/client.ts';
 import {
 	applyOwnerScopedFilters,
 	cursorPredicate,
@@ -19,12 +19,12 @@ import {
 	toPage,
 	type Page,
 	type PageRequest
-} from '$lib/server/db/cursor';
-import { UUID_PATTERN, uuidv7 } from '$lib/server/db/ids';
-import { reportSeries, reports, type ReportRow } from '$lib/server/db/schema';
-import { MAX_DOCUMENT_BYTES } from '$lib/editor';
-import { logger } from '$lib/server/logger';
-import { AppError } from '$lib/server/problem';
+} from '#lib/server/db/cursor.ts';
+import { UUID_PATTERN, uuidv7 } from '#lib/server/db/ids.ts';
+import { reportSeries, reports, type ReportRow } from '#lib/server/db/schema.ts';
+import { MAX_DOCUMENT_BYTES } from '#lib/editor/index.ts';
+import { logger } from '#lib/server/logger.ts';
+import { AppError } from '#lib/server/problem.ts';
 import { bakeBindingDeltas } from './bake-delta.ts';
 import { bakeChangeSummary } from './bake-change-summary.ts';
 

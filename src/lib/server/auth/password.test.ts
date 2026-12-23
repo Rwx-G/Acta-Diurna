@@ -4,7 +4,7 @@ import { verifyAuthorPassword } from './password';
 
 const env = vi.hoisted(() => ({ AUTHOR_PASSWORD_HASH: '' }));
 
-vi.mock('$lib/server/env', () => ({
+vi.mock('#lib/server/env.ts', () => ({
 	serverEnv: () => env
 }));
 

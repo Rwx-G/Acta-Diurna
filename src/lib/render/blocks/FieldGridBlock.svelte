@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { FieldGridBlock } from '$lib/schema';
+	import type { FieldGridBlock } from '#lib/schema/index.ts';
 
 	// SSR-only, zero hydration (the renderer-purity boundary): a compact metadata
 	// grid as a description list (<dl>/<dt>/<dd>, the semantic metadata element).

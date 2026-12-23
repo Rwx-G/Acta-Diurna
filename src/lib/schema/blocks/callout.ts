@@ -20,8 +20,8 @@ import { paragraphSchema } from './text.ts';
  * colour. Colour resolution is a render concern; the schema carries only the
  * tone name.
  *
- * Isomorphic by design: this module imports nothing from `$lib/server` or
- * `$lib/ui`. An invalid tone or an unknown icon name fails validation with an
+ * Isomorphic by design: this module imports nothing from `#lib/server` or
+ * `#lib/ui`. An invalid tone or an unknown icon name fails validation with an
  * actionable problem-details error naming the offending field (FR2 parity).
  */
 

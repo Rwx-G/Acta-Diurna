@@ -12,7 +12,7 @@
  * makes a tampered or wrong-key value fail closed rather than return garbage.
  */
 import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from 'node:crypto';
-import { serverEnv } from '$lib/server/env';
+import { serverEnv } from '#lib/server/env.ts';
 
 const ALGORITHM = 'aes-256-gcm';
 const IV_BYTES = 12;

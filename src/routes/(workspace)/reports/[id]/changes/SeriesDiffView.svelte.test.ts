@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import type { SeriesDiff } from '$lib/schema';
+import type { SeriesDiff } from '#lib/schema/index.ts';
 import SeriesDiffView from './SeriesDiffView.svelte';
 
 // Prose/notes that live in the REAL prior and current snapshots but never in the

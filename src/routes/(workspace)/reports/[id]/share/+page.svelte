@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import type { SubmitFunction } from '$app/forms';
+	import { enhanceForm } from '#lib/ui/enhance-form.ts';
 	import { resolve } from '$app/paths';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import { formatUtcDateTime } from '$lib/format';
-	import Button from '$lib/ui/Button.svelte';
-	import EmptyState from '$lib/ui/EmptyState.svelte';
+	import { formatUtcDateTime } from '#lib/format.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import EmptyState from '#lib/ui/EmptyState.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -117,7 +117,7 @@
 				sharing needs SMTP. Expiry and one-click revocation still apply.
 			</p>
 		{/if}
-		<form method="POST" action="?/create-share" use:enhance={keepFormOnCreate}>
+		<form method="POST" action="?/create-share" {@attach enhanceForm(keepFormOnCreate)}>
 			<div class="field">
 				<label for="expiresAt">Expires at (UTC, optional)</label>
 				<input id="expiresAt" name="expiresAt" type="datetime-local" />
@@ -196,7 +196,12 @@
 							</span>
 							{#if share.status === 'active'}
 								{#if isMulti}
-									<form method="POST" action="?/set-mode" use:enhance class="mode-toggle">
+									<form
+										method="POST"
+										action="?/set-mode"
+										{@attach enhanceForm()}
+										class="mode-toggle"
+									>
 										<input type="hidden" name="shareId" value={share.id} />
 										<input
 											type="hidden"
@@ -211,7 +216,7 @@
 								<form
 									method="POST"
 									action="?/revoke-share"
-									use:enhance={confirmRevoke}
+									{@attach enhanceForm(confirmRevoke)}
 									class="revoke-form"
 								>
 									<input type="hidden" name="shareId" value={share.id} />
@@ -254,7 +259,12 @@
 						{/if}
 
 						{#if isMulti && share.mode === 'restricted'}
-							<form method="POST" action="?/set-recipients" use:enhance class="recipients-editor">
+							<form
+								method="POST"
+								action="?/set-recipients"
+								{@attach enhanceForm()}
+								class="recipients-editor"
+							>
 								<input type="hidden" name="shareId" value={share.id} />
 								<label for="recipients-{share.id}">Recipient allow-list</label>
 								<textarea id="recipients-{share.id}" name="recipients" rows="3"

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import type { ChartBlock, ImageBlock, KpiBlock, TableBlock } from '$lib/schema';
+import type { ChartBlock, ImageBlock, KpiBlock, TableBlock } from '#lib/schema/index.ts';
 import ChartBlockEditor from './ChartBlockEditor.svelte';
 import ImageBlockEditor from './ImageBlockEditor.svelte';
 import KpiBlockEditor from './KpiBlockEditor.svelte';

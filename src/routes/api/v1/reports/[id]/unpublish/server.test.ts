@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('$lib/server/documents/reports', () => ({ unpublishToDraft: vi.fn() }));
+vi.mock('#lib/server/documents/reports.ts', () => ({ unpublishToDraft: vi.fn() }));
 
-import { unpublishToDraft, type Report } from '$lib/server/documents/reports';
-import { AppError } from '$lib/server/problem';
+import { unpublishToDraft, type Report } from '#lib/server/documents/reports.ts';
+import { AppError } from '#lib/server/problem.ts';
 import { POST } from './+server';
 
 const unpublishMock = vi.mocked(unpublishToDraft);

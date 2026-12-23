@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildOpenApiDocument } from './openapi';
-import { toJsonSchema } from '$lib/schema';
+import { toJsonSchema } from '#lib/schema/index.ts';
 
 type OpenApiDoc = {
 	openapi: string;

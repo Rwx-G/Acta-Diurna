@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { validateDocument, type Block } from '$lib/schema';
-import type { DataSetField } from '$lib/server/db/schema';
+import { validateDocument, type Block } from '#lib/schema/index.ts';
+import type { DataSetField } from '#lib/server/db/schema.ts';
 import { applyBinding, buildBinding, type SlotMapping } from './bind.ts';
 
 const fields: DataSetField[] = [

@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getSeriesDiffView } from '$lib/server/documents/reports';
-import { AppError } from '$lib/server/problem';
-import type { SeriesDiff } from '$lib/schema';
+import { getSeriesDiffView } from '#lib/server/documents/reports.ts';
+import { AppError } from '#lib/server/problem.ts';
+import type { SeriesDiff } from '#lib/schema/index.ts';
 import { load } from './+page.server';
 
-vi.mock('$lib/server/documents/reports', () => ({
+vi.mock('#lib/server/documents/reports.ts', () => ({
 	getSeriesDiffView: vi.fn()
 }));
-vi.mock('$lib/server/authors', () => ({
+vi.mock('#lib/server/authors/index.ts', () => ({
 	resolveAuthorScope: () => Promise.resolve({ authorId: '01970000-0000-7000-8000-0000000000aa' })
 }));
 

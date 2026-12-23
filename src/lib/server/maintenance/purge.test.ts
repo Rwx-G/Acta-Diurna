@@ -17,12 +17,12 @@ const uploadsDir = await mkdtemp(join(tmpdir(), 'acta-purge-'));
 // A mutable env the sweep reads through serverEnv(); tests flip
 // ACCESS_RECORD_RETENTION_DAYS to exercise the set/unset retention gate.
 const envState: { ACCESS_RECORD_RETENTION_DAYS?: number } = {};
-vi.mock('$lib/server/env', () => ({
+vi.mock('#lib/server/env.ts', () => ({
 	serverEnv: () => ({ UPLOADS_DIR: uploadsDir, ...envState })
 }));
 
 const warn = vi.fn();
-vi.mock('$lib/server/logger', () => ({ logger: { warn, info: vi.fn(), error: vi.fn() } }));
+vi.mock('#lib/server/logger.ts', () => ({ logger: { warn, info: vi.fn(), error: vi.fn() } }));
 
 const {
 	DEFAULT_ORPHAN_RETENTION_DAYS,

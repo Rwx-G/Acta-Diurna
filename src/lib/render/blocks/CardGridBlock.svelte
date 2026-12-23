@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { CardGridBlock } from '$lib/schema';
+	import type { CardGridBlock } from '#lib/schema/index.ts';
 	import Icon from './Icon.svelte';
 
 	// SSR-only, zero hydration (the renderer-purity boundary): a responsive N-up

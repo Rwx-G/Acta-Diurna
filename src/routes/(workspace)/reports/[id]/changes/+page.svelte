@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import PageHeader from '$lib/ui/PageHeader.svelte';
-	import EmptyState from '$lib/ui/EmptyState.svelte';
+	import PageHeader from '#lib/ui/PageHeader.svelte';
+	import EmptyState from '#lib/ui/EmptyState.svelte';
 	import SeriesDiffView from './SeriesDiffView.svelte';
 	import type { PageProps } from './$types';
 

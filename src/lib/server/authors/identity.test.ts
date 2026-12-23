@@ -13,7 +13,7 @@ import {
 // The env is mocked so implicitAuthorEmail can be exercised with and without
 // INITIAL_OWNER_EMAIL without booting the full env schema.
 const envState = vi.hoisted(() => ({ initialOwnerEmail: undefined as string | undefined }));
-vi.mock('$lib/server/env', () => ({
+vi.mock('#lib/server/env.ts', () => ({
 	serverEnv: () => ({ INITIAL_OWNER_EMAIL: envState.initialOwnerEmail })
 }));
 
@@ -32,7 +32,7 @@ function decodeEqColumnValue(filter: unknown): { column: string; value: unknown 
 	return { column: column.name, value: param.value };
 }
 
-vi.mock('$lib/server/db/client', () => ({
+vi.mock('#lib/server/db/client.ts', () => ({
 	getDb: () => ({
 		select: () => ({
 			from: () => ({

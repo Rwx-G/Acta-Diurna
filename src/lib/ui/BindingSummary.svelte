@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { BindingSummary } from '$lib/server/ingestion';
+	import type { BindingSummary } from '#lib/server/ingestion/index.ts';
 
 	// Header aggregate (UX Flow B "the refill"): "N bindings - all green" when
 	// every bound block resolved, otherwise the counts by state. A live region so

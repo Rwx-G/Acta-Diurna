@@ -1,18 +1,18 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
-import { requestAuthorSignIn } from '$lib/server/auth/author-gate';
-import { setAuthorCookie } from '$lib/server/auth/cookies';
-import { verifyAuthorPassword } from '$lib/server/auth/password';
+import { requestAuthorSignIn } from '#lib/server/auth/author-gate.ts';
+import { setAuthorCookie } from '#lib/server/auth/cookies.ts';
+import { verifyAuthorPassword } from '#lib/server/auth/password.ts';
 import {
 	authorVerificationFailureLimiter,
 	authorVerificationRateLimiter,
 	GLOBAL_AUTHOR_VERIFICATION_KEY,
 	GLOBAL_LOGIN_FAILURE_KEY,
 	loginFailureLimiter
-} from '$lib/server/auth/rate-limit';
-import { createAuthorSession } from '$lib/server/auth/sessions';
-import { isMultiAuthor } from '$lib/server/mode';
-import { isPlausibleEmail, normalizeEmail } from '$lib/server/reader';
+} from '#lib/server/auth/rate-limit.ts';
+import { createAuthorSession } from '#lib/server/auth/sessions.ts';
+import { isMultiAuthor } from '#lib/server/mode.ts';
+import { isPlausibleEmail, normalizeEmail } from '#lib/server/reader/index.ts';
 
 /**
  * Mode-aware author login (Epic 8, story 8.3). One source of truth - `isMultiAuthor`

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { TextBlock } from '$lib/schema';
+	import type { TextBlock } from '#lib/schema/index.ts';
 	import ParagraphsEditor from './ParagraphsEditor.svelte';
 
 	// Direct inline-run editing (Story 10.3, extracted to the shared ParagraphsEditor

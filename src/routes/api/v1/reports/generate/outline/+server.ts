@@ -1,10 +1,9 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { resolveApiAuthorScope } from '$lib/server/authors';
-import { generateOutline, hashOutline } from '$lib/server/ai/generate';
-import { aiGenerationLimiter } from '$lib/server/auth/rate-limit';
-import { rateLimited } from '$lib/server/problem';
-import { runApi } from '$lib/server/api';
+import { resolveApiAuthorScope } from '#lib/server/authors/index.ts';
+import { generateOutline, hashOutline } from '#lib/server/ai/generate.ts';
+import { aiGenerationLimiter } from '#lib/server/auth/rate-limit.ts';
+import { rateLimited } from '#lib/server/problem.ts';
+import { runApi } from '#lib/server/api.ts';
 import { readOutlineRequest } from '../body';
 
 /**
@@ -48,5 +47,5 @@ export const POST: RequestHandler = ({ request, locals }) =>
 			{ intent, skeletonId, dataSetId, requestId: locals.requestId },
 			scope
 		);
-		return json({ outline, outlineHash: hashOutline(outline) });
+		return Response.json({ outline, outlineHash: hashOutline(outline) });
 	});

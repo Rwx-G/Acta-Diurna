@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { IconName } from '$lib/schema';
+	import type { IconName } from '#lib/schema/index.ts';
 	import { ICON_REGISTRY, ICON_VIEW_BOX } from './icons.ts';
 
 	// The curated inline-SVG icon (Epic 7, Story 7.6): renders the registry glyph

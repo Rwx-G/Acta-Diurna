@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AppError } from '$lib/server/problem';
+import { AppError } from '#lib/server/problem.ts';
 import { MAX_UPLOAD_BYTES } from './ingestion.ts';
 import { readStreamToCap } from './stream.ts';
 

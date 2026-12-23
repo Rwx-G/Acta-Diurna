@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { AppError, errorPageShape, problemResponse, rateLimited } from './problem';
+import { isHttpError } from '@sveltejs/kit';
+import { AppError, errorPageShape, problemResponse, rateLimited, throwErrorPage } from './problem';
 
 describe('AppError', () => {
 	it('defaults type to about:blank and message to the title', () => {
@@ -113,5 +114,31 @@ describe('errorPageShape', () => {
 			status: 429,
 			message: 'Too Many Requests'
 		});
+	});
+});
+
+describe('throwErrorPage', () => {
+	function caught(thrown: unknown): unknown {
+		try {
+			throwErrorPage(thrown);
+		} catch (error) {
+			return error;
+		}
+	}
+
+	it('turns an AppError into an expected SvelteKit error with its status and shape', () => {
+		const error = caught(new AppError({ status: 404, title: 'Report not found' }));
+		expect(isHttpError(error, 404)).toBe(true);
+		expect((error as { body: App.Error }).body).toEqual({
+			status: 404,
+			message: 'Report not found',
+			title: 'Report not found',
+			type: 'about:blank'
+		});
+	});
+
+	it('rethrows anything else untouched so it is reported as unexpected', () => {
+		const failure = new Error('connection lost');
+		expect(caught(failure)).toBe(failure);
 	});
 });

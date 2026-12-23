@@ -8,7 +8,7 @@
  * transforms here are the exact mirror of that validator: every site the validator
  * READS to flag a dangling reference, these functions WRITE to keep it resolved.
  *
- * Isomorphic and pure: imports no `$lib/server`/`$lib/ui`, mutates nothing in place
+ * Isomorphic and pure: imports no `#lib/server`/`#lib/ui`, mutates nothing in place
  * (each transform returns a fresh `structuredClone`), and is tolerant of a
  * transiently-invalid working copy (the same structural, `unknown`-typed stance the
  * validator takes, so it never throws on a half-edited document). The UI validates

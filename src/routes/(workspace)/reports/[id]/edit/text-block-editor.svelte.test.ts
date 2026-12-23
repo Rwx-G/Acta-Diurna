@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import { validateDocument, type DocumentV1Input, type TextBlock } from '$lib/schema';
+import { validateDocument, type DocumentV1Input, type TextBlock } from '#lib/schema/index.ts';
 import TextBlockEditor from './TextBlockEditor.svelte';
 
 // Story 10.3: the text block is edited as inline RUNS with the schema's mark

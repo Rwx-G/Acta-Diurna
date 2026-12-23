@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { CodeBlock } from '$lib/schema';
+	import type { CodeBlock } from '#lib/schema/index.ts';
 
 	// SSR-only, zero hydration (the renderer-purity boundary): a static, selectable
 	// <pre><code> monospace block. The code is Svelte text interpolation (no

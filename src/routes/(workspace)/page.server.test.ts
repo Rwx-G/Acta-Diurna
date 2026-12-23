@@ -1,9 +1,9 @@
 import { isRedirect } from '@sveltejs/kit';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { performLogout } from '$lib/server/auth/logout';
+import { performLogout } from '#lib/server/auth/logout.ts';
 import { actions, load } from './+page.server';
 
-vi.mock('$lib/server/auth/logout', () => ({ performLogout: vi.fn() }));
+vi.mock('#lib/server/auth/logout.ts', () => ({ performLogout: vi.fn() }));
 
 const logout = vi.mocked(performLogout);
 

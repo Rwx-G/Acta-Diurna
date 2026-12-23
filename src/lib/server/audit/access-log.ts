@@ -16,8 +16,8 @@
  * are kept; this query only reads them.
  */
 import { desc, eq } from 'drizzle-orm';
-import { ownerFilter, type AuthorScope } from '$lib/server/authors';
-import { getDb } from '$lib/server/db/client';
+import { ownerFilter, type AuthorScope } from '#lib/server/authors/index.ts';
+import { getDb } from '#lib/server/db/client.ts';
 import {
 	applyOwnerScopedFilters,
 	cursorPredicate,
@@ -26,9 +26,9 @@ import {
 	toPage,
 	type Page,
 	type PageRequest
-} from '$lib/server/db/cursor';
-import { UUID_PATTERN } from '$lib/server/db/ids';
-import { accessRecords, readerIdentities, reports } from '$lib/server/db/schema';
+} from '#lib/server/db/cursor.ts';
+import { UUID_PATTERN } from '#lib/server/db/ids.ts';
+import { accessRecords, readerIdentities, reports } from '#lib/server/db/schema.ts';
 
 /**
  * Safety ceiling on the owned-report dropdown options ({@link listOwnedReportOptions}).

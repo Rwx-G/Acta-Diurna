@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AppError } from '$lib/server/problem';
+import { AppError } from '#lib/server/problem.ts';
 import { formatFromContentType, readBodyBytes, readFilename, readTargetReportId } from './body';
 
 function request(contentType: string, body = 'x', headers: Record<string, string> = {}): Request {

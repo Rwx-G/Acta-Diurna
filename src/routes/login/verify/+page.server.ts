@@ -1,13 +1,13 @@
 import { redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
-import { completeAuthorSignIn, peekAuthorSignIn } from '$lib/server/auth/author-gate';
-import { setAuthorCookie } from '$lib/server/auth/cookies';
+import { completeAuthorSignIn, peekAuthorSignIn } from '#lib/server/auth/author-gate.ts';
+import { setAuthorCookie } from '#lib/server/auth/cookies.ts';
 import {
 	authorVerificationFailureLimiter,
 	authorVerificationRateLimiter,
 	GLOBAL_AUTHOR_VERIFICATION_KEY
-} from '$lib/server/auth/rate-limit';
-import { isMultiAuthor } from '$lib/server/mode';
+} from '#lib/server/auth/rate-limit.ts';
+import { isMultiAuthor } from '#lib/server/mode.ts';
 
 /**
  * Author magic-link landing (Epic 8, story 8.3; A1 prefetch-safe interstitial). The

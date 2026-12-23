@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { SectionView } from '$lib/render';
-import { validateDocument, type DocumentV1 } from '$lib/schema';
+import type { SectionView } from '#lib/render/index.ts';
+import { validateDocument, type DocumentV1 } from '#lib/schema/index.ts';
 import {
 	indexAfterMeetingToggle,
 	presentedSequence,

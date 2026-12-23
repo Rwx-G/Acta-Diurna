@@ -30,16 +30,18 @@ vi.mock('./identities', () => ({
 	findOrCreateIdentity: mocks.findOrCreateIdentity,
 	recordAccess: mocks.recordAccess
 }));
-vi.mock('$lib/server/auth/sessions', () => ({
+vi.mock('#lib/server/auth/sessions.ts', () => ({
 	createReaderSession: mocks.createReaderSession
 }));
-vi.mock('$lib/server/mail/send', () => ({ sendMail: mocks.sendMail }));
-vi.mock('$lib/server/mail/templates/magic-link', () => ({ magicLinkEmail: mocks.magicLinkEmail }));
-vi.mock('$lib/server/sharing', () => ({
+vi.mock('#lib/server/mail/send.ts', () => ({ sendMail: mocks.sendMail }));
+vi.mock('#lib/server/mail/templates/magic-link.ts', () => ({
+	magicLinkEmail: mocks.magicLinkEmail
+}));
+vi.mock('#lib/server/sharing/index.ts', () => ({
 	isAuthorizedReader: mocks.isAuthorizedReader,
 	isReaderEmailDomainAllowed: mocks.isReaderEmailDomainAllowed
 }));
-vi.mock('$lib/server/logger', () => ({ logger: { warn: mocks.loggerWarn } }));
+vi.mock('#lib/server/logger.ts', () => ({ logger: { warn: mocks.loggerWarn } }));
 
 import { completeVerification, requestVerification } from './gate';
 

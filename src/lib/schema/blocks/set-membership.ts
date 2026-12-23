@@ -8,7 +8,7 @@ import { audiencesSchema, idSchema } from './shared.ts';
  * pill and dot is derived from the referenced matrix's findings + the document
  * scales (severity for pill colours, sources for the dot/column order).
  *
- * Isomorphic by design: imports nothing from `$lib/server` or `$lib/ui`. The
+ * Isomorphic by design: imports nothing from `#lib/server` or `#lib/ui`. The
  * block validates its own shape here; the cross-reference of `sourceBlockId` to a
  * `comparison-matrix` block IN THE SAME DOCUMENT happens in the document-level
  * pass (`scales.ts` `validateScaleReferences`), because a block cannot see its

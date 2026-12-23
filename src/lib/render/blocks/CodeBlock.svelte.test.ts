@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import type { CodeBlock as CodeBlockType } from '$lib/schema';
+import type { CodeBlock as CodeBlockType } from '#lib/schema/index.ts';
 import CodeBlock from './CodeBlock.svelte';
 
 function block(overrides: Partial<CodeBlockType> = {}): CodeBlockType {

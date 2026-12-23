@@ -23,7 +23,7 @@
  */
 import { eq, type SQL } from 'drizzle-orm';
 import type { PgColumn } from 'drizzle-orm/pg-core';
-import { isMultiAuthor } from '$lib/server/mode';
+import { isMultiAuthor } from '#lib/server/mode.ts';
 
 /** The resolved owner context: which author the current request acts as. */
 export interface AuthorScope {

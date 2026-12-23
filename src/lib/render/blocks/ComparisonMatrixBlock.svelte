@@ -5,8 +5,8 @@
 		Scales,
 		SourceState,
 		TreatmentStatus
-	} from '$lib/schema';
-	import { resolveScaleRef } from '$lib/schema';
+	} from '#lib/schema/index.ts';
+	import { resolveScaleRef } from '#lib/schema/index.ts';
 	import { scaleEntryColor } from '../theme/scales.ts';
 	import BlockPlaceholder from './BlockPlaceholder.svelte';
 

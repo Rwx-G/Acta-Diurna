@@ -1,6 +1,6 @@
 import { Column, Param } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AppError } from '$lib/server/problem';
+import { AppError } from '#lib/server/problem.ts';
 import {
 	isAuthorizedReader,
 	listRecipientsForShares,
@@ -15,7 +15,7 @@ import type { ResolvedShare } from './shares';
 // which these paths are reachable); a dedicated test below flips to single to
 // assert the refusal.
 const modeState = vi.hoisted(() => ({ multi: true }));
-vi.mock('$lib/server/mode', () => ({
+vi.mock('#lib/server/mode.ts', () => ({
 	operatingMode: () => (modeState.multi ? 'multi' : 'single'),
 	isMultiAuthor: () => modeState.multi
 }));
@@ -24,7 +24,7 @@ vi.mock('$lib/server/mode', () => ({
 // to resolve for any id so the ownership gate passes in single mode (it only
 // needs getReport to NOT throw); ownership itself is gated by whether the share
 // id is in the shares store, which the db mock models.
-vi.mock('$lib/server/documents/reports', () => ({
+vi.mock('#lib/server/documents/reports.ts', () => ({
 	getReport: (id: string) => Promise.resolve({ id })
 }));
 
@@ -140,7 +140,7 @@ function isSharesQuery(filter: unknown): boolean {
 	return f.id !== undefined && f.shareId === undefined && f.email === undefined;
 }
 
-vi.mock('$lib/server/db/client', () => ({
+vi.mock('#lib/server/db/client.ts', () => ({
 	getDb: () => {
 		// `ownsShare` (E4) is now a JOIN: shares JOIN reports ON report_id, filtered on
 		// the share id AND (multi mode) the owner predicate. The recipients reads do

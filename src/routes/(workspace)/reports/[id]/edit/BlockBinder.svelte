@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import type { BindingSlot, DocumentV1 } from '$lib/schema';
-	import Button from '$lib/ui/Button.svelte';
+	import type { SubmitFunction } from '$app/forms';
+	import { enhanceForm } from '#lib/ui/enhance-form.ts';
+	import type { BindingSlot, DocumentV1 } from '#lib/schema/index.ts';
+	import Button from '#lib/ui/Button.svelte';
 	import type { BindActionResult, BindingGuard } from './editor-types';
 	import type { PageData } from './$types';
 
@@ -16,7 +16,7 @@
 		/**
 		 * Reports a successful bind UP to the editor (Epic 10.5): the re-resolved
 		 * document + its new `updatedAt`, so the editor reseeds its working copy and
-		 * advances the concurrency token instead of an invalidateAll that would clobber
+		 * advances the concurrency token instead of an refreshAll that would clobber
 		 * in-flight edits and leave the token stale.
 		 */
 		onBound: (savedAt: string, document: DocumentV1) => void;
@@ -111,7 +111,7 @@
 			No data sets uploaded yet. Upload a CSV or JSON file from Data sets, then bind it here.
 		</p>
 	{:else}
-		<form method="POST" action="?/bind" use:enhance={submitBind}>
+		<form method="POST" action="?/bind" {@attach enhanceForm(submitBind)}>
 			<fieldset disabled={disabled || binding}>
 				<label>
 					Block

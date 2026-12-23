@@ -1,6 +1,6 @@
 import { createTransport, type Transporter } from 'nodemailer';
-import { serverEnv } from '$lib/server/env';
-import { AppError } from '$lib/server/problem';
+import { serverEnv } from '#lib/server/env.ts';
+import { AppError } from '#lib/server/problem.ts';
 
 /**
  * SMTP transport (D17). Built lazily from the validated env on first send so an

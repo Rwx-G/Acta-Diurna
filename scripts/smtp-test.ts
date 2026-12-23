@@ -13,7 +13,7 @@
  * says so and exits non-zero.
  *
  * It builds the transport with `createTransport` directly (mirroring the mailer's
- * mapping) rather than importing the mailer module, which uses the `$lib` alias
+ * mapping) rather than importing the mailer module, which uses the `#lib` alias
  * that only Vite/SvelteKit resolves - a plain `node` script cannot. The env is
  * parsed through the same `parseEnv` the app boots with, so a malformed SMTP
  * block fails here with the identical fail-fast message.

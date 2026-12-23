@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { Scales, TimelineBlock } from '$lib/schema';
-	import Button from '$lib/ui/Button.svelte';
+	import type { Scales, TimelineBlock } from '#lib/schema/index.ts';
+	import Button from '#lib/ui/Button.svelte';
 	import MilestoneRow from './MilestoneRow.svelte';
 	import { moveItem } from './editor-state';
 

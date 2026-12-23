@@ -3,18 +3,18 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getTableName } from 'drizzle-orm';
-import { AppError } from '$lib/server/problem';
+import { AppError } from '#lib/server/problem.ts';
 import { detectFormat, ingestBytes, ingestFile, MAX_UPLOAD_BYTES } from './ingestion.ts';
 
 // One temp uploads dir for the whole file; the env mock points the service at
 // it so writes land somewhere disposable, not the repo's data/uploads.
 const uploadsDir = await mkdtemp(join(tmpdir(), 'acta-ingest-'));
 
-vi.mock('$lib/server/env', () => ({
+vi.mock('#lib/server/env.ts', () => ({
 	serverEnv: () => ({ UPLOADS_DIR: uploadsDir })
 }));
 
-vi.mock('$lib/server/mode', () => ({
+vi.mock('#lib/server/mode.ts', () => ({
 	operatingMode: () => 'single',
 	isMultiAuthor: () => false
 }));
@@ -25,7 +25,7 @@ vi.mock('$lib/server/mode', () => ({
 // resolves a configured set of owned report ids and 404s everything else.
 const ownedReportIds = vi.hoisted(() => ({ ids: new Set<string>() }));
 
-vi.mock('$lib/server/documents/reports', () => ({
+vi.mock('#lib/server/documents/reports.ts', () => ({
 	getReport: (id: string) => {
 		if (ownedReportIds.ids.has(id)) return Promise.resolve({ id });
 		return Promise.reject(
@@ -40,7 +40,7 @@ const dbState = vi.hoisted(() => ({
 	dataSets: new Map<string, Record<string, unknown>>()
 }));
 
-vi.mock('$lib/server/db/client', () => ({
+vi.mock('#lib/server/db/client.ts', () => ({
 	getDb: () => ({
 		insert: (table: unknown) => ({
 			values: (row: Record<string, unknown>) => {

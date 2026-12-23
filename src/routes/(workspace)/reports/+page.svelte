@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import type { SubmitFunction } from '$app/forms';
+	import { enhanceForm } from '#lib/ui/enhance-form.ts';
 	import { resolve } from '$app/paths';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import { formatUtcDateTime } from '$lib/format';
-	import Button from '$lib/ui/Button.svelte';
-	import EmptyState from '$lib/ui/EmptyState.svelte';
-	import PageHeader from '$lib/ui/PageHeader.svelte';
-	import StatusChip from '$lib/ui/StatusChip.svelte';
+	import { formatUtcDateTime } from '#lib/format.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import EmptyState from '#lib/ui/EmptyState.svelte';
+	import PageHeader from '#lib/ui/PageHeader.svelte';
+	import StatusChip from '#lib/ui/StatusChip.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -74,7 +74,7 @@
 				</a>
 				<StatusChip status={report.status} />
 				<span class="updated">Updated {formatUtcDateTime(report.updatedAt)}</span>
-				<form method="POST" action="?/duplicate" use:enhance>
+				<form method="POST" action="?/duplicate" {@attach enhanceForm()}>
 					<input type="hidden" name="id" value={report.id} />
 					<Button variant="secondary" type="submit">Duplicate</Button>
 				</form>
@@ -95,7 +95,7 @@
 					</a>
 				{/if}
 				{#if report.status === 'draft'}
-					<form method="POST" action="?/delete" use:enhance={confirmDelete}>
+					<form method="POST" action="?/delete" {@attach enhanceForm(confirmDelete)}>
 						<input type="hidden" name="id" value={report.id} />
 						<Button variant="danger" type="submit">
 							{confirmingId === report.id ? 'Confirm delete?' : 'Delete'}

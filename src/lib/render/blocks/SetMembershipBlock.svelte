@@ -1,6 +1,11 @@
 <script lang="ts">
-	import type { ComparisonMatrixBlock, Scale, Scales, SetMembershipBlock } from '$lib/schema';
-	import { resolveScaleRef } from '$lib/schema';
+	import type {
+		ComparisonMatrixBlock,
+		Scale,
+		Scales,
+		SetMembershipBlock
+	} from '#lib/schema/index.ts';
+	import { resolveScaleRef } from '#lib/schema/index.ts';
 	import { scaleEntryColor } from '../theme/scales.ts';
 	import BlockPlaceholder from './BlockPlaceholder.svelte';
 	import { computeUpSetGeometry, type FindingPill } from './upset-geometry.ts';

@@ -5,19 +5,19 @@ import {
 	verificationFailureLimiter,
 	verificationRateLimiter,
 	verificationShareLimiter
-} from '$lib/server/auth/rate-limit';
-import { getPublishedDocument } from '$lib/server/documents/reports';
-import { isMultiAuthor } from '$lib/server/mode';
-import { AppError } from '$lib/server/problem';
+} from '#lib/server/auth/rate-limit.ts';
+import { getPublishedDocument } from '#lib/server/documents/reports.ts';
+import { isMultiAuthor } from '#lib/server/mode.ts';
+import { AppError } from '#lib/server/problem.ts';
 import {
 	isPlausibleEmail,
 	normalizeEmail,
 	requestVerification,
 	serveNeutralClosed
-} from '$lib/server/reader';
-import { mayReadShare } from '$lib/server/reader/access';
-import { getShareByToken } from '$lib/server/sharing';
-import type { DocumentV1, ValidationErrorDetail } from '$lib/schema';
+} from '#lib/server/reader/index.ts';
+import { mayReadShare } from '#lib/server/reader/access.ts';
+import { getShareByToken } from '#lib/server/sharing/index.ts';
+import type { DocumentV1, ValidationErrorDetail } from '#lib/schema/index.ts';
 
 /**
  * Mode-aware reader gate (stories 3.3 + 8.4) in front of the `/r/[token]` render

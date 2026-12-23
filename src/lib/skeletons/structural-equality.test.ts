@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { getBrick, BRICKS } from '$lib/bricks';
-import { validateDocument, type DocumentV1, type Scales } from '$lib/schema';
+import { getBrick, BRICKS } from '#lib/bricks/index.ts';
+import { validateDocument, type DocumentV1, type Scales } from '#lib/schema/index.ts';
 import { fingerprintStructure, structurallyEqual } from './structural-equality.ts';
 
 function documentFrom(title: string, ...brickIds: string[]): DocumentV1 {

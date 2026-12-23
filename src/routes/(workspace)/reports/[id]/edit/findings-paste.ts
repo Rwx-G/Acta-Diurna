@@ -1,11 +1,11 @@
-import { tokenizeDelimited } from '$lib/delimited';
+import { tokenizeDelimited } from '#lib/delimited.ts';
 import {
 	findingSchema,
 	MAX_FINDINGS,
 	type Finding,
 	type SourceState,
 	type TreatmentStatus
-} from '$lib/schema';
+} from '#lib/schema/index.ts';
 
 /** The labels the matrix editor shows, and the ones a pasted grid is read with. */
 export const SOURCE_STATES: { value: SourceState; label: string }[] = [

@@ -1,8 +1,8 @@
 import type { Cookies } from '@sveltejs/kit';
-import { readReaderCookie } from '$lib/server/auth/cookies';
-import { validateReaderSession } from '$lib/server/auth/sessions';
-import { isMultiAuthor } from '$lib/server/mode';
-import { servesConsultation, type ResolvedShare } from '$lib/server/sharing';
+import { readReaderCookie } from '#lib/server/auth/cookies.ts';
+import { validateReaderSession } from '#lib/server/auth/sessions.ts';
+import { isMultiAuthor } from '#lib/server/mode.ts';
+import { servesConsultation, type ResolvedShare } from '#lib/server/sharing/index.ts';
 
 /**
  * Whether this request may read the content behind an ACTIVE share: a

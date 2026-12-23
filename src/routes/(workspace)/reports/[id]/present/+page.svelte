@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { resolveTheme } from '$lib/render';
-	import SectionSlide from '$lib/render/SectionSlide.svelte';
+	import { resolveTheme } from '#lib/render/index.ts';
+	import SectionSlide from '#lib/render/SectionSlide.svelte';
 	import {
 		indexAfterMeetingToggle,
 		presenterState,

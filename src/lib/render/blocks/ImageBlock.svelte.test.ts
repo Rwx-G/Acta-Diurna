@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import type { ImageBlock as ImageBlockType } from '$lib/schema';
+import type { ImageBlock as ImageBlockType } from '#lib/schema/index.ts';
 import ImageBlock from './ImageBlock.svelte';
 
 const ASSET_ID = '11111111-2222-3333-4444-555555555555';

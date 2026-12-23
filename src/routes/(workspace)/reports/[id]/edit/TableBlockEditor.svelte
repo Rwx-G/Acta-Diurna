@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { Scales, TableBlock } from '$lib/schema';
-	import Button from '$lib/ui/Button.svelte';
-	import UiIcon from '$lib/ui/UiIcon.svelte';
+	import type { Scales, TableBlock } from '#lib/schema/index.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import UiIcon from '#lib/ui/UiIcon.svelte';
 	import BindingEditor from './BindingEditor.svelte';
 	import LinkTargetSelect from './LinkTargetSelect.svelte';
 	import { moveItem, moveTableRow, removeTableRow, setTableRowLink } from './editor-state';

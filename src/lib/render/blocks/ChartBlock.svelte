@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ChartBlock } from '$lib/schema';
+	import type { ChartBlock } from '#lib/schema/index.ts';
 	import { computeChartGeometry } from './chart-geometry.ts';
 	import BlockPlaceholder from './BlockPlaceholder.svelte';
 	import DataAsOf from './DataAsOf.svelte';

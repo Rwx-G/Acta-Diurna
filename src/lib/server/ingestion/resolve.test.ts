@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Binding } from '$lib/schema';
+import type { Binding } from '#lib/schema/index.ts';
 import { ParseError } from './errors.ts';
 import { resolveChart, resolveKpi, resolveTable } from './resolve.ts';
 

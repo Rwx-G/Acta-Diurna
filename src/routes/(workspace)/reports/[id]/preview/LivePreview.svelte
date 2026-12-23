@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { DEFAULT_AUDIENCE, type Audience } from '$lib/schema';
-	import { Report, toPreviewView } from '$lib/render';
+	import { DEFAULT_AUDIENCE, type Audience } from '#lib/schema/index.ts';
+	import { Report, toPreviewView } from '#lib/render/index.ts';
 
 	// The embedded real renderer (UX LivePreview): the identical render tier the
 	// reader gets, in a viewport frame with a desktop/mobile toggle. Fed a

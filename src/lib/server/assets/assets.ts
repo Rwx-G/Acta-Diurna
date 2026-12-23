@@ -11,13 +11,13 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { and, eq, sql } from 'drizzle-orm';
-import { ownerFilter, ownerForInsert, type AuthorScope } from '$lib/server/authors';
-import { getDb } from '$lib/server/db/client';
-import { UUID_PATTERN, uuidv7 } from '$lib/server/db/ids';
-import { assets, reports, type AssetRow } from '$lib/server/db/schema';
-import { serverEnv } from '$lib/server/env';
-import { readStreamToCap, tooLarge } from '$lib/server/ingestion';
-import { AppError } from '$lib/server/problem';
+import { ownerFilter, ownerForInsert, type AuthorScope } from '#lib/server/authors/index.ts';
+import { getDb } from '#lib/server/db/client.ts';
+import { UUID_PATTERN, uuidv7 } from '#lib/server/db/ids.ts';
+import { assets, reports, type AssetRow } from '#lib/server/db/schema.ts';
+import { serverEnv } from '#lib/server/env.ts';
+import { readStreamToCap, tooLarge } from '#lib/server/ingestion/index.ts';
+import { AppError } from '#lib/server/problem.ts';
 import { IMAGE_EXTENSIONS, sniffImageType } from './sniff.ts';
 
 export const MAX_ASSET_BYTES = 10_000_000;

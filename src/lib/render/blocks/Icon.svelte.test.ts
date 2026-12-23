@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import { ICON_NAMES, type IconName } from '$lib/schema';
+import { ICON_NAMES, type IconName } from '#lib/schema/index.ts';
 import Icon from './Icon.svelte';
 import { ICON_REGISTRY } from './icons.ts';
 

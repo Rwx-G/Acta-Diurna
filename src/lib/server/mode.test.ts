@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const serverEnv = vi.fn();
-vi.mock('$lib/server/env', () => ({ serverEnv }));
+vi.mock('#lib/server/env.ts', () => ({ serverEnv }));
 
 let mode: typeof import('./mode');
 

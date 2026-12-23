@@ -1,9 +1,9 @@
 import { Column, getTableName, Param, StringChunk, type SQL } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getBrick, BRICKS, type Brick } from '$lib/bricks';
-import { structurallyEqual } from '$lib/skeletons/structural-equality';
-import type { Scales } from '$lib/schema';
-import { AppError } from '$lib/server/problem';
+import { getBrick, BRICKS, type Brick } from '#lib/bricks/index.ts';
+import { structurallyEqual } from '#lib/skeletons/structural-equality.ts';
+import type { Scales } from '#lib/schema/index.ts';
+import { AppError } from '#lib/server/problem.ts';
 import {
 	deleteSkeleton,
 	getSkeleton,
@@ -56,14 +56,14 @@ function uniqueViolation(): Error & { code: string } {
 	});
 }
 
-vi.mock('$lib/server/mode', () => ({
+vi.mock('#lib/server/mode.ts', () => ({
 	operatingMode: () => 'single',
 	isMultiAuthor: () => false
 }));
 
 const TEST_SCOPE = { authorId: '01970000-0000-7000-8000-0000000000aa' };
 
-vi.mock('$lib/server/db/client', () => {
+vi.mock('#lib/server/db/client.ts', () => {
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	const db: any = {
 		// instantiateReport -> createReportWithDocument runs its series + report

@@ -1,7 +1,7 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
-import type { ApiIdentity } from '$lib/server/auth/api-tokens';
-import type { AuthorSession } from '$lib/server/auth/sessions';
+import type { ApiIdentity } from '#lib/server/auth/api-tokens.ts';
+import type { AuthorSession } from '#lib/server/auth/sessions.ts';
 
 declare global {
 	namespace App {

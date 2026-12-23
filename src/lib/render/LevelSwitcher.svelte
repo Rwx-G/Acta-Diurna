@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { AUDIENCES, type Audience } from '$lib/schema';
+	import { AUDIENCES, type Audience } from '#lib/schema/index.ts';
 
 	// Reader-side audience level switcher (Story 6.1). A real radio group: a
 	// fieldset with one radio per level, keyboard-operable and labelled. Selecting

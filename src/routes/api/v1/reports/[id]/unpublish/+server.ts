@@ -1,8 +1,7 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { resolveApiAuthorScope } from '$lib/server/authors';
-import { unpublishToDraft } from '$lib/server/documents/reports';
-import { runApi } from '$lib/server/api';
+import { resolveApiAuthorScope } from '#lib/server/authors/index.ts';
+import { unpublishToDraft } from '#lib/server/documents/reports.ts';
+import { runApi } from '#lib/server/api.ts';
 
 /**
  * `POST /api/v1/reports/:id/unpublish` - reverts a published report to an
@@ -12,5 +11,7 @@ import { runApi } from '$lib/server/api';
  */
 export const POST: RequestHandler = ({ params, locals }) =>
 	runApi(async () =>
-		json(await unpublishToDraft(params.id, await resolveApiAuthorScope(locals.apiIdentity!)))
+		Response.json(
+			await unpublishToDraft(params.id, await resolveApiAuthorScope(locals.apiIdentity!))
+		)
 	);

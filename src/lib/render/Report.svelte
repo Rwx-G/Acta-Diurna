@@ -7,7 +7,7 @@
 		isVisibleAtLevel,
 		levelRevealingDetail,
 		type Audience
-	} from '$lib/schema';
+	} from '#lib/schema/index.ts';
 	import { resolveTheme } from './theme/index.ts';
 	import { ReaderNavigation, indexForFragment, detailIdForFragment } from './navigation.svelte.ts';
 	import type { ReportView, SectionView } from './document-view.ts';

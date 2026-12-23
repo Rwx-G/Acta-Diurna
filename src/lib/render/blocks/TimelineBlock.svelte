@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { Scales, TimelineBlock } from '$lib/schema';
-	import { resolveScaleRef } from '$lib/schema';
+	import type { Scales, TimelineBlock } from '#lib/schema/index.ts';
+	import { resolveScaleRef } from '#lib/schema/index.ts';
 	import Badge from './Badge.svelte';
 	import InlineRuns from './InlineRuns.svelte';
 

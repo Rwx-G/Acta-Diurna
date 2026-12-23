@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import { formatUtcDateTime } from '$lib/format';
-	import Button from '$lib/ui/Button.svelte';
-	import PageHeader from '$lib/ui/PageHeader.svelte';
+	import type { SubmitFunction } from '$app/forms';
+	import { enhanceForm } from '#lib/ui/enhance-form.ts';
+	import { formatUtcDateTime } from '#lib/format.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import PageHeader from '#lib/ui/PageHeader.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -82,13 +82,13 @@
 			method="POST"
 			action="?/test-send"
 			class="test-form"
-			use:enhance={() => {
+			{@attach enhanceForm(() => {
 				sending = true;
 				return async ({ update }) => {
 					await update({ reset: false });
 					sending = false;
 				};
-			}}
+			})}
 		>
 			<label for="to">Send a test email to</label>
 			<div class="row">
@@ -141,13 +141,13 @@
 				method="POST"
 				action="?/test-ai"
 				class="test-form"
-				use:enhance={() => {
+				{@attach enhanceForm(() => {
 					probingAi = true;
 					return async ({ update }) => {
 						await update({ reset: false });
 						probingAi = false;
 					};
-				}}
+				})}
 			>
 				<Button type="submit" variant="primary" disabled={probingAi}>
 					{probingAi ? 'Testing...' : 'Test connection'}
@@ -197,13 +197,13 @@
 		method="POST"
 		action="?/create-token"
 		class="test-form"
-		use:enhance={() => {
+		{@attach enhanceForm(() => {
 			creating = true;
 			return async ({ update }) => {
 				await update({ reset: true });
 				creating = false;
 			};
-		}}
+		})}
 	>
 		<label for="token-name">Token name</label>
 		<div class="row">
@@ -267,7 +267,7 @@
 								<form
 									method="POST"
 									action="?/revoke-token"
-									use:enhance={confirmRevoke}
+									{@attach enhanceForm(confirmRevoke)}
 									class="revoke-form"
 								>
 									<input type="hidden" name="tokenId" value={token.id} />

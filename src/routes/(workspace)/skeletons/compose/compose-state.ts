@@ -6,14 +6,14 @@
  *
  * A skeleton IS a `DocumentV1Input` (story 2.1 Dev Notes): structure + binding
  * expectations, no data. The list-reordering and error-grouping primitives are
- * the shared `$lib/editor` ones - the composer is the structure-first sibling of
+ * the shared `#lib/editor/index.ts` ones - the composer is the structure-first sibling of
  * the 1.5 block editor, so both consume one implementation.
  */
-import type { Brick, SkeletonSection } from '$lib/bricks';
-import type { DocumentV1Input } from '$lib/schema';
+import type { Brick, SkeletonSection } from '#lib/bricks/index.ts';
+import type { DocumentV1Input } from '#lib/schema/index.ts';
 
-export { groupErrorsByLocation, humanizePath, moveItem } from '$lib/editor';
-export type { EditorIssue, ErrorsByKey } from '$lib/editor';
+export { groupErrorsByLocation, humanizePath, moveItem } from '#lib/editor/index.ts';
+export type { EditorIssue, ErrorsByKey } from '#lib/editor/index.ts';
 
 /** The default title a fresh composer opens with; renamed before save. */
 export const DEFAULT_SKELETON_TITLE = 'Untitled skeleton';

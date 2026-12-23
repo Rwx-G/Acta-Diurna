@@ -1,7 +1,7 @@
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import type { RequestHandler } from './$types';
-import { resolveApiAuthorScope } from '$lib/server/authors';
-import { buildMcpServer } from '$lib/server/mcp/server';
+import { resolveApiAuthorScope } from '#lib/server/authors/index.ts';
+import { buildMcpServer } from '#lib/server/mcp/server.ts';
 
 /**
  * `/api/mcp` (story 5.1, FR31) - the MCP discovery surface over Streamable HTTP,

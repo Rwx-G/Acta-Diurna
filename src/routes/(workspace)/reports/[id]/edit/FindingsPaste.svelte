@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { MAX_FINDINGS, type ComparisonMatrixBlock } from '$lib/schema';
-	import Button from '$lib/ui/Button.svelte';
+	import { MAX_FINDINGS, type ComparisonMatrixBlock } from '#lib/schema/index.ts';
+	import Button from '#lib/ui/Button.svelte';
 	import { findingColumns, parsePastedFindings } from './findings-paste';
 
 	type Entries = Parameters<typeof parsePastedFindings>[1];

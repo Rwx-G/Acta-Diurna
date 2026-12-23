@@ -25,7 +25,7 @@ import {
 	type DocumentV1,
 	type Scales,
 	type Section
-} from '$lib/schema';
+} from '#lib/schema/index.ts';
 
 export interface BlockView {
 	/** The parsed block when valid; null when this block failed validation. */
@@ -158,7 +158,7 @@ export interface ReportView {
 	 * a drifted pair all yield an empty array, so the reader sees no panel. Carries only
 	 * leak-safe facts (section ids, titles, verdicts, audience tags, and the already-baked
 	 * KPI deltas) - never prior-issue raw content. The pure ChangeSummary component reads
-	 * this straight off the validated document; no `$lib/server`, no client compute.
+	 * this straight off the validated document; no `#lib/server`, no client compute.
 	 */
 	changeSummary: ChangeSummaryEntry[];
 }

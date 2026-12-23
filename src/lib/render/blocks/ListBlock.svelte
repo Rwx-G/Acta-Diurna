@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ListBlock } from '$lib/schema';
+	import type { ListBlock } from '#lib/schema/index.ts';
 	import InlineRuns from './InlineRuns.svelte';
 
 	// SSR-only, zero hydration (the renderer-purity boundary): a structured list.

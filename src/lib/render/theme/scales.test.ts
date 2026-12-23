@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Scale, Scales } from '$lib/schema';
+import type { Scale, Scales } from '#lib/schema/index.ts';
 import { scaleContrastWarnings, scaleEntryColor } from './scales.ts';
 import { DEFAULT_CATEGORICAL_PALETTE, MIDNIGHT_CATEGORICAL_PALETTE } from './palette.ts';
 import { AAA_CONTRAST, contrastRatio } from './contrast.ts';

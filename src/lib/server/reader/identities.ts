@@ -6,9 +6,9 @@
  * is the canonical identity key.
  */
 import { eq } from 'drizzle-orm';
-import { getDb } from '$lib/server/db/client';
-import { uuidv7 } from '$lib/server/db/ids';
-import { accessRecords, readerIdentities, type ReaderIdentityRow } from '$lib/server/db/schema';
+import { getDb } from '#lib/server/db/client.ts';
+import { uuidv7 } from '#lib/server/db/ids.ts';
+import { accessRecords, readerIdentities, type ReaderIdentityRow } from '#lib/server/db/schema.ts';
 
 /**
  * Finds the identity for a normalized email or creates it, then bumps

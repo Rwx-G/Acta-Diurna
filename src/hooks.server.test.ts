@@ -2,11 +2,12 @@ import { isRedirect } from '@sveltejs/kit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { authenticateApiToken } = vi.hoisted(() => ({ authenticateApiToken: vi.fn() }));
-vi.mock('$lib/server/auth/api-tokens', () => ({ authenticateApiToken }));
+vi.mock('#lib/server/auth/api-tokens.ts', () => ({ authenticateApiToken }));
 
 import {
 	apiAuth,
 	apiErrorBoundary,
+	handleError,
 	isApiPath,
 	isPublicApiPath,
 	isPublicPath,
@@ -16,8 +17,9 @@ import {
 	apiAuthFailureLimiter,
 	apiAuthRateLimiter,
 	GLOBAL_API_AUTH_FAILURE_KEY
-} from '$lib/server/auth/rate-limit';
-import { AppError } from '$lib/server/problem';
+} from '#lib/server/auth/rate-limit.ts';
+import { logger } from '#lib/server/logger.ts';
+import { AppError } from '#lib/server/problem.ts';
 
 const AUTHENTICATED = {
 	id: '01970000-0000-7000-8000-000000000000',
@@ -297,7 +299,7 @@ async function runApiGate(pathname: string, opts: EventOpts = {}) {
 	);
 	const response = await apiErrorBoundary({
 		event,
-		resolve: (innerEvent) => apiAuth({ event: innerEvent, resolve })
+		resolve: async (innerEvent) => apiAuth({ event: innerEvent, resolve })
 	});
 	return { resolve, response };
 }
@@ -384,5 +386,51 @@ describe('apiErrorBoundary (/api/* error boundary)', () => {
 		const ok = new Response(JSON.stringify({ ok: true }), { status: 200 });
 		const response = await runBoundary('/api/v1/whoami', async () => ok);
 		expect(response.status).toBe(200);
+	});
+});
+
+describe('handleError', () => {
+	const event = eventFor('/reports/abc');
+
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
+	it('passes a deliberate error through untouched and does not log it as a fault', () => {
+		const logged = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+		const body = { type: 'about:blank', title: 'Not Found', status: 404, message: 'Not Found' };
+		expect(handleError({ kind: 'app', error: body, event })).toEqual(body);
+		expect(logged).not.toHaveBeenCalled();
+	});
+
+	it('serves an escaped AppError with its own status', () => {
+		vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+		const error = new AppError({ status: 409, title: 'Conflict' });
+		expect(handleError({ kind: 'unknown', error, event })).toMatchObject({
+			status: 409,
+			title: 'Conflict'
+		});
+	});
+
+	it('logs an unexpected error and leaks nothing of it', () => {
+		const logged = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+		const error = new Error('internal table name exploded');
+		const shape = handleError({ kind: 'unknown', error, event });
+		expect(shape).toEqual({
+			type: 'about:blank',
+			title: 'Internal Server Error',
+			status: 500,
+			message: 'Internal Server Error'
+		});
+		expect(logged).toHaveBeenCalledOnce();
+	});
+
+	it('keeps the status and message of a framework 404', () => {
+		vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+		const error = { status: 404, message: 'Not Found' };
+		expect(handleError({ kind: 'framework', error, event })).toMatchObject({
+			status: 404,
+			title: 'Not Found'
+		});
 	});
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import { validateDocument, type DocumentV1, type DocumentV1Input } from '$lib/schema';
+import { validateDocument, type DocumentV1, type DocumentV1Input } from '#lib/schema/index.ts';
 import ReportEditor from './ReportEditor.svelte';
 import SectionNotesEditor from './SectionNotesEditor.svelte';
 import LivePreview from '../preview/LivePreview.svelte';

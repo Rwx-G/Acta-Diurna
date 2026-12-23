@@ -1,10 +1,15 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { resolveAuthorScope } from '$lib/server/authors';
-import { performLogout } from '$lib/server/auth/logout';
-import { ingestFile, listDataSets, MAX_UPLOAD_BYTES, readStreamToCap } from '$lib/server/ingestion';
-import { tooLarge } from '$lib/server/ingestion/errors';
-import { AppError } from '$lib/server/problem';
+import { resolveAuthorScope } from '#lib/server/authors/index.ts';
+import { performLogout } from '#lib/server/auth/logout.ts';
+import {
+	ingestFile,
+	listDataSets,
+	MAX_UPLOAD_BYTES,
+	readStreamToCap
+} from '#lib/server/ingestion/index.ts';
+import { tooLarge } from '#lib/server/ingestion/errors.ts';
+import { AppError } from '#lib/server/problem.ts';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	const page = await listDataSets(await resolveAuthorScope(locals.authorSession?.authorId));

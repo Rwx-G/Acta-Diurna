@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { SkeletonSection } from '$lib/bricks';
-	import Button from '$lib/ui/Button.svelte';
+	import type { SkeletonSection } from '#lib/bricks/index.ts';
+	import Button from '#lib/ui/Button.svelte';
 	import IssueList from '../../reports/[id]/edit/IssueList.svelte';
 	import { moveItem, removeSection, type ErrorsByKey } from './compose-state';
 

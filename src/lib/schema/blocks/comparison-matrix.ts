@@ -8,7 +8,7 @@ import { audiencesSchema, idSchema } from './shared.ts';
  * registry); the Set-Membership block (7.4) references this block by id and
  * reads the same findings + severity/tag.
  *
- * Isomorphic by design: imports nothing from `$lib/server` or `$lib/ui`. The
+ * Isomorphic by design: imports nothing from `#lib/server` or `#lib/ui`. The
  * block validates its own shape here; the cross-reference of `severityScale` /
  * `sourceScale` / `severity` / `sources` keys against the document `scales`
  * happens in the document-level pass (`scales.ts` `validateScaleReferences`),

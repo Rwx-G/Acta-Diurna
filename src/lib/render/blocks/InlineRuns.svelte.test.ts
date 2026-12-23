@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import type { Paragraph } from '$lib/schema';
+import type { Paragraph } from '#lib/schema/index.ts';
 import InlineRuns from './InlineRuns.svelte';
 
 describe('InlineRuns', () => {

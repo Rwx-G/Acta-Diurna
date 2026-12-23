@@ -18,9 +18,9 @@ import type {
 	ChartBlock,
 	KpiBlock,
 	TableBlock
-} from '$lib/schema';
+} from '#lib/schema/index.ts';
 import { resolveChart, resolveKpi, resolveTable, type DataRow } from './resolve.ts';
-import type { DataSetField } from '$lib/server/db/schema';
+import type { DataSetField } from '#lib/server/db/schema.ts';
 
 export type SlotMapping = Record<string, BindingSlot>;
 

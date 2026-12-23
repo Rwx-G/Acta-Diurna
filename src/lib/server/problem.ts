@@ -3,6 +3,7 @@
  * mapping point turns it into an RFC 9457 `application/problem+json`
  * response (API surfaces) or the App.Error page shape (UI surfaces).
  */
+import { error } from '@sveltejs/kit';
 
 export interface ProblemFieldError {
 	path: string;
@@ -77,6 +78,19 @@ export function problemResponse(error: AppError): Response {
  * is required by SvelteKit's ambient type and mirrors `title` as an RFC 9457
  * extension member (same convention as handleError since 1.3).
  */
-export function errorPageShape(error: AppError): App.Error {
-	return { type: error.type, title: error.title, status: error.status, message: error.title };
+export function errorPageShape(source: AppError): App.Error {
+	return { type: source.type, title: source.title, status: source.status, message: source.title };
+}
+
+/**
+ * Ends a page `load` on a failure: an AppError becomes SvelteKit's expected
+ * `error(...)`, so a 404 renders the error page without being logged as an
+ * unhandled fault; anything else is rethrown for handleError to report.
+ */
+export function throwErrorPage(thrown: unknown): never {
+	if (thrown instanceof AppError) {
+		const { status, message, type, title } = errorPageShape(thrown);
+		error(status, message, { type, title });
+	}
+	throw thrown;
 }

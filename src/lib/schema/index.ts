@@ -1,7 +1,7 @@
 /**
  * Acta Diurna document schema - the published contract (FR31, architecture D3).
- * Isomorphic by design: this package imports nothing from `$lib/server` or
- * `$lib/ui` (enforced by ESLint `no-restricted-imports`).
+ * Isomorphic by design: this package imports nothing from `#lib/server` or
+ * `#lib/ui` (enforced by ESLint `no-restricted-imports`).
  */
 import { z } from 'zod';
 import { documentSchemaV1 } from './versions/index.ts';
@@ -233,7 +233,7 @@ export type { DocumentMigration } from './versions/migrations.ts';
 
 // `formatIssuePath` is intentionally NOT re-exported from this barrel. It lives in
 // its own leaf module `./issue-path.ts`; consumers import it directly from
-// `$lib/schema/issue-path` (the server `errors.ts` and the WYSIWYG editor's
+// `#lib/schema/issue-path.ts` (the server `errors.ts` and the WYSIWYG editor's
 // optimistic validation both do). Re-exporting it here would let the barrel pull
 // the formatter into the reader-shared render chunk (the renderer imports this
 // barrel), perturbing the reader-path budget. Keeping it off the barrel holds the

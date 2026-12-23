@@ -13,7 +13,7 @@
  *     table), and open an author-realm session bound to that author id so
  *     `resolveAuthorScope` returns the REAL logged-in author in multi mode.
  */
-import { ensureAuthor } from '$lib/server/authors';
+import { ensureAuthor } from '#lib/server/authors/index.ts';
 import {
 	consumeAuthorVerificationToken,
 	hasLiveAuthorVerification,
@@ -22,9 +22,9 @@ import {
 } from './author-verification';
 import { isAuthorEmailInDomain } from './author-domain';
 import { createAuthorSession, type CreatedSession } from './sessions';
-import { authorMagicLinkEmail } from '$lib/server/mail/templates/author-magic-link';
-import { sendMail } from '$lib/server/mail/send';
-import { logger } from '$lib/server/logger';
+import { authorMagicLinkEmail } from '#lib/server/mail/templates/author-magic-link.ts';
+import { sendMail } from '#lib/server/mail/send.ts';
+import { logger } from '#lib/server/logger.ts';
 
 /**
  * Issues an author verification token for `normalizedEmail` and sends the sign-in

@@ -16,7 +16,7 @@ const env = vi.hoisted(() => ({
 	ORIGIN: 'http://localhost:3000'
 }));
 
-vi.mock('$lib/server/env', () => ({
+vi.mock('#lib/server/env.ts', () => ({
 	serverEnv: () => env
 }));
 

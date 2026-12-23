@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import type { FieldGridBlock as FieldGridBlockType } from '$lib/schema';
+import type { FieldGridBlock as FieldGridBlockType } from '#lib/schema/index.ts';
 import FieldGridBlock from './FieldGridBlock.svelte';
 
 function block(overrides: Partial<FieldGridBlockType> = {}): FieldGridBlockType {

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { BlockType } from '$lib/schema';
-	import Button from '$lib/ui/Button.svelte';
+	import type { BlockType } from '#lib/schema/index.ts';
+	import Button from '#lib/ui/Button.svelte';
 	import { blockPaletteGroups } from './editor-state';
 
 	// The block palette (Story 10.2, recomposed for the UX redesign): a "+ Ajouter un

@@ -14,9 +14,9 @@
  * step.
  *
  * Pure render data: this module imports only the icon-name type from the
- * isomorphic schema, nothing from `$lib/server`.
+ * isomorphic schema, nothing from `#lib/server`.
  */
-import type { IconName } from '$lib/schema';
+import type { IconName } from '#lib/schema/index.ts';
 
 /** The path `d` strings that compose one glyph, drawn in document order. */
 export type IconPaths = readonly string[];

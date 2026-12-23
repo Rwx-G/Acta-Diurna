@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validateDocument, type DocumentV1 } from '$lib/schema';
+import { validateDocument, type DocumentV1 } from '#lib/schema/index.ts';
 import { bakeBindingDeltas } from './bake-delta.ts';
 
 /**

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Column, getTableName, Param, type SQL } from 'drizzle-orm';
-import { AppError } from '$lib/server/problem';
+import { AppError } from '#lib/server/problem.ts';
 import { __clearParsedTableCache, bindBlock, listDataSets, readDataSetTable } from './queries.ts';
 
 // Wrap `readFile` in a spy that delegates to the real implementation, so the
@@ -14,7 +14,7 @@ vi.mock('node:fs/promises', async (importOriginal) => {
 	return { ...actual, readFile: vi.fn(actual.readFile) };
 });
 
-vi.mock('$lib/server/mode', () => ({
+vi.mock('#lib/server/mode.ts', () => ({
 	operatingMode: () => 'single',
 	isMultiAuthor: () => false
 }));
@@ -77,7 +77,7 @@ function decodeUpdateWhere(filter: unknown): { id: unknown; expectedUpdatedAt?: 
 	return { id: byColumn.get('id'), expectedUpdatedAt: byColumn.get('updated_at') };
 }
 
-vi.mock('$lib/server/db/client', () => ({
+vi.mock('#lib/server/db/client.ts', () => ({
 	getDb: () => ({
 		select: (projection?: unknown) => ({
 			from: (table: unknown) => {

@@ -42,17 +42,17 @@
  */
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
-import { assertNever, type DocumentV1Input } from '$lib/schema';
-import type { AuthorScope } from '$lib/server/authors';
+import { assertNever, type DocumentV1Input } from '#lib/schema/index.ts';
+import type { AuthorScope } from '#lib/server/authors/index.ts';
 import {
 	createReportWithDocument,
 	updateReportDocument,
 	type Report
-} from '$lib/server/documents/reports';
-import { getSkeleton } from '$lib/server/skeletons/skeletons';
-import { getDataSet, readDataSetTable } from '$lib/server/ingestion';
-import type { DataSetField } from '$lib/server/db/schema';
-import { AppError } from '$lib/server/problem';
+} from '#lib/server/documents/reports.ts';
+import { getSkeleton } from '#lib/server/skeletons/skeletons.ts';
+import { getDataSet, readDataSetTable } from '#lib/server/ingestion/index.ts';
+import type { DataSetField } from '#lib/server/db/schema.ts';
+import { AppError } from '#lib/server/problem.ts';
 import { assertAiEnabled, chatComplete, type ChatMessage } from './connector';
 
 /** The stage a failure occurred in, surfaced to the author with a retry action. */

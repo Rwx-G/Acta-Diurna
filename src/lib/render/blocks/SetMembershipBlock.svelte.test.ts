@@ -5,7 +5,7 @@ import type {
 	Finding,
 	Scales,
 	SetMembershipBlock as SetMembershipBlockType
-} from '$lib/schema';
+} from '#lib/schema/index.ts';
 import SetMembershipBlock from './SetMembershipBlock.svelte';
 
 const scales: Scales = [

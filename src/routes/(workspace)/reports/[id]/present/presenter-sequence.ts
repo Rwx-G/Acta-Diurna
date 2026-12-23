@@ -13,8 +13,8 @@
  * by the component; this module computes only the deterministic sequencing the
  * timer and the renderer read.
  */
-import type { DocumentV1 } from '$lib/schema';
-import { toReportView, type ReportView, type SectionView } from '$lib/render';
+import type { DocumentV1 } from '#lib/schema/index.ts';
+import { toReportView, type ReportView, type SectionView } from '#lib/render/index.ts';
 
 /**
  * One section as the presenter sees it: the reader-shaped {@link SectionView} the

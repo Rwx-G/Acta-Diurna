@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import Brand from '$lib/ui/Brand.svelte';
+	import Brand from '#lib/ui/Brand.svelte';
 	import type { LayoutData } from './$types';
 	// Shared per-block-editor form-field base and the `.sr-only` accessible-name
 	// helper, scoped under `.block-card`. Imported at the workspace layout (never a

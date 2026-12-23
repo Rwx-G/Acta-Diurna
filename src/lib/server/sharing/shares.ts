@@ -16,14 +16,14 @@
  * story does NOT yet enforce that status at the route.
  */
 import { and, desc, eq, inArray, isNull } from 'drizzle-orm';
-import { ownerFilter, type AuthorScope } from '$lib/server/authors';
-import { destroyReaderSessionsForShare } from '$lib/server/auth/sessions';
-import { getDb } from '$lib/server/db/client';
-import { UUID_PATTERN, uuidv7 } from '$lib/server/db/ids';
-import { reports, shares, type ShareRow } from '$lib/server/db/schema';
-import { assertShareable, getReport } from '$lib/server/documents/reports';
-import { isMultiAuthor } from '$lib/server/mode';
-import { AppError } from '$lib/server/problem';
+import { ownerFilter, type AuthorScope } from '#lib/server/authors/index.ts';
+import { destroyReaderSessionsForShare } from '#lib/server/auth/sessions.ts';
+import { getDb } from '#lib/server/db/client.ts';
+import { UUID_PATTERN, uuidv7 } from '#lib/server/db/ids.ts';
+import { reports, shares, type ShareRow } from '#lib/server/db/schema.ts';
+import { assertShareable, getReport } from '#lib/server/documents/reports.ts';
+import { isMultiAuthor } from '#lib/server/mode.ts';
+import { AppError } from '#lib/server/problem.ts';
 import { generateShareToken, hashShareToken } from './tokens';
 import { decryptShareToken, encryptShareToken } from './token-cipher';
 

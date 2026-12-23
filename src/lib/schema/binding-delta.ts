@@ -4,7 +4,7 @@
  * A pure, isomorphic function that compares a bound numeric value to the same
  * value in the previous issue and produces the {@link BindingDelta} baked onto the
  * binding. It is the single authoritative source the publish-time bake calls, kept
- * here in the schema package (imports nothing from `$lib/server` or `$lib/ui`, the
+ * here in the schema package (imports nothing from `#lib/server` or `#lib/ui`, the
  * same boundary as `series-diff.ts`) so the renderer's omit-when-absent rule and the
  * baker's compute rule can never drift on what counts as a comparable delta.
  *

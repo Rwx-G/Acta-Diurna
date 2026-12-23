@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import { getBrick } from '$lib/bricks';
+import { getBrick } from '#lib/bricks/index.ts';
 import BrickCard from './BrickCard.svelte';
 
 describe('BrickCard', () => {

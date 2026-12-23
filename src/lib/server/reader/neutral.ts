@@ -14,5 +14,5 @@ import { error } from '@sveltejs/kit';
  */
 export function serveNeutralClosed(setHeaders: (headers: Record<string, string>) => void): never {
 	setHeaders({ 'cache-control': 'no-store' });
-	error(404, { type: 'about:blank', title: 'Not Found', status: 404, message: 'Not Found' });
+	error(404, 'Not Found', { type: 'about:blank', title: 'Not Found' });
 }

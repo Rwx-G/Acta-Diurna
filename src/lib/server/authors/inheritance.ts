@@ -22,8 +22,8 @@
  * null and eligible.
  */
 import { and, eq, isNull } from 'drizzle-orm';
-import { getDb } from '$lib/server/db/client';
-import { uuidv7 } from '$lib/server/db/ids';
+import { getDb } from '#lib/server/db/client.ts';
+import { uuidv7 } from '#lib/server/db/ids.ts';
 import {
 	apiTokens,
 	dataSets,
@@ -31,9 +31,9 @@ import {
 	reports,
 	sessions,
 	skeletons
-} from '$lib/server/db/schema';
-import { logger } from '$lib/server/logger';
-import { isMultiAuthor } from '$lib/server/mode';
+} from '#lib/server/db/schema.ts';
+import { logger } from '#lib/server/logger.ts';
+import { isMultiAuthor } from '#lib/server/mode.ts';
 import { ensureImplicitAuthor } from './identity';
 
 /**

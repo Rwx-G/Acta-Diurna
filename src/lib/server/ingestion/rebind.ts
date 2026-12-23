@@ -15,12 +15,12 @@
  * Both target DRAFTS: `updateReportDocument` refuses a published report (409),
  * so a refill on a published report is a clean conflict, never a silent skip.
  */
-import type { Binding, DocumentV1 } from '$lib/schema';
-import { isBindable } from '$lib/schema';
-import type { AuthorScope } from '$lib/server/authors';
-import { getReport, updateReportDocument, type Report } from '$lib/server/documents/reports';
-import type { DataSetField } from '$lib/server/db/schema';
-import { AppError } from '$lib/server/problem';
+import type { Binding, DocumentV1 } from '#lib/schema/index.ts';
+import { isBindable } from '#lib/schema/index.ts';
+import type { AuthorScope } from '#lib/server/authors/index.ts';
+import { getReport, updateReportDocument, type Report } from '#lib/server/documents/reports.ts';
+import type { DataSetField } from '#lib/server/db/schema.ts';
+import { AppError } from '#lib/server/problem.ts';
 import { applyBinding, type SlotMapping } from './bind.ts';
 import {
 	diagnoseDocument,

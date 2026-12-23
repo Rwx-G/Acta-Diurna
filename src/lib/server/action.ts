@@ -1,5 +1,5 @@
 /**
- * The form-action companion to `runApi` ($lib/server/api). A workspace action
+ * The form-action companion to `runApi` (#lib/server/api). A workspace action
  * throws (or its service throws) an AppError; this catches it and maps it to a
  * SvelteKit `fail(status, shape)` with a CONSISTENT problem shape, so every
  * action returns the same well-typed failure surface instead of copy-pasting
@@ -14,7 +14,7 @@
  * and the unexpected-500 path still own it.
  */
 import { fail } from '@sveltejs/kit';
-import { AppError, type ProblemFieldError } from '$lib/server/problem';
+import { AppError, type ProblemFieldError } from '#lib/server/problem.ts';
 
 /** The normalized failure an AppError maps to before a call site keys it. */
 export interface ActionProblem {

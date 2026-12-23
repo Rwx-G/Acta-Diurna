@@ -4,7 +4,7 @@
  * throws, and the action maps it to a 400 - the slot mapping is author-supplied
  * data crossing a trust boundary, so it is validated, not trusted.
  */
-import { bindingSlotSchema, type BindingSlot } from '$lib/schema';
+import { bindingSlotSchema, type BindingSlot } from '#lib/schema/index.ts';
 
 export type SlotMapping = Record<string, BindingSlot>;
 

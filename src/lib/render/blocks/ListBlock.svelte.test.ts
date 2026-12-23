@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import type { ListBlock as ListBlockType } from '$lib/schema';
+import type { ListBlock as ListBlockType } from '#lib/schema/index.ts';
 import ListBlock from './ListBlock.svelte';
 
 function block(overrides: Partial<ListBlockType> = {}): ListBlockType {

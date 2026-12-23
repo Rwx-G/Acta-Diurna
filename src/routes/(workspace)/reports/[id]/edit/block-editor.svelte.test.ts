@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import type { Block, DocumentV1 } from '$lib/schema';
-import type { BlockDiagnostic } from '$lib/server/ingestion';
+import type { Block, DocumentV1 } from '#lib/schema/index.ts';
+import type { BlockDiagnostic } from '#lib/server/ingestion/index.ts';
 import BlockEditor from './BlockEditor.svelte';
 import EditorInspector from './EditorInspector.svelte';
 import type { DiagnosticContext } from './editor-types';

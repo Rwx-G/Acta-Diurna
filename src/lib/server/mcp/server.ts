@@ -11,7 +11,7 @@
  */
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import type { AuthorScope } from '$lib/server/authors';
+import type { AuthorScope } from '#lib/server/authors/index.ts';
 import {
 	createReportTool,
 	deleteReportTool,
@@ -26,7 +26,7 @@ import {
 	unpublishReportTool,
 	updateReportTool,
 	uploadImageTool
-} from '$lib/server/mcp/tools';
+} from '#lib/server/mcp/tools.ts';
 
 // A permissive document shape: the SERVICE's validateDocument is the real
 // validator (FR2 parity), so the tool boundary only asserts "a JSON object" and

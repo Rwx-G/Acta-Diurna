@@ -1,8 +1,8 @@
 <script lang="ts">
-	import type { SeriesDiff, BlockDiff, ChangeVerdict } from '$lib/schema';
-	import type { SeriesDiffBaseline } from '$lib/server/documents/reports';
-	import { formatUtcDateTime } from '$lib/format';
-	import EmptyState from '$lib/ui/EmptyState.svelte';
+	import type { SeriesDiff, BlockDiff, ChangeVerdict } from '#lib/schema/index.ts';
+	import type { SeriesDiffBaseline } from '#lib/server/documents/reports.ts';
+	import { formatUtcDateTime } from '#lib/format.ts';
+	import EmptyState from '#lib/ui/EmptyState.svelte';
 
 	// The author-facing "what changed since last issue" changelog (Story 9.3). It
 	// renders the typed SeriesDiff straight from the engine: a computed `diff` (the

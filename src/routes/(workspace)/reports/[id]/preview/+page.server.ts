@@ -1,8 +1,7 @@
-import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import { resolveAuthorScope } from '$lib/server/authors';
-import { getReport } from '$lib/server/documents/reports';
-import { AppError, errorPageShape } from '$lib/server/problem';
+import { resolveAuthorScope } from '#lib/server/authors/index.ts';
+import { getReport } from '#lib/server/documents/reports.ts';
+import { throwErrorPage } from '#lib/server/problem.ts';
 
 /**
  * Workspace LivePreview: the SAME renderer the reader gets, fed the stored
@@ -20,7 +19,6 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		);
 		return { reportId: report.id, document: report.document };
 	} catch (thrown) {
-		if (thrown instanceof AppError) error(thrown.status, errorPageShape(thrown));
-		throw thrown;
+		throwErrorPage(thrown);
 	}
 };

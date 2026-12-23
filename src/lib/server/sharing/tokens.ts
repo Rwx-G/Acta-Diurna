@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { hashToken } from '$lib/server/crypto/hash-token';
+import { hashToken } from '#lib/server/crypto/hash-token.ts';
 
 /**
  * Share-link tokens (NFR6). The byte count is the entropy contract: 32 bytes =

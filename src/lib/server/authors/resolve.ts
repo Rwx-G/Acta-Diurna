@@ -15,8 +15,8 @@
  *    fallback below is defensive (a single-mode password session, or a not-yet-
  *    populated id, never reaches multi-mode owner filtering).
  */
-import { isMultiAuthor } from '$lib/server/mode';
-import type { ApiIdentity } from '$lib/server/auth/api-tokens';
+import { isMultiAuthor } from '#lib/server/mode.ts';
+import type { ApiIdentity } from '#lib/server/auth/api-tokens.ts';
 import { implicitAuthorId } from './identity';
 import type { AuthorScope } from './scope';
 

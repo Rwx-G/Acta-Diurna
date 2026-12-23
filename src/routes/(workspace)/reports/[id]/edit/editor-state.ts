@@ -5,7 +5,7 @@
  * optimistic-validation helper the WYSIWYG editor runs against the live in-edit
  * document so inline guidance appears before any round-trip. The cross-editor
  * primitives (list reordering, error grouping, path humanizing, the issue
- * types) live in `$lib/editor` and are re-exported here so this module's
+ * types) live in `#lib/editor/index.ts` and are re-exported here so this module's
  * existing consumers keep one import. No DOM, no Drizzle.
  */
 import {
@@ -18,14 +18,14 @@ import {
 	type InlineRun,
 	type Section,
 	type TableBlock
-} from '$lib/schema';
+} from '#lib/schema/index.ts';
 // The canonical issue-path formatter, shared with the server `errors.ts` so the
 // optimistic placement matches the server's exactly (finding follow-up: removes the
 // copy-discipline duplication). Imported from its OWN leaf module (NOT the
-// `$lib/schema` barrel, which the renderer pulls): a direct leaf import keeps it
+// `#lib/schema/index.ts` barrel, which the renderer pulls): a direct leaf import keeps it
 // out of the reader-shared render chunk.
-import { formatIssuePath } from '$lib/schema/issue-path';
-import { moveItem, type EditorIssue } from '$lib/editor';
+import { formatIssuePath } from '#lib/schema/issue-path.ts';
+import { moveItem, type EditorIssue } from '#lib/editor/index.ts';
 
 export {
 	groupErrorsByLocation,
@@ -33,7 +33,7 @@ export {
 	moveItem,
 	type EditorIssue,
 	type ErrorsByKey
-} from '$lib/editor';
+} from '#lib/editor/index.ts';
 
 /**
  * Optimistic client-side validation for the WYSIWYG editor (Epic 10.1): parses
@@ -46,14 +46,14 @@ export {
  * if this passed (and is the only producer of the persisted document).
  *
  * It imports the schema OBJECT directly, NOT `validateDocument` from
- * `$lib/schema/errors`: `documentSchemaV1` reuses the per-block/section schemas
+ * `#lib/schema/errors.ts`: `documentSchemaV1` reuses the per-block/section schemas
  * the renderer already loads, so it adds ZERO bytes to the reader path, while
  * `validateDocument` would drag the version registry, migration chain, and hint
  * table into a reader-shared chunk and breach the NFR3 budget. The version
  * registry and migrations are a server/load concern the live editor never needs:
  * the in-edit document is always current-version. `formatIssuePath` is the
  * canonical one shared with the server `errors.ts` (from the dependency-free leaf
- * `$lib/schema/issue-path`, so it adds no reader bytes), so the optimistic issue
+ * `#lib/schema/issue-path.ts`, so it adds no reader bytes), so the optimistic issue
  * PATH matches the server's `validateDocument` output exactly and the inline
  * placement agrees before and after the round-trip. The server's `documentErrorMap`
  * message rewrite is intentionally NOT reused here (importing it would drag it into

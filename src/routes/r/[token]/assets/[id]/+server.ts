@@ -1,8 +1,8 @@
 import type { RequestHandler } from './$types';
-import { assetResponse, getPublishedAsset } from '$lib/server/assets';
-import { serveNeutralClosed } from '$lib/server/reader';
-import { mayReadShare } from '$lib/server/reader/access';
-import { getShareByToken } from '$lib/server/sharing';
+import { assetResponse, getPublishedAsset } from '#lib/server/assets/index.ts';
+import { serveNeutralClosed } from '#lib/server/reader/index.ts';
+import { mayReadShare } from '#lib/server/reader/access.ts';
+import { getShareByToken } from '#lib/server/sharing/index.ts';
 
 /**
  * An image of a shared report. Every refusal is the same 404 (closed share,

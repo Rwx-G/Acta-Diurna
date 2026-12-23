@@ -1,4 +1,4 @@
-import type { BindingDeltaDirection } from '$lib/schema';
+import type { BindingDeltaDirection } from '#lib/schema/index.ts';
 
 /**
  * The decorative up / down / flat glyph shared by the KPI trend chip (`KpiBlock`) and

@@ -13,7 +13,7 @@ export default defineConfig({
 			},
 			adapter: adapter(),
 			// CSRF defense in depth. This list MUST stay empty. An empty
-			// trustedOrigins is SvelteKit 2.x's secure default: every cross-site
+			// trustedOrigins is SvelteKit's secure default: every cross-site
 			// form-POST has its Origin checked against the server origin, with no
 			// third-party exemption. Realm cookies are SameSite=Lax + `__Host-`-
 			// prefixed (first CSRF line); this Origin check is the second. Pinning it

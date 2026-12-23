@@ -27,13 +27,13 @@ vi.mock('./author-verification', () => ({
 	hasLiveAuthorVerification: mocks.hasLiveAuthorVerification
 }));
 vi.mock('./author-domain', () => ({ isAuthorEmailInDomain: mocks.isAuthorEmailInDomain }));
-vi.mock('$lib/server/authors', () => ({ ensureAuthor: mocks.ensureAuthor }));
+vi.mock('#lib/server/authors/index.ts', () => ({ ensureAuthor: mocks.ensureAuthor }));
 vi.mock('./sessions', () => ({ createAuthorSession: mocks.createAuthorSession }));
-vi.mock('$lib/server/mail/send', () => ({ sendMail: mocks.sendMail }));
-vi.mock('$lib/server/mail/templates/author-magic-link', () => ({
+vi.mock('#lib/server/mail/send.ts', () => ({ sendMail: mocks.sendMail }));
+vi.mock('#lib/server/mail/templates/author-magic-link.ts', () => ({
 	authorMagicLinkEmail: mocks.authorMagicLinkEmail
 }));
-vi.mock('$lib/server/logger', () => ({ logger: { warn: mocks.loggerWarn } }));
+vi.mock('#lib/server/logger.ts', () => ({ logger: { warn: mocks.loggerWarn } }));
 
 import { completeAuthorSignIn, requestAuthorSignIn } from './author-gate';
 

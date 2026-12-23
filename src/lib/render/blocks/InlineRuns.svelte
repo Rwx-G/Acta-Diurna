@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Paragraph } from '$lib/schema';
+	import type { Paragraph } from '#lib/schema/index.ts';
 
 	// The shared inline-run renderer (Story 7.8 vocabulary), the single source the
 	// text / callout / list / timeline blocks delegate to. Narrative content is

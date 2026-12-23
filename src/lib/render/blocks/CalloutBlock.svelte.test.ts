@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import type { CalloutBlock as CalloutBlockType } from '$lib/schema';
-import { CALLOUT_TONES } from '$lib/schema';
+import type { CalloutBlock as CalloutBlockType } from '#lib/schema/index.ts';
+import { CALLOUT_TONES } from '#lib/schema/index.ts';
 import CalloutBlock from './CalloutBlock.svelte';
 
 function block(overrides: Partial<CalloutBlockType> = {}): CalloutBlockType {

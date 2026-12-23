@@ -1,13 +1,13 @@
 import { isRedirect } from '@sveltejs/kit';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createReport, type Report } from '$lib/server/documents/reports';
+import { createReport, type Report } from '#lib/server/documents/reports.ts';
 import { actions, load } from './+page.server';
 import { DEFAULT_REPORT_TITLE } from './constants';
 
-vi.mock('$lib/server/authors', () => ({
+vi.mock('#lib/server/authors/index.ts', () => ({
 	resolveAuthorScope: () => Promise.resolve({ authorId: '01970000-0000-7000-8000-0000000000aa' })
 }));
-vi.mock('$lib/server/documents/reports', () => ({ createReport: vi.fn() }));
+vi.mock('#lib/server/documents/reports.ts', () => ({ createReport: vi.fn() }));
 
 const TEST_SCOPE = { authorId: '01970000-0000-7000-8000-0000000000aa' };
 

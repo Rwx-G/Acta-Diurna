@@ -6,7 +6,7 @@
  * dependency choice") - so they get an honest `excelNotEnabled` AppError, not a
  * stub parser.
  */
-import { AppError } from '$lib/server/problem';
+import { AppError } from '#lib/server/problem.ts';
 
 export type ParseFailureKind = 'encoding' | 'format' | 'size';
 

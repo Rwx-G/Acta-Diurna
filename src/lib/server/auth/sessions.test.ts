@@ -13,7 +13,7 @@ import {
 } from './sessions';
 
 const env = vi.hoisted(() => ({ READER_SESSION_TTL: undefined as number | undefined }));
-vi.mock('$lib/server/env', () => ({ serverEnv: () => env }));
+vi.mock('#lib/server/env.ts', () => ({ serverEnv: () => env }));
 
 // The mock is keyed by token HASH and is TABLE-AWARE: the author `sessions`
 // table and the reader `reader_sessions` table keep separate row maps, so a
@@ -49,7 +49,7 @@ function mapFor(table: unknown): Map<string, Record<string, unknown>> {
 	return tableName(table) === 'reader_sessions' ? dbState.readerSessions : dbState.sessions;
 }
 
-vi.mock('$lib/server/db/client', () => ({
+vi.mock('#lib/server/db/client.ts', () => ({
 	getDb: () => ({
 		insert: (table: unknown) => ({
 			values: (row: Record<string, unknown>) => {

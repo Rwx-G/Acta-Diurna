@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 
 /**
@@ -11,5 +10,5 @@ import type { RequestHandler } from './$types';
  * this runs (the hook guarantees it for a non-public API path).
  */
 export const GET: RequestHandler = ({ locals }) => {
-	return json({ tokenId: locals.apiIdentity?.tokenId ?? null });
+	return Response.json({ tokenId: locals.apiIdentity?.tokenId ?? null });
 };

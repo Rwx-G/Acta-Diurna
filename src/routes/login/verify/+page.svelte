@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import Brand from '$lib/ui/Brand.svelte';
+	import Brand from '#lib/ui/Brand.svelte';
 	import type { PageProps } from './$types';
 
 	// Prefetch-safe magic-link interstitial (A1). The GET landing NEVER consumes the
@@ -33,7 +33,7 @@
 			<p class="lead">
 				Sign-in links are single-use and valid for 15 minutes. Request a fresh one.
 			</p>
-			<a class="action" href={resolve('/login')}>Request a new link</a>
+			<a class="action" href={resolve('login')}>Request a new link</a>
 		{/if}
 	</div>
 </main>

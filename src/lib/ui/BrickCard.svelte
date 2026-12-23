@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Brick } from '$lib/bricks';
+	import type { Brick } from '#lib/bricks/index.ts';
 
 	// Library entry in the composer's left zone (UX Component Strategy: BrickCard).
 	// Click to append the brick to the structure. A button, not a div, so it is

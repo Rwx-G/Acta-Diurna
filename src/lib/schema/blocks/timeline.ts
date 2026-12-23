@@ -24,8 +24,8 @@ import { paragraphSchema } from './text.ts';
  * bold/italic, the 7.8 inline-code chip, and http(s) links - so the detail
  * renders escaped with no raw HTML.
  *
- * Isomorphic by design: this module imports nothing from `$lib/server` or
- * `$lib/ui`. The block validates its own shape here; the cross-reference of each
+ * Isomorphic by design: this module imports nothing from `#lib/server` or
+ * `#lib/ui`. The block validates its own shape here; the cross-reference of each
  * milestone `status.scaleRef` and `status.entry` against the document `scales`
  * happens in the document-level pass (`scales.ts` `validateScaleReferences`),
  * because a block cannot see the document `scales` from inside the discriminated

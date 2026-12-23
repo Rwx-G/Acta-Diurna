@@ -1,9 +1,12 @@
-import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import { resolveAuthorScope } from '$lib/server/authors';
-import { getReport } from '$lib/server/documents/reports';
-import { validateStoredDocument, type DocumentV1, type ValidationErrorDetail } from '$lib/schema';
-import { AppError, errorPageShape } from '$lib/server/problem';
+import { resolveAuthorScope } from '#lib/server/authors/index.ts';
+import { getReport } from '#lib/server/documents/reports.ts';
+import {
+	validateStoredDocument,
+	type DocumentV1,
+	type ValidationErrorDetail
+} from '#lib/schema/index.ts';
+import { throwErrorPage } from '#lib/server/problem.ts';
 
 /**
  * Author-only reader view of a report by id (under the workspace guard). This
@@ -50,7 +53,6 @@ export const load: PageServerLoad = async ({
 			renderError: result.errors
 		};
 	} catch (thrown) {
-		if (thrown instanceof AppError) error(thrown.status, errorPageShape(thrown));
-		throw thrown;
+		throwErrorPage(thrown);
 	}
 };

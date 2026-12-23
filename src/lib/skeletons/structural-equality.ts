@@ -4,7 +4,7 @@
  * content values - the exact guarantee a skeleton makes about the reports it
  * instantiates: every issue of a recurring report has an identical structure.
  *
- * Isomorphic: schema types only, no `$lib/server` or `$lib/ui`, so the FR11 test,
+ * Isomorphic: schema types only, no `#lib/server` or `#lib/ui`, so the FR11 test,
  * the service, and any future client check share one definition of "same shape".
  *
  * What counts as structure (compared):
@@ -16,7 +16,7 @@
  * text paragraphs, table rows, chart series, kpi items, image asset/alt, chart
  * kind/axis labels, `binding.dataSetId` (data arrives at instantiation/refill).
  */
-import type { Binding, Block, DocumentV1, Section } from '$lib/schema';
+import type { Binding, Block, DocumentV1, Section } from '#lib/schema/index.ts';
 
 /** A content-free fingerprint of a document's structure. Equal fingerprints (deep) mean structurally identical. */
 export interface StructureFingerprint {

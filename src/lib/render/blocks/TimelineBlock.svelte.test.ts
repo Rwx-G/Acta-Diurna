@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import type { Scales, TimelineBlock as TimelineBlockType } from '$lib/schema';
+import type { Scales, TimelineBlock as TimelineBlockType } from '#lib/schema/index.ts';
 import TimelineBlock from './TimelineBlock.svelte';
 
 const scales: Scales = [
