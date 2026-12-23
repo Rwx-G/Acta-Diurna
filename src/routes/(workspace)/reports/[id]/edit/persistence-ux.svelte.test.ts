@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import { validateDocument, type DocumentV1, type DocumentV1Input } from '$lib/schema';
+import { validateDocument, type DocumentV1, type DocumentV1Input } from '#lib/schema/index.ts';
 import ReportEditor from './ReportEditor.svelte';
 
 // Story 10.7: the editor persistence UX - the in-tab undo/redo history, the

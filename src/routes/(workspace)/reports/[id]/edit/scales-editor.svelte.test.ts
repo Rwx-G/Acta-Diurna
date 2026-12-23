@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import type { DocumentV1 } from '$lib/schema';
+import type { DocumentV1 } from '#lib/schema/index.ts';
 import ScalesEditor from './ScalesEditor.svelte';
 
 // A working copy whose `severity` scale is referenced by a comparison-matrix

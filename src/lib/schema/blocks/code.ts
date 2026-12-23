@@ -19,8 +19,8 @@ import { audiencesSchema, idSchema } from './shared.ts';
  * `<pre>` only (Phase B foundational design - zero hydration). An additive member
  * of the block union: a schema-v1 document without it validates unchanged.
  *
- * Isomorphic by design: this module imports nothing from `$lib/server` or
- * `$lib/ui`.
+ * Isomorphic by design: this module imports nothing from `#lib/server` or
+ * `#lib/ui`.
  */
 
 /** DoS cap on the literal source length. */

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { BindingState } from '$lib/server/ingestion';
+	import type { BindingState } from '#lib/server/ingestion/index.ts';
 
 	// Per-block binding status chip (UX Flow B, story 2.5): green (bound/fresh),
 	// amber (drifted - click to see the diagnostic and remap), red (unresolved).

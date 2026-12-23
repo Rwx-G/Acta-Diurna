@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { DEFAULT_AUDIENCE, type Audience } from '$lib/schema';
-	import { Report, toPreviewView } from '$lib/render';
+	import { DEFAULT_AUDIENCE, type Audience } from '#lib/schema/index.ts';
+	import { Report, toPreviewView } from '#lib/render/index.ts';
 
 	// The embedded real renderer (UX LivePreview): the identical render tier the
 	// reader gets, in a viewport frame with a desktop/mobile toggle. Fed a
@@ -56,16 +56,20 @@
 		<div class="viewport-toggle" role="group" aria-label="Preview viewport">
 			<button
 				type="button"
-				class:active={viewport === 'desktop'}
+				class={{ active: viewport === 'desktop' }}
 				aria-pressed={viewport === 'desktop'}
-				onclick={() => (viewport = 'desktop')}>Desktop</button
+				onclick={() => (viewport = 'desktop')}
 			>
+				Desktop
+			</button>
 			<button
 				type="button"
-				class:active={viewport === 'mobile'}
+				class={{ active: viewport === 'mobile' }}
 				aria-pressed={viewport === 'mobile'}
-				onclick={() => (viewport = 'mobile')}>Mobile</button
+				onclick={() => (viewport = 'mobile')}
 			>
+				Mobile
+			</button>
 		</div>
 	</div>
 

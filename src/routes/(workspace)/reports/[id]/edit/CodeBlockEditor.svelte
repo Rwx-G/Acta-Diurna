@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { CodeBlock } from '$lib/schema';
-	import Button from '$lib/ui/Button.svelte';
-	import UiIcon from '$lib/ui/UiIcon.svelte';
+	import type { CodeBlock } from '#lib/schema/index.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import UiIcon from '#lib/ui/UiIcon.svelte';
 
 	// The code block edits the literal source in a monospace textarea, an optional
 	// short language caption, and an optional list of annotations (a note plus an
@@ -43,8 +43,7 @@
 				block.code = event.currentTarget.value;
 				onEdit();
 			}}
-			aria-label="Code source"
-		></textarea>
+			aria-label="Code source"></textarea>
 	</label>
 
 	<p class="field-label">Annotations (optional)</p>

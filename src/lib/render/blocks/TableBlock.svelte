@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { Scale, Scales, TableBlock, TableCell } from '$lib/schema';
-	import { resolveScaleRef } from '$lib/schema';
+	import type { Scale, Scales, TableBlock, TableCell } from '#lib/schema/index.ts';
+	import { resolveScaleRef } from '#lib/schema/index.ts';
 	import Badge from './Badge.svelte';
 	import BlockPlaceholder from './BlockPlaceholder.svelte';
 	import DataAsOf from './DataAsOf.svelte';
@@ -61,7 +61,7 @@
 {:else}
 	<div class="data-block">
 		<div class="table-scroll">
-			<table class:sticky={stickyHeader}>
+			<table class={{ sticky: stickyHeader }}>
 				<thead>
 					<tr>
 						{#each block.columns as column (column.key)}
@@ -71,25 +71,27 @@
 				</thead>
 				<tbody>
 					{#each rows as row, rowIndex (rowIndex)}
-						{@const link = rowLink(rowIndex)}
+						{const link = $derived(rowLink(rowIndex))}
 						<tr>
 							{#each block.columns as column, columnIndex (column.key)}
-								{@const scale = columnScale(column.scaleRef)}
+								{const scale = $derived(columnScale(column.scaleRef))}
 								{#if scale}
-									{@const key = badgeKey(row[column.key])}
+									{const key = $derived(badgeKey(row[column.key]))}
 									<td class="badge-cell">
 										{#if key !== undefined}
 											<Badge {scale} entryKey={key} {theme} />
 										{/if}
 									</td>
 								{:else if link && columnIndex === 0}
-									<td class:numeric={isNumeric(row[column.key])}>
-										<a href={`#${link}`} class="row-link" data-internal-link={link}
-											>{display(row[column.key])}</a
-										>
+									<td class={{ numeric: isNumeric(row[column.key]) }}>
+										<a href={`#${link}`} class="row-link" data-internal-link={link}>
+											{display(row[column.key])}
+										</a>
 									</td>
 								{:else}
-									<td class:numeric={isNumeric(row[column.key])}>{display(row[column.key])}</td>
+									<td class={{ numeric: isNumeric(row[column.key]) }}>
+										{display(row[column.key])}
+									</td>
 								{/if}
 							{/each}
 						</tr>

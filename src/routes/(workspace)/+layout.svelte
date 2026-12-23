@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import Brand from '$lib/ui/Brand.svelte';
+	import Brand from '#lib/ui/Brand.svelte';
 	import type { LayoutData } from './$types';
 	// Shared per-block-editor form-field base and the `.sr-only` accessible-name
 	// helper, scoped under `.block-card`. Imported at the workspace layout (never a
@@ -28,29 +28,39 @@
 
 		<a
 			href={resolve('/(workspace)/reports')}
-			class:active={active('/reports')}
-			aria-current={active('/reports') ? 'page' : undefined}>Reports</a
+			class={{ active: active('/reports') }}
+			aria-current={active('/reports') ? 'page' : undefined}
 		>
+			Reports
+		</a>
 		<a
 			href={resolve('/(workspace)/skeletons')}
-			class:active={active('/skeletons')}
-			aria-current={active('/skeletons') ? 'page' : undefined}>Skeletons</a
+			class={{ active: active('/skeletons') }}
+			aria-current={active('/skeletons') ? 'page' : undefined}
 		>
+			Skeletons
+		</a>
 		<a
 			href={resolve('/(workspace)/data-sets')}
-			class:active={active('/data-sets')}
-			aria-current={active('/data-sets') ? 'page' : undefined}>Data sets</a
+			class={{ active: active('/data-sets') }}
+			aria-current={active('/data-sets') ? 'page' : undefined}
 		>
+			Data sets
+		</a>
 		<a
 			href={resolve('/(workspace)/audit')}
-			class:active={active('/audit')}
-			aria-current={active('/audit') ? 'page' : undefined}>Access audit</a
+			class={{ active: active('/audit') }}
+			aria-current={active('/audit') ? 'page' : undefined}
 		>
+			Access audit
+		</a>
 		<a
 			href={resolve('/(workspace)/settings')}
-			class:active={active('/settings')}
-			aria-current={active('/settings') ? 'page' : undefined}>Settings</a
+			class={{ active: active('/settings') }}
+			aria-current={active('/settings') ? 'page' : undefined}
 		>
+			Settings
+		</a>
 
 		<!-- Account block. In multi mode the logged-in author's email is shown above
 		     sign out; in single mode the password author is anonymous, so only the

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const SCOPE = { authorId: '01970000-0000-7000-8000-0000000000aa' };
 
-vi.mock('$lib/server/audit/access-log', () => ({
+vi.mock('#lib/server/audit/access-log.ts', () => ({
 	listAccessRecords: vi.fn(),
 	listOwnedReportOptions: vi.fn()
 }));
@@ -13,9 +13,9 @@ vi.mock('$lib/server/audit/access-log', () => ({
 const resolveAuthorScope = vi.hoisted(() =>
 	vi.fn(() => Promise.resolve({ authorId: '01970000-0000-7000-8000-0000000000aa' }))
 );
-vi.mock('$lib/server/authors', () => ({ resolveAuthorScope }));
+vi.mock('#lib/server/authors/index.ts', () => ({ resolveAuthorScope }));
 
-import { listAccessRecords, listOwnedReportOptions } from '$lib/server/audit/access-log';
+import { listAccessRecords, listOwnedReportOptions } from '#lib/server/audit/access-log.ts';
 import { load } from './+page.server';
 
 const listAccessRecordsMock = vi.mocked(listAccessRecords);

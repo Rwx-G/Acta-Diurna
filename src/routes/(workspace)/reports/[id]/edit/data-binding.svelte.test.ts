@@ -1,14 +1,14 @@
+import type { ActionResult } from '$app/forms';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import type { ActionResult } from '@sveltejs/kit';
-import { validateDocument, type DocumentV1, type DocumentV1Input } from '$lib/schema';
-import type { BlockDiagnostic } from '$lib/server/ingestion';
+import { validateDocument, type DocumentV1, type DocumentV1Input } from '#lib/schema/index.ts';
+import type { BlockDiagnostic } from '#lib/server/ingestion/index.ts';
 
 // Story 10.5: data binding from the WYSIWYG editor. These tests cover the two
 // editor-side guarantees the binding actions inherit:
 //  1. BlockBinder / RefillPanel report a successful bind / rebind / remap UP to the
 //     editor (the re-resolved document + its new `updatedAt`), instead of the old
-//     invalidateAll - the seam the editor uses to reconcile its concurrency token.
+//     refreshAll - the seam the editor uses to reconcile its concurrency token.
 //  2. ReportEditor reconciles that token: a binding action advances the editor's
 //     `expectedUpdatedAt` (the value the NEXT document save asserts), so a save after
 //     a bind does not spuriously 409 - exactly the publish/unpublish reconciliation,
@@ -48,7 +48,7 @@ vi.mock('$app/forms', () => ({
 	}
 }));
 
-vi.mock('$app/navigation', () => ({ invalidateAll: vi.fn() }));
+vi.mock('$app/navigation', () => ({ refreshAll: vi.fn() }));
 
 async function drive(actionPath: string, result: ActionResult): Promise<void> {
 	const driver = submitDrivers.get(actionPath);
@@ -167,6 +167,7 @@ describe('Editor data binding - token reconciliation (Epic 10.5)', () => {
 		await drive('?/bind', {
 			type: 'success',
 			status: 200,
+			location: '/reports/01970000-0000-7000-8000-000000000001/edit',
 			data: { boundAt, document: boundTableDocument() }
 		});
 
@@ -200,6 +201,7 @@ describe('Editor data binding - token reconciliation (Epic 10.5)', () => {
 		await drive('?/bind', {
 			type: 'success',
 			status: 200,
+			location: '/reports/01970000-0000-7000-8000-000000000001/edit',
 			data: { boundAt: '2026-06-12T11:00:00.000Z', document: bound }
 		});
 
@@ -226,6 +228,7 @@ describe('Editor data binding - token reconciliation (Epic 10.5)', () => {
 		await drive('?/rebind', {
 			type: 'success',
 			status: 200,
+			location: '/reports/01970000-0000-7000-8000-000000000001/edit',
 			data: {
 				reboundAt: '2026-06-12T12:00:00.000Z',
 				document: boundTableDocument(),
@@ -279,6 +282,7 @@ describe('Editor data binding - token reconciliation (Epic 10.5)', () => {
 		await drive('?/bind', {
 			type: 'success',
 			status: 200,
+			location: '/reports/01970000-0000-7000-8000-000000000001/edit',
 			data: { boundAt: '2026-06-12T11:00:00.000Z', document: boundTableDocument() }
 		});
 		expect(
@@ -310,6 +314,7 @@ describe('Editor data binding - token reconciliation (Epic 10.5)', () => {
 		await drive('?/rebind', {
 			type: 'success',
 			status: 200,
+			location: '/reports/01970000-0000-7000-8000-000000000001/edit',
 			data: {
 				reboundAt: '2026-06-12T12:00:00.000Z',
 				document: boundTableDocument(),
@@ -333,6 +338,7 @@ describe('Editor data binding - token reconciliation (Epic 10.5)', () => {
 		await drive('?/bind', {
 			type: 'success',
 			status: 200,
+			location: '/reports/01970000-0000-7000-8000-000000000001/edit',
 			data: { boundAt: '2026-06-12T13:00:00.000Z', document: boundTableDocument() }
 		});
 		await vi.waitFor(() => {

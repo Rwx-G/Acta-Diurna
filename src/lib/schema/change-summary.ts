@@ -4,7 +4,7 @@
  * A pure, isomorphic function that distills a {@link SeriesDiff} into the leak-safe
  * {@link ChangeSummary} entries baked onto the published snapshot at publish time.
  * It is the single authoritative source the publish-time bake calls, kept here in
- * the schema package (imports nothing from `$lib/server` or `$lib/ui`, the same
+ * the schema package (imports nothing from `#lib/server` or `#lib/ui`, the same
  * boundary as `series-diff.ts` and `binding-delta.ts`) so the bake and the pure
  * renderer can never drift on what the summary contains.
  *

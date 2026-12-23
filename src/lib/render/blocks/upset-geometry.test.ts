@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Finding, ScaleEntry } from '$lib/schema';
+import type { Finding, ScaleEntry } from '#lib/schema/index.ts';
 import { computeUpSetGeometry, isInMembershipSet } from './upset-geometry.ts';
 
 const SOURCES: ScaleEntry[] = [

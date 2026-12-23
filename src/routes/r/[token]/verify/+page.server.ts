@@ -1,15 +1,19 @@
 import { redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
-import { setReaderCookie } from '$lib/server/auth/cookies';
+import { setReaderCookie } from '#lib/server/auth/cookies.ts';
 import {
 	GLOBAL_VERIFICATION_KEY,
 	verificationFailureLimiter,
 	verificationRateLimiter,
 	verificationShareLimiter
-} from '$lib/server/auth/rate-limit';
-import { isMultiAuthor } from '$lib/server/mode';
-import { completeVerification, peekVerification, serveNeutralClosed } from '$lib/server/reader';
-import { getShareByToken } from '$lib/server/sharing';
+} from '#lib/server/auth/rate-limit.ts';
+import { isMultiAuthor } from '#lib/server/mode.ts';
+import {
+	completeVerification,
+	peekVerification,
+	serveNeutralClosed
+} from '#lib/server/reader/index.ts';
+import { getShareByToken } from '#lib/server/sharing/index.ts';
 
 /**
  * Reader magic-link landing (story 3.3; A1 prefetch-safe interstitial). The reader

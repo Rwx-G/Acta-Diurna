@@ -16,11 +16,11 @@
  * reads the authenticated author from it.
  */
 import { eq } from 'drizzle-orm';
-import { getDb } from '$lib/server/db/client';
-import { uuidv7 } from '$lib/server/db/ids';
-import { authors } from '$lib/server/db/schema';
-import { serverEnv } from '$lib/server/env';
-import { normalizeEmail } from '$lib/server/reader/email';
+import { getDb } from '#lib/server/db/client.ts';
+import { uuidv7 } from '#lib/server/db/ids.ts';
+import { authors } from '#lib/server/db/schema.ts';
+import { serverEnv } from '#lib/server/env.ts';
+import { normalizeEmail } from '#lib/server/reader/email.ts';
 
 /**
  * Reserved sentinel email for the single-mode implicit author. The `__single__`

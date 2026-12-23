@@ -1,8 +1,8 @@
 <script lang="ts">
-	import type { CardGridBlock } from '$lib/schema';
-	import { ICON_NAMES, MAX_CARD_COLUMNS } from '$lib/schema';
-	import Button from '$lib/ui/Button.svelte';
-	import UiIcon from '$lib/ui/UiIcon.svelte';
+	import type { CardGridBlock } from '#lib/schema/index.ts';
+	import { ICON_NAMES, MAX_CARD_COLUMNS } from '#lib/schema/index.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import UiIcon from '#lib/ui/UiIcon.svelte';
 
 	// The card grid is author-written prose (optional icon + title + description),
 	// not bound data: the block has no `binding` field. Pick the desktop column

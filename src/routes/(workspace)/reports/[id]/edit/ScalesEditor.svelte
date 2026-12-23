@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { DocumentV1, Scale, ScaleEntry } from '$lib/schema';
+	import type { DocumentV1, Scale, ScaleEntry } from '#lib/schema/index.ts';
 	import {
 		MAX_SCALES,
 		MAX_SCALE_ENTRIES,
@@ -8,9 +8,9 @@
 		renameEntryKey,
 		renameScaleKey,
 		type ScaleReference
-	} from '$lib/schema';
-	import Button from '$lib/ui/Button.svelte';
-	import UiIcon from '$lib/ui/UiIcon.svelte';
+	} from '#lib/schema/index.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import UiIcon from '#lib/ui/UiIcon.svelte';
 	import { moveItem } from './editor-state';
 
 	// Document-level scales CRUD (the gap: scales were only writable via the whole-doc
@@ -241,10 +241,10 @@
 						<span class="scale-caret" aria-hidden="true"><UiIcon name="chevron-down" /></span>
 						<span class="scale-key-chip">{scale.key}</span>
 						<span class="scale-kind">{scale.kind ?? 'no kind'}</span>
-						<span class="scale-entry-count"
-							>{scale.entries.length}
-							{scale.entries.length === 1 ? 'entry' : 'entries'}</span
-						>
+						<span class="scale-entry-count">
+							{scale.entries.length}
+							{scale.entries.length === 1 ? 'entry' : 'entries'}
+						</span>
 						{#if scale.label}<span class="scale-label-preview">{scale.label}</span>{/if}
 					</summary>
 
@@ -346,7 +346,7 @@
 										<div class="color-control">
 											<input
 												type="color"
-												class:auto={entry.color === undefined}
+												class={{ auto: entry.color === undefined }}
 												value={entry.color ?? '#888888'}
 												disabled={!editable}
 												oninput={(event) => setColor(entry, event.currentTarget.value)}

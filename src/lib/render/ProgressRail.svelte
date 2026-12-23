@@ -12,7 +12,7 @@
 	const clamped = $derived(Math.min(1, Math.max(0, progress)));
 </script>
 
-<div class="rail" class:idle aria-hidden="true">
+<div class={['rail', { idle }]} aria-hidden="true">
 	<div class="fill" style="transform: scaleX({clamped})"></div>
 </div>
 

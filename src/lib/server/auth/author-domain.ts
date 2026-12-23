@@ -9,7 +9,7 @@
  * email must already be normalized (lowercased/trimmed) by the caller boundary,
  * the same normalization the reader path applies; this re-lowercases defensively.
  */
-import { serverEnv } from '$lib/server/env';
+import { serverEnv } from '#lib/server/env.ts';
 
 /** The domain part of an email (everything after the last '@'), lowercased. */
 function emailDomain(email: string): string {

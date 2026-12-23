@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AppError } from '$lib/server/problem';
+import { AppError } from '#lib/server/problem.ts';
 
 const sendMailFn = vi.fn();
 const getMailer = vi.fn(() => ({ sendMail: sendMailFn }));
@@ -16,7 +16,7 @@ vi.mock('./mailer', () => ({ getMailer, mailerConfig, mailNotConfigured }));
 
 const warn = vi.fn();
 const info = vi.fn();
-vi.mock('$lib/server/logger', () => ({ logger: { warn, info } }));
+vi.mock('#lib/server/logger.ts', () => ({ logger: { warn, info } }));
 
 const config = {
 	host: 'smtp.example.com',

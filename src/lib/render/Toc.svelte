@@ -53,8 +53,7 @@
 					<li>
 						<button
 							type="button"
-							class="entry"
-							class:current={index === currentIndex}
+							class={['entry', { current: index === currentIndex }]}
 							data-current={index === currentIndex}
 							aria-current={index === currentIndex ? 'true' : undefined}
 							onclick={() => onselect(index)}

@@ -1,6 +1,11 @@
 <script lang="ts">
-	import type { ComparisonMatrixBlock, Scale, Scales, SetMembershipBlock } from '$lib/schema';
-	import { resolveScaleRef } from '$lib/schema';
+	import type {
+		ComparisonMatrixBlock,
+		Scale,
+		Scales,
+		SetMembershipBlock
+	} from '#lib/schema/index.ts';
+	import { resolveScaleRef } from '#lib/schema/index.ts';
 	import { scaleEntryColor } from '../theme/scales.ts';
 	import BlockPlaceholder from './BlockPlaceholder.svelte';
 	import { computeUpSetGeometry, type FindingPill } from './upset-geometry.ts';
@@ -89,7 +94,7 @@
 		<p class="empty">No source coverage to chart yet.</p>
 	</figure>
 {:else}
-	{@const dotHalf = geometry.strip.height / 2}
+	{const dotHalf = $derived(geometry.strip.height / 2)}
 	<!-- role="img" + aria-label give the whole block one accessible name; the
 	     per-row visually-hidden summaries below carry the data in words, so a
 	     screen reader gets each intersection without the (decorative) dot pattern. -->
@@ -100,7 +105,7 @@
 				<!-- An independent, content-sized row: the dot strip and the pills are two
 				     cells centred against each other. `height: auto` means the row grows to
 				     the taller of {dot strip, wrapped pills}, so rows never overlap. -->
-				<li class="pill-row" class:even={rowIndex % 2 === 0}>
+				<li class={['pill-row', { even: rowIndex % 2 === 0 }]}>
 					<span class="visually-hidden">{row.summary}</span>
 					<div class="dot-cell" aria-hidden="true">
 						<svg
@@ -152,8 +157,10 @@
 							x={source.cx}
 							y={geometry.strip.height - 4}
 							class="source-label"
-							text-anchor="middle">{source.label}</text
+							text-anchor="middle"
 						>
+							{source.label}
+						</text>
 					{/each}
 				</svg>
 			</li>

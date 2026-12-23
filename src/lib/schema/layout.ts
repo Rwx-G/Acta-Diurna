@@ -4,7 +4,7 @@
  * default - the content column fills its container up to the global 2400px ceiling);
  * a number caps the reader column at that width on `/view` and the published reader.
  *
- * Isomorphic: imports nothing from `$lib/server` / `$lib/ui`. The bounds are shared
+ * Isomorphic: imports nothing from `#lib/server` / `#lib/ui`. The bounds are shared
  * with the editor's width control so the field and its input never drift.
  */
 import { z } from 'zod';

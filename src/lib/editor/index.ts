@@ -2,10 +2,10 @@
  * Editor primitives shared by the 1.5 report editor and the 2.1 skeleton
  * composer: list reordering, validation-error-to-element mapping, path
  * humanizing, the issue types, and the document body-size cap. Both routes are
- * structure editors over a `DocumentV1`, so these live in `$lib` rather than
+ * structure editors over a `DocumentV1`, so these live in `#lib` rather than
  * being re-exported across routes. Pure: no DOM, no Drizzle.
  */
-import type { ValidationErrorDetail } from '$lib/schema';
+import type { ValidationErrorDetail } from '#lib/schema/index.ts';
 
 export type EditorIssue = ValidationErrorDetail;
 

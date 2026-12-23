@@ -3,8 +3,8 @@
 		BlockType,
 		ComparisonMatrixBlock as ComparisonMatrixBlockType,
 		Scales
-	} from '$lib/schema';
-	import { audiencesAttr } from '$lib/schema';
+	} from '#lib/schema/index.ts';
+	import { audiencesAttr } from '#lib/schema/index.ts';
 	import type { BlockView } from '../document-view.ts';
 	import CalloutBlock from './CalloutBlock.svelte';
 	import CardGridBlock from './CardGridBlock.svelte';

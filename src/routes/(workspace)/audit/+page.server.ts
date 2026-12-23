@@ -1,8 +1,8 @@
 import { redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { listAccessRecords, listOwnedReportOptions } from '$lib/server/audit/access-log';
-import { performLogout } from '$lib/server/auth/logout';
-import { resolveAuthorScope } from '$lib/server/authors';
+import { listAccessRecords, listOwnedReportOptions } from '#lib/server/audit/access-log.ts';
+import { performLogout } from '#lib/server/auth/logout.ts';
+import { resolveAuthorScope } from '#lib/server/authors/index.ts';
 
 /**
  * Access-audit view (story 6.3, FR24). Author-only and owner-scoped: the load

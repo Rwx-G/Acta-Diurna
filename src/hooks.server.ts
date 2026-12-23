@@ -1,8 +1,15 @@
-import { redirect, type Handle, type HandleServerError, type ServerInit } from '@sveltejs/kit';
-import { sequence } from '@sveltejs/kit/hooks';
-import { building } from '$app/environment';
-import { authenticateApiToken } from '$lib/server/auth/api-tokens';
-import { deleteAuthorCookie, readAuthorCookie } from '$lib/server/auth/cookies';
+import { redirect } from '@sveltejs/kit';
+
+import {
+	sequence,
+	type Handle,
+	type HandleServerError,
+	type ServerInit
+} from '@sveltejs/kit/hooks';
+
+import { building } from '$app/env';
+import { authenticateApiToken } from '#lib/server/auth/api-tokens.ts';
+import { deleteAuthorCookie, readAuthorCookie } from '#lib/server/auth/cookies.ts';
 import {
 	apiAuthFailureLimiter,
 	apiAuthRateLimiter,
@@ -10,19 +17,19 @@ import {
 	GLOBAL_LOGIN_FAILURE_KEY,
 	loginFailureLimiter,
 	loginRateLimiter
-} from '$lib/server/auth/rate-limit';
-import { validateAuthorSession } from '$lib/server/auth/sessions';
+} from '#lib/server/auth/rate-limit.ts';
+import { validateAuthorSession } from '#lib/server/auth/sessions.ts';
 import {
 	backfillReportSeries,
 	inheritLegacyOwnership,
 	purgeStaleNullAuthorSessions
-} from '$lib/server/authors';
-import { getDb } from '$lib/server/db/client';
-import { runMigrations } from '$lib/server/db/migrate';
-import { serverEnv, trustsInboundForwardedHeader } from '$lib/server/env';
-import { logger } from '$lib/server/logger';
-import { runPurgeSweep } from '$lib/server/maintenance/purge';
-import { AppError, errorPageShape, problemResponse, rateLimited } from '$lib/server/problem';
+} from '#lib/server/authors/index.ts';
+import { getDb } from '#lib/server/db/client.ts';
+import { runMigrations } from '#lib/server/db/migrate.ts';
+import { serverEnv, trustsInboundForwardedHeader } from '#lib/server/env.ts';
+import { logger } from '#lib/server/logger.ts';
+import { runPurgeSweep } from '#lib/server/maintenance/purge.ts';
+import { AppError, errorPageShape, problemResponse, rateLimited } from '#lib/server/problem.ts';
 
 // Boot order (AR9 / FR34): validate env -> run migrations -> serve.
 // adapter-node top-level-awaits server.init() (which awaits this hook) before
@@ -326,9 +333,9 @@ export const apiAuth: Handle = async ({ event, resolve }) => {
  *
  * SCOPE (the 4.2 discovery): SvelteKit's internal resolve() wraps endpoint
  * execution in its OWN try/catch and routes any endpoint throw through
- * handleError (always a 500) BEFORE the throw reaches a handle hook - so this
+ * handleError (an error-page shape) BEFORE the throw reaches a handle hook - so this
  * boundary never sees an endpoint throw. Endpoints therefore convert their own
- * AppError to problem+json via the `runApi` wrapper ($lib/server/api). This
+ * AppError to problem+json via the `runApi` wrapper (#lib/server/api). This
  * boundary remains the backstop for throws OUTSIDE an endpoint (e.g. the auth
  * stage) and is the seam 4.3 also builds on (its endpoints use `runApi` too).
  */
@@ -412,7 +419,16 @@ export const handle: Handle = sequence(
 	apiAuth
 );
 
-export const handleError: HandleServerError = ({ error, event, status, message }) => {
+export const handleError: HandleServerError = ({ kind, error, event }) => {
+	// A deliberate `error(...)` (the neutral closed-share 404) already carries its
+	// full body and is an expected outcome: the access log line is enough.
+	if (kind === 'app') return error;
+
+	const appError = error instanceof AppError ? error : null;
+	const { status, message } =
+		kind === 'unknown'
+			? { status: appError?.status ?? 500, message: appError?.title ?? 'Internal Server Error' }
+			: error;
 	logger.error(
 		{
 			requestId: event.locals.requestId,
@@ -424,13 +440,11 @@ export const handleError: HandleServerError = ({ error, event, status, message }
 		message
 	);
 	// Single mapping point (AR4): a thrown AppError keeps its problem-details
-	// fields; for /api/* routes SvelteKit serializes this shape as JSON.
-	// Anything else stays opaque: SvelteKit's status/message (e.g. 404 Not
+	// fields AND its status; for /api/* routes SvelteKit serializes this shape as
+	// JSON. Anything else stays opaque: SvelteKit's status/message (e.g. 404 Not
 	// Found) for client errors, a bare Internal Server Error for 5xx - never
 	// leak internals to the client.
-	if (error instanceof AppError) {
-		return errorPageShape(error);
-	}
+	if (appError) return errorPageShape(appError);
 	const title = status >= 500 ? 'Internal Server Error' : message;
 	return { type: 'about:blank', title, status, message: title };
 };

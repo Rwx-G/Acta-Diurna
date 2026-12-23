@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ReaderIdentityRow } from '$lib/server/db/schema';
+import type { ReaderIdentityRow } from '#lib/server/db/schema.ts';
 import { findOrCreateIdentity, recordAccess } from './identities';
 
 // Models the two tables this service writes. `reader_identities` has a UNIQUE
@@ -18,7 +18,7 @@ function tableName(table: unknown): string {
 	return sym ? String((table as Record<symbol, unknown>)[sym]) : '';
 }
 
-vi.mock('$lib/server/db/client', () => ({
+vi.mock('#lib/server/db/client.ts', () => ({
 	getDb: () => ({
 		insert: (table: unknown) => {
 			const name = tableName(table);

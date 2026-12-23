@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Report, VerifyCard, toReportView } from '$lib/render';
+	import { Report, VerifyCard, toReportView } from '#lib/render/index.ts';
 	import type { PageProps } from './$types';
 
 	// The public reader surface. When the load returns `verified`, the full

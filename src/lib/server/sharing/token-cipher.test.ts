@@ -6,7 +6,7 @@ import { decryptShareToken, encryptShareToken } from './token-cipher';
 // rotation and lets us assert a stale envelope no longer decrypts.
 const env = vi.hoisted(() => ({ SESSION_SECRET: 's'.repeat(32) }));
 
-vi.mock('$lib/server/env', () => ({
+vi.mock('#lib/server/env.ts', () => ({
 	serverEnv: () => env
 }));
 

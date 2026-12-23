@@ -1,7 +1,6 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { runApi } from '$lib/server/api';
-import { getPublishedSchema } from '$lib/server/schema/published';
+import { runApi } from '#lib/server/api.ts';
+import { getPublishedSchema } from '#lib/server/schema/published.ts';
 
 /**
  * `GET /api/v1/schema` (AR2; FR31 groundwork) - the published JSON Schema of the
@@ -26,5 +25,5 @@ import { getPublishedSchema } from '$lib/server/schema/published';
  */
 export const GET: RequestHandler = () =>
 	runApi(async () =>
-		json(getPublishedSchema(), { headers: { 'Cache-Control': 'public, max-age=3600' } })
+		Response.json(getPublishedSchema(), { headers: { 'Cache-Control': 'public, max-age=3600' } })
 	);

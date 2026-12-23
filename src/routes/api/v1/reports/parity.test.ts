@@ -10,7 +10,7 @@
  * one validation contract both surfaces share).
  */
 import { describe, expect, it } from 'vitest';
-import { validateDocument, toProblemDetails } from '$lib/schema';
+import { validateDocument, toProblemDetails } from '#lib/schema/index.ts';
 import { POST } from './+server';
 
 // A document missing `version` (the version-registry rejects it) and, separately,

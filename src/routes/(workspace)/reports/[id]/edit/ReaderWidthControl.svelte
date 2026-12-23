@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { READER_WIDTH_MAX, READER_WIDTH_MIN } from '$lib/schema';
-	import Button from '$lib/ui/Button.svelte';
-	import UiIcon from '$lib/ui/UiIcon.svelte';
+	import { READER_WIDTH_MAX, READER_WIDTH_MIN } from '#lib/schema/index.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import UiIcon from '#lib/ui/UiIcon.svelte';
 
 	// The document-level reader-width control (a compact trigger in the editor tool
 	// strip that opens a popover, so the rich control - segmented Full/Fixed, presets,
@@ -112,7 +112,7 @@
 				<button type="button" aria-pressed={isFixed} onclick={selectFixed}>Fixed</button>
 			</div>
 
-			<div class="fixed-zone" class:disabled={!isFixed} aria-hidden={!isFixed}>
+			<div class={['fixed-zone', { disabled: !isFixed }]} aria-hidden={!isFixed}>
 				<div class="presets" role="group" aria-label="Width presets">
 					{#each PRESETS as preset (preset)}
 						<button

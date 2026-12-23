@@ -14,7 +14,7 @@
  * the 4.3 public `/api/v1/schema`. The endpoints it describes are all
  * bearer-authenticated (the `patBearer` security scheme, D10).
  */
-import { CURRENT_SCHEMA_VERSION, toJsonSchema } from '$lib/schema';
+import { CURRENT_SCHEMA_VERSION, toJsonSchema } from '#lib/schema/index.ts';
 
 const REPORT_STATUS = { type: 'string', enum: ['draft', 'published'] } as const;
 

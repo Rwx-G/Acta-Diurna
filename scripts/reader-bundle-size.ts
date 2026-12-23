@@ -16,7 +16,10 @@ import { pathToFileURL } from 'node:url';
 const BUDGET_BYTES = 200 * 1024;
 export const CLIENT_DIR = path.resolve(process.cwd(), '.svelte-kit/output/client');
 const MANIFEST = path.join(CLIENT_DIR, '.vite/manifest.json');
-const GENERATED_NODES = path.resolve(process.cwd(), '.svelte-kit/generated/client-optimized/nodes');
+const GENERATED_NODES = path.resolve(
+	process.cwd(),
+	'.svelte-kit/generated/build/client-optimized/nodes'
+);
 
 // The reader-path closure is anchored on the route SOURCE, never a numeric node
 // index: SvelteKit assigns node numbers by route-tree order, so adding a route

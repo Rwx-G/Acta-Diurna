@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { AUDIENCES, type Audience } from '$lib/schema';
+	import { AUDIENCES, type Audience } from '#lib/schema/index.ts';
 
 	// Reader-side audience level switcher (Story 6.1). A real radio group: a
 	// fieldset with one radio per level, keyboard-operable and labelled. Selecting
@@ -24,7 +24,7 @@
 <fieldset class="level-switcher" aria-label="Reading level">
 	<legend>Level</legend>
 	{#each AUDIENCES as option (option)}
-		<label class="option" class:active={level === option}>
+		<label class={['option', { active: level === option }]}>
 			<input
 				type="radio"
 				name="audience-level"

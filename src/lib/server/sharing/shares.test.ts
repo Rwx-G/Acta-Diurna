@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { Column, Param, type SQL } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AppError } from '$lib/server/problem';
+import { AppError } from '#lib/server/problem.ts';
 import type { ShareRow } from '../db/schema';
 import {
 	createShare,
@@ -33,7 +33,7 @@ function decodeEqFilter(filter: unknown): { column: string; value: unknown } {
 // The token cipher (token-cipher.ts) derives its key from SESSION_SECRET, so the
 // real env loader is replaced with a fixed secret - createShare now encrypts the
 // token at rest and toSummary decrypts it back for the owner's management view.
-vi.mock('$lib/server/env', () => ({
+vi.mock('#lib/server/env.ts', () => ({
 	serverEnv: () => ({ SESSION_SECRET: 's'.repeat(32) })
 }));
 
@@ -41,14 +41,14 @@ vi.mock('$lib/server/env', () => ({
 // (open) tokens and refuses restricted; multi mode keeps the 3.4 restricted/open
 // choice. Default single, mirroring the no-SMTP baseline.
 const modeState = vi.hoisted(() => ({ multi: false }));
-vi.mock('$lib/server/mode', () => ({
+vi.mock('#lib/server/mode.ts', () => ({
 	operatingMode: () => (modeState.multi ? 'multi' : 'single'),
 	isMultiAuthor: () => modeState.multi
 }));
 
 const TEST_SCOPE = { authorId: '01970000-0000-7000-8000-0000000000aa' };
 
-vi.mock('$lib/server/db/client', () => ({
+vi.mock('#lib/server/db/client.ts', () => ({
 	getDb: () => ({
 		insert: () => ({
 			values: (row: Record<string, unknown>) => {
@@ -82,7 +82,7 @@ const reportsState = vi.hoisted(() => ({
 	status: 'published' as 'draft' | 'published'
 }));
 
-vi.mock('$lib/server/documents/reports', () => ({
+vi.mock('#lib/server/documents/reports.ts', () => ({
 	getReport: (id: string) =>
 		Promise.resolve({ id, title: 'A report', status: reportsState.status }),
 	assertShareable: (report: { status: string }) => {

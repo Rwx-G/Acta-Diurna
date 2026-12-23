@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AppError } from '$lib/server/problem';
+import { AppError } from '#lib/server/problem.ts';
 
 const serverEnv = vi.fn();
-vi.mock('$lib/server/env', () => ({ serverEnv }));
+vi.mock('#lib/server/env.ts', () => ({ serverEnv }));
 
 const warn = vi.fn();
 const info = vi.fn();
-vi.mock('$lib/server/logger', () => ({ logger: { warn, info } }));
+vi.mock('#lib/server/logger.ts', () => ({ logger: { warn, info } }));
 
 const fetchMock = vi.fn();
 vi.stubGlobal('fetch', fetchMock);

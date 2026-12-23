@@ -1,4 +1,4 @@
-import { serverEnv } from '$lib/server/env';
+import { serverEnv } from '#lib/server/env.ts';
 
 /**
  * Operating mode (Epic 8, story 8.1). The instance runs in one of two modes,

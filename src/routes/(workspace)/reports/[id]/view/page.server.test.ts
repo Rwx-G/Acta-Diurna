@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { getReport } from '$lib/server/documents/reports';
-import { AppError } from '$lib/server/problem';
-import { fullDocument } from '$lib/schema/examples/full';
-import { validateDocument } from '$lib/schema';
+import { getReport } from '#lib/server/documents/reports.ts';
+import { AppError } from '#lib/server/problem.ts';
+import { fullDocument } from '#lib/schema/examples/full.ts';
+import { validateDocument } from '#lib/schema/index.ts';
 import { load } from './+page.server';
 
-vi.mock('$lib/server/documents/reports', () => ({ getReport: vi.fn() }));
-vi.mock('$lib/server/authors', () => ({
+vi.mock('#lib/server/documents/reports.ts', () => ({ getReport: vi.fn() }));
+vi.mock('#lib/server/authors/index.ts', () => ({
 	resolveAuthorScope: () => Promise.resolve({ authorId: '01970000-0000-7000-8000-0000000000aa' })
 }));
 

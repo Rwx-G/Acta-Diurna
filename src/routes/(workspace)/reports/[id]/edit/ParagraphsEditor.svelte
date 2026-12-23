@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { Paragraph } from '$lib/schema';
-	import Button from '$lib/ui/Button.svelte';
-	import UiIcon from '$lib/ui/UiIcon.svelte';
+	import type { Paragraph } from '#lib/schema/index.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import UiIcon from '#lib/ui/UiIcon.svelte';
 	import LinkTargetSelect from './LinkTargetSelect.svelte';
 	import {
 		moveItem,

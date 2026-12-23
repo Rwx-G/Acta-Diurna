@@ -5,8 +5,8 @@
 		Scales,
 		SourceState,
 		TreatmentStatus
-	} from '$lib/schema';
-	import { resolveScaleRef } from '$lib/schema';
+	} from '#lib/schema/index.ts';
+	import { resolveScaleRef } from '#lib/schema/index.ts';
 	import { scaleEntryColor } from '../theme/scales.ts';
 	import BlockPlaceholder from './BlockPlaceholder.svelte';
 
@@ -141,7 +141,9 @@
 			</thead>
 			<tbody>
 				{#each block.findings as finding, findingIndex (findingIndex)}
-					{@const previous = findingIndex > 0 ? block.findings[findingIndex - 1] : undefined}
+					{const previous = $derived(
+						findingIndex > 0 ? block.findings[findingIndex - 1] : undefined
+					)}
 					{#if previous === undefined || previous.category !== finding.category}
 						<tr class="category-row">
 							<th scope="rowgroup" colspan={sourceColumns.length + 4}>{finding.category}</th>
@@ -158,8 +160,10 @@
 								<a
 									href={`#${finding.linkTo}`}
 									class="finding-link"
-									data-internal-link={finding.linkTo}>{finding.label}</a
+									data-internal-link={finding.linkTo}
 								>
+									{finding.label}
+								</a>
 							{:else}{finding.label}{/if}
 						</th>
 						<td class="severity-cell">
@@ -171,7 +175,7 @@
 							</span>
 						</td>
 						{#each sourceColumns as column (column.key)}
-							{@const state = cellState(finding.sources, column.key)}
+							{const state = $derived(cellState(finding.sources, column.key))}
 							<td
 								class="source-cell {state}"
 								style={state === 'found'
@@ -184,8 +188,9 @@
 								{:else if finding.sources[column.key]?.text}
 									<span class="cell-text">{finding.sources[column.key]?.text}</span>
 								{:else}
-									<span aria-hidden="true" class="state-glyph">{state === 'found' ? '+' : '/'}</span
-									>
+									<span aria-hidden="true" class="state-glyph">
+										{state === 'found' ? '+' : '/'}
+									</span>
 								{/if}
 							</td>
 						{/each}

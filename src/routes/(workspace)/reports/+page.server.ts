@@ -1,9 +1,9 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { resolveAuthorScope } from '$lib/server/authors';
-import { performLogout } from '$lib/server/auth/logout';
-import { deleteDraft, duplicateReport, listReports } from '$lib/server/documents/reports';
-import { AppError } from '$lib/server/problem';
+import { resolveAuthorScope } from '#lib/server/authors/index.ts';
+import { performLogout } from '#lib/server/auth/logout.ts';
+import { deleteDraft, duplicateReport, listReports } from '#lib/server/documents/reports.ts';
+import { AppError } from '#lib/server/problem.ts';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	const page = await listReports(await resolveAuthorScope(locals.authorSession?.authorId));

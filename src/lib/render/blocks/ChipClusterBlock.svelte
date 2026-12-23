@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { ChipClusterBlock, Scales } from '$lib/schema';
-	import { resolveScaleRef } from '$lib/schema';
+	import type { ChipClusterBlock, Scales } from '#lib/schema/index.ts';
+	import { resolveScaleRef } from '#lib/schema/index.ts';
 	import Badge from './Badge.svelte';
 	import BlockPlaceholder from './BlockPlaceholder.svelte';
 

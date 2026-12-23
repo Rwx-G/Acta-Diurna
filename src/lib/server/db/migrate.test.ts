@@ -7,7 +7,7 @@ const getDb = vi.fn(() => ({}) as never);
 vi.mock('./client', () => ({ getDb }));
 
 const warn = vi.fn();
-vi.mock('$lib/server/logger', () => ({ logger: { warn } }));
+vi.mock('#lib/server/logger.ts', () => ({ logger: { warn } }));
 
 let runMigrations: typeof import('./migrate').runMigrations;
 

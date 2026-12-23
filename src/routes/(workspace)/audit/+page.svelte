@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { formatUtcDateTime } from '$lib/format';
-	import EmptyState from '$lib/ui/EmptyState.svelte';
-	import PageHeader from '$lib/ui/PageHeader.svelte';
+	import { formatUtcDateTime } from '#lib/format.ts';
+	import EmptyState from '#lib/ui/EmptyState.svelte';
+	import PageHeader from '#lib/ui/PageHeader.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -103,9 +103,9 @@
 							{#if data.filter.reportId}
 								<input type="hidden" name="report" value={data.filter.reportId} />
 							{/if}
-							<button type="submit" class="reader-link" title="Filter by this reader"
-								>{entry.readerEmail}</button
-							>
+							<button type="submit" class="reader-link" title="Filter by this reader">
+								{entry.readerEmail}
+							</button>
 						</form>
 					</td>
 					<td class="when">{formatUtcDateTime(entry.accessedAt)}</td>

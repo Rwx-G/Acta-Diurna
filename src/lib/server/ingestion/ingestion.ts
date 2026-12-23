@@ -12,13 +12,13 @@
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { ownerForInsert, type AuthorScope } from '$lib/server/authors';
-import { getDb } from '$lib/server/db/client';
-import { uuidv7 } from '$lib/server/db/ids';
-import { dataSets, type DataSetField, type DataSetRow } from '$lib/server/db/schema';
-import { getReport } from '$lib/server/documents/reports';
-import { serverEnv } from '$lib/server/env';
-import { AppError } from '$lib/server/problem';
+import { ownerForInsert, type AuthorScope } from '#lib/server/authors/index.ts';
+import { getDb } from '#lib/server/db/client.ts';
+import { uuidv7 } from '#lib/server/db/ids.ts';
+import { dataSets, type DataSetField, type DataSetRow } from '#lib/server/db/schema.ts';
+import { getReport } from '#lib/server/documents/reports.ts';
+import { serverEnv } from '#lib/server/env.ts';
+import { AppError } from '#lib/server/problem.ts';
 import { parseCsv } from './csv.ts';
 import { excelNotEnabled, ParseError, tooLarge, unparseable, unsupportedFormat } from './errors.ts';
 import { inspectFields } from './inspect.ts';

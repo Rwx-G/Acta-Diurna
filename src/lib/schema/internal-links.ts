@@ -16,8 +16,8 @@
  * a run's `linkTo` and external `link.href` is section-local (the inline-run
  * refine in `blocks/text.ts`), not here: that check needs no document context.
  *
- * Isomorphic by design: this module imports nothing from `$lib/server` or
- * `$lib/ui`. It reads only the structural shape of a block (the blocks have
+ * Isomorphic by design: this module imports nothing from `#lib/server` or
+ * `#lib/ui`. It reads only the structural shape of a block (the blocks have
  * already passed their own zod validation before this pass runs), so it imports
  * no block schema value - the local `*RefView` structural types keep it free of
  * the discriminated union.

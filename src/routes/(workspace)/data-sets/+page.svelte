@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { invalidateAll } from '$app/navigation';
-	import { formatUtcDateTime } from '$lib/format';
-	import Button from '$lib/ui/Button.svelte';
-	import EmptyState from '$lib/ui/EmptyState.svelte';
-	import PageHeader from '$lib/ui/PageHeader.svelte';
+	import { refreshAll } from '$app/navigation';
+	import { formatUtcDateTime } from '#lib/format.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import EmptyState from '#lib/ui/EmptyState.svelte';
+	import PageHeader from '#lib/ui/PageHeader.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -65,7 +65,7 @@
 				message = `Uploaded "${file.name}".`;
 				messageVariant = 'ok';
 				if (fileInput) fileInput.value = '';
-				void invalidateAll();
+				void refreshAll();
 			} else {
 				message = readActionMessage(parsed) ?? 'Upload failed.';
 				messageVariant = 'error';
@@ -119,8 +119,7 @@
 	onsubmit={upload}
 >
 	<label
-		class="dropzone"
-		class:dragover={dragOver}
+		class={['dropzone', { dragover: dragOver }]}
 		ondragover={(event) => {
 			event.preventDefault();
 			dragOver = true;

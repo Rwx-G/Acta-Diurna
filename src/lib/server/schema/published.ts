@@ -6,10 +6,10 @@
  * byte-equal to the committed `static/schema/v1.json`, so this stays in sync with
  * the static artifact too.
  */
-import { CURRENT_SCHEMA_VERSION, toJsonSchema } from '$lib/schema';
-import { drilldownDocument } from '$lib/schema/examples/drilldown';
-import { fullDocument } from '$lib/schema/examples/full';
-import { minimalDocument } from '$lib/schema/examples/minimal';
+import { CURRENT_SCHEMA_VERSION, toJsonSchema } from '#lib/schema/index.ts';
+import { drilldownDocument } from '#lib/schema/examples/drilldown.ts';
+import { fullDocument } from '#lib/schema/examples/full.ts';
+import { minimalDocument } from '#lib/schema/examples/minimal.ts';
 
 export interface PublishedSchema {
 	version: number;

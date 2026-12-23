@@ -255,3 +255,30 @@ test('REST authors a detail section + linkTo through the shared validate-on-writ
 		true
 	);
 });
+
+test('a body-less write reaches the token gate, a cross-site one is refused', async ({
+	playwright
+}) => {
+	const anonymous = await playwright.request.newContext({
+		storageState: { cookies: [], origins: [] }
+	});
+	const publishUrl = `${E2E_BASE_URL}/api/v1/reports/01970000-0000-7000-8000-0000000000ff/publish`;
+
+	const script = await anonymous.post(publishUrl, { failOnStatusCode: false });
+	expect(script.status()).toBe(401);
+	expect(script.headers()['content-type']).toContain('application/problem+json');
+
+	const crossSite = await anonymous.post(publishUrl, {
+		headers: { origin: 'https://evil.example.com' },
+		failOnStatusCode: false
+	});
+	expect(crossSite.status()).toBe(403);
+
+	const crossSiteForm = await anonymous.post(`${E2E_BASE_URL}/login`, {
+		headers: { origin: 'https://evil.example.com' },
+		form: { password: 'irrelevant' },
+		failOnStatusCode: false
+	});
+	expect(crossSiteForm.status()).toBe(403);
+	await anonymous.dispose();
+});

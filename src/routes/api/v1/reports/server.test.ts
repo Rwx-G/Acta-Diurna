@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('$lib/server/documents/reports', () => ({
+vi.mock('#lib/server/documents/reports.ts', () => ({
 	createReport: vi.fn(),
 	createReportWithDocument: vi.fn(),
 	listReports: vi.fn()
@@ -12,9 +12,9 @@ import {
 	listReports,
 	type Report,
 	type ReportSummary
-} from '$lib/server/documents/reports';
-import { DEFAULT_REPORT_TITLE } from '$lib/server/documents/defaults';
-import { AppError } from '$lib/server/problem';
+} from '#lib/server/documents/reports.ts';
+import { DEFAULT_REPORT_TITLE } from '#lib/server/documents/defaults.ts';
+import { AppError } from '#lib/server/problem.ts';
 import { GET, POST } from './+server';
 
 const createReportMock = vi.mocked(createReport);

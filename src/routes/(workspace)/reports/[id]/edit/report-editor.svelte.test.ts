@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import { validateDocument, type DocumentV1, type DocumentV1Input } from '$lib/schema';
+import { validateDocument, type DocumentV1, type DocumentV1Input } from '#lib/schema/index.ts';
 import ReportEditor from './ReportEditor.svelte';
 
 function sampleDocument(title = 'Shell Fixture'): DocumentV1 {
@@ -94,7 +94,7 @@ describe('ReportEditor shell', () => {
 		// The split preview is off by default; reveal it via the toolbar toggle.
 		await getByRole('button', { name: 'Preview' }).click();
 
-		// The embedded LivePreview is the SAME `$lib/render` tier the reader uses, so
+		// The embedded LivePreview is the SAME `#lib/render/index.ts` tier the reader uses, so
 		// the loaded paragraph appears in the preview pane, not a lookalike.
 		await expect.element(getByText('Loaded paragraph.')).toBeVisible();
 		// The preview pane carries the `Live preview` region label (distinct from the

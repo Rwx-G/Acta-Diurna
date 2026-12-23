@@ -1,18 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('$lib/server/ai/generate', () => ({
+vi.mock('#lib/server/ai/generate.ts', () => ({
 	generateOutline: vi.fn(),
 	hashOutline: vi.fn()
 }));
 
-vi.mock('$lib/server/mode', () => ({
+vi.mock('#lib/server/mode.ts', () => ({
 	operatingMode: () => 'single',
 	isMultiAuthor: () => false
 }));
 
-import { generateOutline, hashOutline, type Outline } from '$lib/server/ai/generate';
-import { AppError } from '$lib/server/problem';
-import { aiGenerationLimiter } from '$lib/server/auth/rate-limit';
+import { generateOutline, hashOutline, type Outline } from '#lib/server/ai/generate.ts';
+import { AppError } from '#lib/server/problem.ts';
+import { aiGenerationLimiter } from '#lib/server/auth/rate-limit.ts';
 import { POST } from './+server';
 
 const generateOutlineMock = vi.mocked(generateOutline);

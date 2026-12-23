@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ImageBlock } from '$lib/schema';
+	import type { ImageBlock } from '#lib/schema/index.ts';
 
 	// Images reference an uploaded asset by id; remote URLs are impossible by
 	// schema (CSP, no phone-home). `assetBase` is the realm the bytes load from:

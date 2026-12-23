@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { SetMembershipBlock } from '$lib/schema';
+	import type { SetMembershipBlock } from '#lib/schema/index.ts';
 	import type { MatrixBlockOption } from './editor-state';
 
 	// The set-membership block derives its UpSet entirely from a comparison-matrix

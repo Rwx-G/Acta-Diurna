@@ -41,8 +41,7 @@
 			aria-label="Speaker notes"
 			placeholder="Author-only notes for the presenter view"
 			value={notes ?? ''}
-			oninput={(event) => commitValue(event.currentTarget.value)}
-		></textarea>
+			oninput={(event) => commitValue(event.currentTarget.value)}></textarea>
 		<p class="privacy-hint">Author-only. Readers never see speaker notes.</p>
 	</div>
 </details>

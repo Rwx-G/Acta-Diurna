@@ -19,16 +19,16 @@ const mocks = vi.hoisted(() => ({
 	globalConsume: vi.fn()
 }));
 
-vi.mock('$lib/server/sharing', () => ({ getShareByToken: mocks.getShareByToken }));
-vi.mock('$lib/server/mode', () => ({ isMultiAuthor: mocks.isMultiAuthor }));
-vi.mock('$lib/server/auth/cookies', () => ({ setReaderCookie: mocks.setReaderCookie }));
-vi.mock('$lib/server/auth/rate-limit', () => ({
+vi.mock('#lib/server/sharing/index.ts', () => ({ getShareByToken: mocks.getShareByToken }));
+vi.mock('#lib/server/mode.ts', () => ({ isMultiAuthor: mocks.isMultiAuthor }));
+vi.mock('#lib/server/auth/cookies.ts', () => ({ setReaderCookie: mocks.setReaderCookie }));
+vi.mock('#lib/server/auth/rate-limit.ts', () => ({
 	GLOBAL_VERIFICATION_KEY: 'global',
 	verificationRateLimiter: { consume: mocks.verificationConsume },
 	verificationShareLimiter: { consume: mocks.shareConsume },
 	verificationFailureLimiter: { consume: mocks.globalConsume }
 }));
-vi.mock('$lib/server/reader', () => ({
+vi.mock('#lib/server/reader/index.ts', () => ({
 	peekVerification: mocks.peekVerification,
 	completeVerification: mocks.completeVerification,
 	serveNeutralClosed: (setHeaders: (h: Record<string, string>) => void) => {

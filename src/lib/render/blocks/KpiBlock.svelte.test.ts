@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import type { KpiBlock as KpiBlockType, KpiItem } from '$lib/schema';
+import type { KpiBlock as KpiBlockType, KpiItem } from '#lib/schema/index.ts';
 import KpiBlock from './KpiBlock.svelte';
 
 function block(overrides: Partial<KpiBlockType> = {}): KpiBlockType {

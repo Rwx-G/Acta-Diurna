@@ -8,13 +8,13 @@ import { describe, expect, it, vi } from 'vitest';
 
 const deriveSpy = vi.hoisted(() => vi.fn(() => ({ derived: true })));
 
-vi.mock('$lib/schema', () => ({
+vi.mock('#lib/schema/index.ts', () => ({
 	CURRENT_SCHEMA_VERSION: 1,
 	toJsonSchema: deriveSpy
 }));
-vi.mock('$lib/schema/examples/full', () => ({ fullDocument: { full: true } }));
-vi.mock('$lib/schema/examples/minimal', () => ({ minimalDocument: { minimal: true } }));
-vi.mock('$lib/schema/examples/drilldown', () => ({ drilldownDocument: { drilldown: true } }));
+vi.mock('#lib/schema/examples/full.ts', () => ({ fullDocument: { full: true } }));
+vi.mock('#lib/schema/examples/minimal.ts', () => ({ minimalDocument: { minimal: true } }));
+vi.mock('#lib/schema/examples/drilldown.ts', () => ({ drilldownDocument: { drilldown: true } }));
 
 import { getPublishedSchema } from './published';
 

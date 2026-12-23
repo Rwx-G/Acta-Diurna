@@ -3,11 +3,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Column, getTableName, Param, type SQL } from 'drizzle-orm';
-import { AppError } from '$lib/server/problem';
+import { AppError } from '#lib/server/problem.ts';
 import { __clearParsedTableCache } from './queries.ts';
 import { rebindReport, remapField } from './rebind.ts';
 
-vi.mock('$lib/server/mode', () => ({
+vi.mock('#lib/server/mode.ts', () => ({
 	operatingMode: () => 'single',
 	isMultiAuthor: () => false
 }));
@@ -58,7 +58,7 @@ function decodeUpdateWhere(filter: unknown): { id: unknown; expectedUpdatedAt?: 
 	return { id: byColumn.get('id'), expectedUpdatedAt: byColumn.get('updated_at') };
 }
 
-vi.mock('$lib/server/db/client', () => ({
+vi.mock('#lib/server/db/client.ts', () => ({
 	getDb: () => ({
 		select: () => ({
 			from: (table: unknown) => {

@@ -11,7 +11,7 @@ import {
 	uuid,
 	type AnyPgColumn
 } from 'drizzle-orm/pg-core';
-import type { DocumentV1 } from '$lib/schema';
+import type { DocumentV1 } from '#lib/schema/index.ts';
 
 // Author-realm sessions. Originally planned as a shared two-realm table (D4), but
 // reader sessions ended up PHYSICALLY SEPARATE in `reader_sessions` (NFR12, each

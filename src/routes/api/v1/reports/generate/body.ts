@@ -10,8 +10,8 @@
  * binding, the defensive model parsing, and the validate-on-write - the same path
  * the workspace generation actions drive. These helpers only parse transport.
  */
-import { AppError } from '$lib/server/problem';
-import type { Outline } from '$lib/server/ai/generate';
+import { AppError } from '#lib/server/problem.ts';
+import type { Outline } from '#lib/server/ai/generate.ts';
 import { readExpectedUpdatedAt, readJsonObject } from '../body';
 
 function malformedBody(detail: string): AppError {

@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import type { SubmitFunction } from '$app/forms';
+	import { enhanceForm } from '#lib/ui/enhance-form.ts';
 	import { resolve } from '$app/paths';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import { formatUtcDateTime } from '$lib/format';
-	import Button from '$lib/ui/Button.svelte';
-	import EmptyState from '$lib/ui/EmptyState.svelte';
-	import PageHeader from '$lib/ui/PageHeader.svelte';
+	import { formatUtcDateTime } from '#lib/format.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import EmptyState from '#lib/ui/EmptyState.svelte';
+	import PageHeader from '#lib/ui/PageHeader.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -69,7 +69,7 @@
 					<input type="hidden" name="id" value={skeleton.id} />
 					<Button variant="primary" type="submit">Create report</Button>
 				</form>
-				<form method="POST" action="?/delete" use:enhance={confirmDelete}>
+				<form method="POST" action="?/delete" {@attach enhanceForm(confirmDelete)}>
 					<input type="hidden" name="id" value={skeleton.id} />
 					<Button variant="danger" type="submit">
 						{confirmingId === skeleton.id ? 'Confirm delete?' : 'Delete'}

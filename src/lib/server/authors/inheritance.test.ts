@@ -17,13 +17,13 @@ vi.mock('./identity', () => ({
 	ensureImplicitAuthor: () => Promise.resolve(IMPLICIT_AUTHOR_ID)
 }));
 
-vi.mock('$lib/server/logger', () => ({ logger: { info: vi.fn() } }));
+vi.mock('#lib/server/logger.ts', () => ({ logger: { info: vi.fn() } }));
 
 // The operating mode is toggled per test (single vs multi) so the session-purge
 // branch is exercised both ways: a no-op in single, a real delete in multi.
 const modeState = vi.hoisted(() => ({ multi: false }));
 
-vi.mock('$lib/server/mode', () => ({
+vi.mock('#lib/server/mode.ts', () => ({
 	operatingMode: () => (modeState.multi ? 'multi' : 'single'),
 	isMultiAuthor: () => modeState.multi
 }));
@@ -37,7 +37,7 @@ const dbState = vi.hoisted(() => ({
 	series: [] as { id: string; ownerId: string | null }[]
 }));
 
-vi.mock('$lib/server/db/client', () => {
+vi.mock('#lib/server/db/client.ts', () => {
 	// Each update()/delete() call carries the target table; map it to the right array
 	// by the drizzle table's SQL name, read off the table symbol metadata.
 	function nameOf(table: unknown): string {

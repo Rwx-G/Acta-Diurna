@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 // SvelteKit's redirect() throws, so redirect paths are asserted as thrown objects.
 
 const modeState = vi.hoisted(() => ({ multi: true }));
-vi.mock('$lib/server/mode', () => ({
+vi.mock('#lib/server/mode.ts', () => ({
 	operatingMode: () => (modeState.multi ? 'multi' : 'single'),
 	isMultiAuthor: () => modeState.multi
 }));
@@ -21,12 +21,12 @@ const mocks = vi.hoisted(() => ({
 	globalConsume: vi.fn()
 }));
 
-vi.mock('$lib/server/auth/author-gate', () => ({
+vi.mock('#lib/server/auth/author-gate.ts', () => ({
 	peekAuthorSignIn: mocks.peekAuthorSignIn,
 	completeAuthorSignIn: mocks.completeAuthorSignIn
 }));
-vi.mock('$lib/server/auth/cookies', () => ({ setAuthorCookie: mocks.setAuthorCookie }));
-vi.mock('$lib/server/auth/rate-limit', () => ({
+vi.mock('#lib/server/auth/cookies.ts', () => ({ setAuthorCookie: mocks.setAuthorCookie }));
+vi.mock('#lib/server/auth/rate-limit.ts', () => ({
 	GLOBAL_AUTHOR_VERIFICATION_KEY: 'global',
 	authorVerificationRateLimiter: { consume: mocks.perIpConsume },
 	authorVerificationFailureLimiter: { consume: mocks.globalConsume }

@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
-	import { invalidateAll } from '$app/navigation';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import Button from '$lib/ui/Button.svelte';
-	import type { Outline } from '$lib/server/ai/generate';
+	import type { SubmitFunction } from '$app/forms';
+	import { enhanceForm } from '#lib/ui/enhance-form.ts';
+	import { refreshAll } from '$app/navigation';
+	import Button from '#lib/ui/Button.svelte';
+	import type { Outline } from '#lib/server/ai/generate.ts';
 	import type { PageData } from './$types';
 
 	// UX Flow D - outline-first generation (story 5.4). The author requests an
@@ -88,7 +88,7 @@
 				stage = 'done';
 				message = 'Report generated. The editor now shows the filled draft.';
 				// Reload the editor so it renders the freshly written document.
-				await invalidateAll();
+				await refreshAll();
 			} else if (result.type === 'failure') {
 				const payload = result.data as { generate?: { message?: string } };
 				message = payload.generate?.message ?? 'Content generation failed.';
@@ -112,7 +112,7 @@
 	{#if disabled}
 		<p class="note">Generation is available on draft reports. Unpublish to regenerate.</p>
 	{:else if stage === 'request'}
-		<form method="POST" action="?/generate-outline" use:enhance={submitOutline}>
+		<form method="POST" action="?/generate-outline" {@attach enhanceForm(submitOutline)}>
 			<label class="field">
 				<span>What should the report cover?</span>
 				<textarea
@@ -191,7 +191,7 @@
 		{/each}
 
 		<div class="actions">
-			<form method="POST" action="?/generate-fill" use:enhance={submitFill}>
+			<form method="POST" action="?/generate-fill" {@attach enhanceForm(submitFill)}>
 				<Button type="submit" variant="primary" disabled={filling || !outlineHash}>
 					{filling ? 'Generating content...' : 'Approve outline & generate'}
 				</Button>

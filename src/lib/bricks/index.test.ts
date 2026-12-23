@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { sectionSchema, type DocumentV1Input, type Scales, validateDocument } from '$lib/schema';
+import {
+	sectionSchema,
+	type DocumentV1Input,
+	type Scales,
+	validateDocument
+} from '#lib/schema/index.ts';
 import { BRICKS, getBrick, type Brick } from './index.ts';
 
 /** Merges every brick's companion scales (Epic 7) so an assembled document

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AuthorVerificationTokenRow } from '$lib/server/db/schema';
+import type { AuthorVerificationTokenRow } from '#lib/server/db/schema.ts';
 import {
 	AUTHOR_VERIFICATION_TOKEN_TTL_MS,
 	consumeAuthorVerificationToken,
@@ -51,7 +51,7 @@ vi.mock('drizzle-orm', async (importOriginal) => {
 	};
 });
 
-vi.mock('$lib/server/db/client', () => ({
+vi.mock('#lib/server/db/client.ts', () => ({
 	getDb: () => ({
 		select: () => ({
 			from: () => ({

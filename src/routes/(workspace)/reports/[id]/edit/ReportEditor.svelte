@@ -1,17 +1,17 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { enhance } from '$app/forms';
-	import { invalidateAll } from '$app/navigation';
+	import type { SubmitFunction } from '$app/forms';
+	import { enhanceForm } from '#lib/ui/enhance-form.ts';
+	import { refreshAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import { formatUtcTime } from '$lib/format';
-	import type { DocumentV1 } from '$lib/schema';
-	import { isBindable } from '$lib/schema';
-	import type { BlockDiagnostic } from '$lib/server/ingestion';
-	import { THEME_OPTIONS, themeFallbackWarning } from '$lib/render';
-	import Button from '$lib/ui/Button.svelte';
-	import UiIcon from '$lib/ui/UiIcon.svelte';
-	import StatusChip from '$lib/ui/StatusChip.svelte';
+	import { formatUtcTime } from '#lib/format.ts';
+	import type { DocumentV1 } from '#lib/schema/index.ts';
+	import { isBindable } from '#lib/schema/index.ts';
+	import type { BlockDiagnostic } from '#lib/server/ingestion/index.ts';
+	import { THEME_OPTIONS, themeFallbackWarning } from '#lib/render/index.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import UiIcon from '#lib/ui/UiIcon.svelte';
+	import StatusChip from '#lib/ui/StatusChip.svelte';
 	import BlockBinder from './BlockBinder.svelte';
 	import RefillPanel from './RefillPanel.svelte';
 	import GeneratePanel from './GeneratePanel.svelte';
@@ -41,7 +41,7 @@
 	// The page remounts this component via {#key report.id}, so capturing the
 	// document once at init is the intended lifecycle (fresh state per report).
 	// The lifecycle status, by contrast, is read live off the prop so publish /
-	// unpublish (which invalidateAll to refresh `report`) flip the editor between
+	// unpublish (which refreshAll to refresh `report`) flip the editor between
 	// editable and read-only without losing the in-memory document.
 	interface Props {
 		report: PageData['report'];
@@ -305,6 +305,7 @@
 			? clientErrors
 			: (form?.errors ?? optimisticIssues)
 	);
+
 	// The issue-to-block index source. `groupErrorsByLocation` is O(sections*blocks),
 	// and `issues` only change every PREVIEW_DEBOUNCE_MS (the optimistic pass runs off
 	// the settled snapshot), so indexing against the LIVE `doc` would re-run the whole
@@ -321,6 +322,7 @@
 				: settledSnapshot
 		)
 	);
+
 	const documentIssues: EditorIssue[] = $derived(errorsByKey['document'] ?? []);
 	const failureMessage: string | null = $derived(
 		saveMessage ??
@@ -328,7 +330,7 @@
 	);
 
 	// The authoritative live preview (Epic 10.1): the SAME debounced `settledSnapshot`
-	// the optimistic validation reads, fed to the SAME pure `$lib/render` tier the
+	// the optimistic validation reads, fed to the SAME pure `#lib/render/index.ts` tier the
 	// reader SSR path uses (through the embedded LivePreview). What the author edits
 	// is what the reader gets - this is the reader render, not a lookalike. Feeding
 	// the SETTLED snapshot (one clone per settle, shared with the validation) means
@@ -365,7 +367,7 @@
 	 * 10.2-10.7 adding more save triggers). The save form is a real form action
 	 * with a visible Save button (no-JS baseline posts the named narrative fields).
 	 * With JS, the one code path is `scheduleSave()` -> debounce -> requestSubmit()
-	 * -> use:enhance (`submitSave`); the enhance callback injects the serialized
+	 * -> {@attach enhanceForm()} (`submitSave`); the enhance callback injects the serialized
 	 * document and applies the result without a data reload (a reload would clobber
 	 * in-flight edits). A beforeunload guard covers the window between an edit and
 	 * its save.
@@ -589,7 +591,7 @@
 	// Morphing primary action (UX): a draft is published from here; publishing
 	// validates server-side, so an invalid draft comes back as the same errors[]
 	// the save path renders inline at the failing blocks. A published report
-	// reverts to draft to resume editing. Both refresh `report` via invalidateAll
+	// reverts to draft to resume editing. Both refresh `report` via refreshAll
 	// so the editor flips read-only/editable without a full remount.
 	const submitPublish: SubmitFunction = ({ cancel }) => {
 		if (saving || dirty) {
@@ -608,7 +610,7 @@
 				// publish wrote a new `updatedAt`; reconcile the concurrency token from the
 				// action RESULT (self-contained) so a later unpublish-then-edit save asserts
 				// the latest state, not the stale pre-publish value. Seeding from the result
-				// rather than the post-invalidateAll prop removes the dependency on update
+				// rather than the post-refreshAll prop removes the dependency on update
 				// ordering.
 				const payload = result.data as { savedAt?: string } | undefined;
 				if (payload?.savedAt) {
@@ -621,7 +623,7 @@
 				history.reseed($state.snapshot(doc) as DocumentV1);
 				skipHistoryRecord = true;
 				refreshHistoryFlags();
-				await invalidateAll();
+				await refreshAll();
 			} else if (result.type === 'failure') {
 				const payload = result.data as { errors?: EditorIssue[]; message?: string } | undefined;
 				submittedDoc = $state.snapshot(doc) as DocumentV1;
@@ -645,7 +647,7 @@
 				// unpublish wrote a new `updatedAt`; reconcile the concurrency token from
 				// the action RESULT (self-contained) so the first edit-and-save after
 				// returning to draft asserts the latest state instead of a stale one (a
-				// spurious 409). Seeding from the result rather than the post-invalidateAll
+				// spurious 409). Seeding from the result rather than the post-refreshAll
 				// prop removes the dependency on update ordering.
 				const payload = result.data as { savedAt?: string } | undefined;
 				if (payload?.savedAt) {
@@ -658,7 +660,7 @@
 				history.reseed($state.snapshot(doc) as DocumentV1);
 				skipHistoryRecord = true;
 				refreshHistoryFlags();
-				await invalidateAll();
+				await refreshAll();
 			} else if (result.type === 'failure') {
 				const payload = result.data as { message?: string } | undefined;
 				saveMessage = payload?.message ?? 'Unpublish failed.';
@@ -856,14 +858,24 @@
 			     Each is its own self-contained form, kept out of the editor fieldset so the
 			     unpublish control stays enabled while the read-only body is disabled. -->
 			{#if editable}
-				<form method="POST" action="?/publish" use:enhance={submitPublish} class="lifecycle">
+				<form
+					method="POST"
+					action="?/publish"
+					{@attach enhanceForm(submitPublish)}
+					class="lifecycle"
+				>
 					<Button type="submit" variant="primary" disabled={publishing || saving}>
 						<UiIcon name="upload" />
 						{publishing ? 'Publishing...' : 'Publish'}
 					</Button>
 				</form>
 			{:else}
-				<form method="POST" action="?/unpublish" use:enhance={submitUnpublish} class="lifecycle">
+				<form
+					method="POST"
+					action="?/unpublish"
+					{@attach enhanceForm(submitUnpublish)}
+					class="lifecycle"
+				>
 					<span class="lifecycle-note">Published - unpublish to edit</span>
 					<Button type="submit" variant="secondary" disabled={publishing}>
 						{publishing ? 'Unpublishing...' : 'Unpublish'}
@@ -888,17 +900,16 @@
 					aria-pressed={rightPane === 'inspector'}
 					onclick={() => (rightPane = 'inspector')}
 				>
-					<UiIcon name="panel" />
-					Inspector
+					<UiIcon name="panel" /> Inspector
 				</button>
+
 				<button
 					type="button"
 					class="segment"
 					aria-pressed={rightPane === 'preview'}
 					onclick={() => (rightPane = 'preview')}
 				>
-					<UiIcon name="eye" />
-					Preview
+					<UiIcon name="eye" /> Preview
 				</button>
 			</div>
 		</div>
@@ -909,11 +920,11 @@
 		     the in-place right pane above. -->
 		<div class="tool-group" role="group" aria-label="Open in full page">
 			<span class="tool-group-label">Open</span>
-			<a class="nav-link" href={previewPath} data-sveltekit-preload-data="off">
+			<a class="nav-link" href={previewPath} data-sveltekit-preload-data="false">
 				<UiIcon name="external" />
 				Live preview
 			</a>
-			<a class="nav-link" href={viewPath} data-sveltekit-preload-data="off">
+			<a class="nav-link" href={viewPath} data-sveltekit-preload-data="false">
 				<UiIcon name="external" />
 				View as reader
 			</a>
@@ -963,6 +974,7 @@
 		     the reader-width control (full-bleed vs a fixed max width) and the theme. -->
 		<div class="trailing-tools">
 			<ReaderWidthControl value={doc.width} {editable} onChange={onReaderWidthChange} />
+
 			<label class="theme-field">
 				<span class="theme-label">Theme</span>
 				<select
@@ -1005,7 +1017,7 @@
 		id="report-save"
 		method="POST"
 		action="?/save"
-		use:enhance={submitSave}
+		{@attach enhanceForm(submitSave)}
 		bind:this={saveFormElement}
 		class="editor-form"
 	>
@@ -1017,7 +1029,7 @@
 			     last-writer-wins overwrite. -->
 				<div class="conflict" role="alert">
 					<p class="conflict-message">{saveMessage}</p>
-					<Button type="button" variant="secondary" onclick={() => invalidateAll()}>
+					<Button type="button" variant="secondary" onclick={() => refreshAll()}>
 						Reload latest
 					</Button>
 				</div>
@@ -1059,7 +1071,7 @@
 	     element's settings, or the Preview segment swaps in the authoritative live
 	     preview. The preview reuses the SAME embedded LivePreview the /preview route
 	     uses, fed the LIVE in-edit snapshot so it re-renders through the pure
-	     `$lib/render` tier on every edit - what the author edits is what the reader gets.
+	     `#lib/render/index.ts` tier on every edit - what the author edits is what the reader gets.
 	     The pane is sticky so it stays in view while the author scrolls the stack. -->
 	<div class="editor-aside">
 		{#if previewOpen}
@@ -1084,8 +1096,9 @@
      SAME existing `?/bind` / `?/rebind` / `?/remap` actions and binding services,
      reporting their re-resolved document + new `updatedAt` UP so the editor reseeds
      its working copy and advances the concurrency token (reconcileBinding) instead
-     of an invalidateAll that would clobber in-flight edits and leave the token
+     of an refreshAll that would clobber in-flight edits and leave the token
      stale. The per-block diagnostics surface at the block too (threaded above). -->
+
 <BlockBinder blocks={bindableBlocks} {dataSets} disabled={!editable} {bindingGuard} {onBound} />
 
 <RefillPanel {dataSets} disabled={!editable} {bindingGuard} {onRebound} {onRemapped} />

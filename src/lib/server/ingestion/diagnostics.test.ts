@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Block, DocumentV1 } from '$lib/schema';
+import type { Block, DocumentV1 } from '#lib/schema/index.ts';
 import { diagnoseBlock, diagnoseDocument, summarize } from './diagnostics.ts';
 
 function tableBlock(id: string, fieldNames: string[]): Block {

@@ -8,7 +8,7 @@
  * pattern set by the `binding.delta` bake (Story 9.4): the bake runs once at publish,
  * AFTER the delta bake (so the headline movements read the freshly-baked KPI deltas),
  * freezes the summary into the new issue's snapshot, and the PURE renderer reads it
- * straight off the validated document - no `$lib/server` in the render path, no client
+ * straight off the validated document - no `#lib/server` in the render path, no client
  * compute, and no prior-issue raw content shipped to the reader.
  *
  * OPT-IN, OFF by default: the bake only ever fills `entries` when the document carries
@@ -22,7 +22,7 @@
  * opt-in stays enabled but the panel does not appear - the same posture as the KPI
  * delta omission, never a misleading empty summary.
  */
-import { buildChangeSummaryEntries, type DocumentV1, type SeriesDiff } from '$lib/schema';
+import { buildChangeSummaryEntries, type DocumentV1, type SeriesDiff } from '#lib/schema/index.ts';
 
 /**
  * Returns a copy of `published` with the Story 9.5 reader change-summary baked onto

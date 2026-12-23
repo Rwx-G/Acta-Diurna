@@ -47,14 +47,14 @@ function decodeUpdateFilter(filter: unknown): string {
 	return decodeShareId(filter);
 }
 
-vi.mock('$lib/server/mode', () => ({
+vi.mock('#lib/server/mode.ts', () => ({
 	operatingMode: () => 'single',
 	isMultiAuthor: () => false
 }));
 
 const TEST_SCOPE = { authorId: '01970000-0000-7000-8000-0000000000aa' };
 
-vi.mock('$lib/server/db/client', () => ({
+vi.mock('#lib/server/db/client.ts', () => ({
 	getDb: () => ({
 		// `ownsShare` (story 8.2, E4) is now ONE guarded JOIN: shares JOIN reports
 		// ON report_id, filtered on the share id (single mode: no owner predicate).
@@ -89,10 +89,10 @@ vi.mock('$lib/server/db/client', () => ({
 	})
 }));
 
-vi.mock('$lib/server/auth/sessions', () => ({ destroyReaderSessionsForShare: sweep }));
+vi.mock('#lib/server/auth/sessions.ts', () => ({ destroyReaderSessionsForShare: sweep }));
 
 // Unused by revokeShare but imported by the module under test; stub to leaves.
-vi.mock('$lib/server/documents/reports', () => ({
+vi.mock('#lib/server/documents/reports.ts', () => ({
 	getReport: vi.fn(),
 	assertShareable: vi.fn()
 }));

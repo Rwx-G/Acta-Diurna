@@ -1,8 +1,8 @@
 import { Column, Param, type SQL } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getBrick } from '$lib/bricks';
-import { AppError } from '$lib/server/problem';
-import type { AuthorScope } from '$lib/server/authors';
+import { getBrick } from '#lib/bricks/index.ts';
+import { AppError } from '#lib/server/problem.ts';
+import type { AuthorScope } from '#lib/server/authors/index.ts';
 import {
 	deleteSkeleton,
 	getSkeleton,
@@ -20,7 +20,7 @@ import {
 //
 // The single-mode parity is proved in skeletons.test.ts (mode forced to single,
 // unchanged behavior).
-vi.mock('$lib/server/mode', () => ({
+vi.mock('#lib/server/mode.ts', () => ({
 	operatingMode: () => 'multi',
 	isMultiAuthor: () => true
 }));
@@ -71,7 +71,7 @@ function matches(
 	);
 }
 
-vi.mock('$lib/server/db/client', () => {
+vi.mock('#lib/server/db/client.ts', () => {
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	const db: any = {
 		// instantiateReport -> createReportWithDocument runs its series + report

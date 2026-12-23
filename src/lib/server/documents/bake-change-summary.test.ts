@@ -6,7 +6,7 @@ import {
 	type ChangeSummaryEntry,
 	type DocumentV1,
 	type NoPredecessorReason
-} from '$lib/schema';
+} from '#lib/schema/index.ts';
 import { bakeChangeSummary } from './bake-change-summary.ts';
 
 /**

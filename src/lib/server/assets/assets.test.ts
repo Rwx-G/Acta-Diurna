@@ -2,14 +2,14 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AssetRow } from '$lib/server/db/schema';
+import type { AssetRow } from '#lib/server/db/schema.ts';
 
 const uploadsDir = await mkdtemp(join(tmpdir(), 'acta-assets-'));
 const inserted = vi.hoisted(() => [] as AssetRow[]);
 
-vi.mock('$lib/server/env', () => ({ serverEnv: () => ({ UPLOADS_DIR: uploadsDir }) }));
-vi.mock('$lib/server/mode', () => ({ isMultiAuthor: () => false }));
-vi.mock('$lib/server/db/client', () => ({
+vi.mock('#lib/server/env.ts', () => ({ serverEnv: () => ({ UPLOADS_DIR: uploadsDir }) }));
+vi.mock('#lib/server/mode.ts', () => ({ isMultiAuthor: () => false }));
+vi.mock('#lib/server/db/client.ts', () => ({
 	getDb: () => ({
 		insert: () => ({ values: async (row: AssetRow) => void inserted.push(row) })
 	})

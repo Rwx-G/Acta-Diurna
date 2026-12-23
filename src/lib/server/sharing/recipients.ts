@@ -11,13 +11,13 @@
  * form: `Foo@X.com` written to the list authorizes `foo@x.com` at verification.
  */
 import { and, eq, inArray } from 'drizzle-orm';
-import type { AuthorScope } from '$lib/server/authors';
-import { getDb } from '$lib/server/db/client';
-import { uuidv7 } from '$lib/server/db/ids';
-import { shareRecipients } from '$lib/server/db/schema';
-import { isMultiAuthor } from '$lib/server/mode';
-import { AppError } from '$lib/server/problem';
-import { isPlausibleEmail, normalizeEmail } from '$lib/server/reader/email';
+import type { AuthorScope } from '#lib/server/authors/index.ts';
+import { getDb } from '#lib/server/db/client.ts';
+import { uuidv7 } from '#lib/server/db/ids.ts';
+import { shareRecipients } from '#lib/server/db/schema.ts';
+import { isMultiAuthor } from '#lib/server/mode.ts';
+import { AppError } from '#lib/server/problem.ts';
+import { isPlausibleEmail, normalizeEmail } from '#lib/server/reader/email.ts';
 import { ownsShare, type ShareMode } from './shares';
 
 /** A share's mode + id, the minimum `isAuthorizedReader` needs. */

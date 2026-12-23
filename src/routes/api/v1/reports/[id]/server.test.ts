@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('$lib/server/documents/reports', () => ({
+vi.mock('#lib/server/documents/reports.ts', () => ({
 	getReport: vi.fn(),
 	updateReportDocument: vi.fn(),
 	updateReportTitle: vi.fn(),
@@ -13,8 +13,8 @@ import {
 	updateReportDocument,
 	updateReportTitle,
 	type Report
-} from '$lib/server/documents/reports';
-import { AppError } from '$lib/server/problem';
+} from '#lib/server/documents/reports.ts';
+import { AppError } from '#lib/server/problem.ts';
 import { DELETE, GET, PATCH } from './+server';
 
 const getReportMock = vi.mocked(getReport);

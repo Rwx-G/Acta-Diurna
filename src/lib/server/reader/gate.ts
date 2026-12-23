@@ -18,12 +18,12 @@ import {
 	peekVerificationToken
 } from './verification';
 import { findOrCreateIdentity, recordAccess } from './identities';
-import { magicLinkEmail } from '$lib/server/mail/templates/magic-link';
-import { sendMail } from '$lib/server/mail/send';
-import { isAuthorizedReader, isReaderEmailDomainAllowed } from '$lib/server/sharing';
-import type { ResolvedShare } from '$lib/server/sharing';
-import { logger } from '$lib/server/logger';
-import { createReaderSession, type CreatedReaderSession } from '$lib/server/auth/sessions';
+import { magicLinkEmail } from '#lib/server/mail/templates/magic-link.ts';
+import { sendMail } from '#lib/server/mail/send.ts';
+import { isAuthorizedReader, isReaderEmailDomainAllowed } from '#lib/server/sharing/index.ts';
+import type { ResolvedShare } from '#lib/server/sharing/index.ts';
+import { logger } from '#lib/server/logger.ts';
+import { createReaderSession, type CreatedReaderSession } from '#lib/server/auth/sessions.ts';
 
 /**
  * Issues a verification token for (share, normalizedEmail) and sends the magic

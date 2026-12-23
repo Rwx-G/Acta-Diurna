@@ -1,8 +1,7 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { resolveApiAuthorScope } from '$lib/server/authors';
-import { publishReport } from '$lib/server/documents/reports';
-import { runApi } from '$lib/server/api';
+import { resolveApiAuthorScope } from '#lib/server/authors/index.ts';
+import { publishReport } from '#lib/server/documents/reports.ts';
+import { runApi } from '#lib/server/api.ts';
 import { readOptionalExpectedUpdatedAt } from '../../body';
 
 /**
@@ -17,5 +16,5 @@ export const POST: RequestHandler = ({ params, request, locals }) =>
 	runApi(async () => {
 		const expectedUpdatedAt = await readOptionalExpectedUpdatedAt(request);
 		const scope = await resolveApiAuthorScope(locals.apiIdentity!);
-		return json(await publishReport(params.id, scope, expectedUpdatedAt));
+		return Response.json(await publishReport(params.id, scope, expectedUpdatedAt));
 	});

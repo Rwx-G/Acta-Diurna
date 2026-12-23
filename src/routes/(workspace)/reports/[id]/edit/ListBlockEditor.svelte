@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { ListBlock } from '$lib/schema';
-	import Button from '$lib/ui/Button.svelte';
-	import UiIcon from '$lib/ui/UiIcon.svelte';
+	import type { ListBlock } from '#lib/schema/index.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import UiIcon from '#lib/ui/UiIcon.svelte';
 	import ParagraphsEditor from './ParagraphsEditor.svelte';
 
 	// The list picks ordered (a numbered procedure / steps list) or unordered, then

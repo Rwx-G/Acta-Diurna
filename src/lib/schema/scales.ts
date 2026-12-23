@@ -4,8 +4,8 @@
  * and referenced by key from blocks, so every matrix and legend share one
  * colour and label source instead of redefining it per block.
  *
- * Isomorphic by design: this module imports nothing from `$lib/server` or
- * `$lib/ui`. The render tier and the workspace both consume the resolution and
+ * Isomorphic by design: this module imports nothing from `#lib/server` or
+ * `#lib/ui`. The render tier and the workspace both consume the resolution and
  * contrast helpers below.
  */
 import { z } from 'zod';

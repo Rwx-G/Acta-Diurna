@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import type { TextBlock as TextBlockType } from '$lib/schema';
+import type { TextBlock as TextBlockType } from '#lib/schema/index.ts';
 import TextBlock from './TextBlock.svelte';
 
 describe('TextBlock', () => {

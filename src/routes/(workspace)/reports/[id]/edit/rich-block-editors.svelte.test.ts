@@ -11,7 +11,7 @@ import {
 	type Scales,
 	type SetMembershipBlock,
 	type TimelineBlock
-} from '$lib/schema';
+} from '#lib/schema/index.ts';
 import CalloutBlockEditor from './CalloutBlockEditor.svelte';
 import ChipClusterBlockEditor from './ChipClusterBlockEditor.svelte';
 import ComparisonMatrixBlockEditor from './ComparisonMatrixBlockEditor.svelte';

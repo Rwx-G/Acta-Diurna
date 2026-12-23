@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('$lib/server/documents/reports', () => ({ duplicateReport: vi.fn() }));
+vi.mock('#lib/server/documents/reports.ts', () => ({ duplicateReport: vi.fn() }));
 
-import { duplicateReport, type Report } from '$lib/server/documents/reports';
-import { AppError } from '$lib/server/problem';
+import { duplicateReport, type Report } from '#lib/server/documents/reports.ts';
+import { AppError } from '#lib/server/problem.ts';
 import { POST } from './+server';
 
 const duplicateMock = vi.mocked(duplicateReport);

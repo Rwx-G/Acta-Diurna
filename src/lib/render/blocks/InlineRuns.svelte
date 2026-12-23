@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Paragraph } from '$lib/schema';
+	import type { Paragraph } from '#lib/schema/index.ts';
 
 	// The shared inline-run renderer (Story 7.8 vocabulary), the single source the
 	// text / callout / list / timeline blocks delegate to. Narrative content is
@@ -24,19 +24,21 @@
 <!-- One marked run: the text (always escaped interpolation) wrapped in the
 	bold/italic/code marks the schema permits. A code run is a monospace <code>
 	chip; the marks nest, so a bold inline-code run is <strong><code>. -->
-{#snippet markedRun(run: Paragraph[number])}{#if run.code}<code class="run-code"
-			>{#if run.bold && run.italic}<strong><em>{run.text}</em></strong>{:else if run.bold}<strong
-					>{run.text}</strong
-				>{:else if run.italic}<em>{run.text}</em>{:else}{run.text}{/if}</code
-		>{:else if run.bold && run.italic}<strong><em>{run.text}</em></strong>{:else if run.bold}<strong
-			>{run.text}</strong
-		>{:else if run.italic}<em>{run.text}</em>{:else}{run.text}{/if}{/snippet}
+{#snippet markedRun(run: Paragraph[number])}{#if run.code}<code class="run-code">
+			{#if run.bold && run.italic}<strong><em>{run.text}</em></strong>{:else if run.bold}<strong>
+					{run.text}
+				</strong>{:else if run.italic}<em>{run.text}</em>{:else}{run.text}{/if}
+		</code>{:else if run.bold && run.italic}<strong>
+			<em>{run.text}</em>
+		</strong>{:else if run.bold}<strong>{run.text}</strong>{:else if run.italic}<em>
+			{run.text}
+		</em>{:else}{run.text}{/if}{/snippet}
 
 {#each paragraph as run, runIndex (runIndex)}
 	{#if run.linkTo}
-		<a href={`#${run.linkTo}`} class="run-link" data-internal-link={run.linkTo}
-			>{@render markedRun(run)}</a
-		>
+		<a href={`#${run.linkTo}`} class="run-link" data-internal-link={run.linkTo}>
+			{@render markedRun(run)}
+		</a>
 	{:else if run.link}
 		<a href={run.link.href} target="_blank" rel="external noopener noreferrer" class="run-link">
 			{@render markedRun(run)}

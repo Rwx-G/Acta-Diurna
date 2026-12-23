@@ -19,26 +19,28 @@ const mocks = vi.hoisted(() => ({
 	globalConsume: vi.fn()
 }));
 
-vi.mock('$lib/server/sharing', () => ({
+vi.mock('#lib/server/sharing/index.ts', () => ({
 	getShareByToken: mocks.getShareByToken,
 	servesConsultation: mocks.servesConsultation
 }));
-vi.mock('$lib/server/mode', () => ({ isMultiAuthor: mocks.isMultiAuthor }));
-vi.mock('$lib/server/auth/cookies', () => ({ readReaderCookie: mocks.readReaderCookie }));
-vi.mock('$lib/server/auth/sessions', () => ({
+vi.mock('#lib/server/mode.ts', () => ({ isMultiAuthor: mocks.isMultiAuthor }));
+vi.mock('#lib/server/auth/cookies.ts', () => ({ readReaderCookie: mocks.readReaderCookie }));
+vi.mock('#lib/server/auth/sessions.ts', () => ({
 	validateReaderSession: mocks.validateReaderSession
 }));
-vi.mock('$lib/server/documents/reports', () => ({
+vi.mock('#lib/server/documents/reports.ts', () => ({
 	getPublishedDocument: mocks.getPublishedDocument
 }));
-vi.mock('$lib/server/auth/rate-limit', () => ({
+vi.mock('#lib/server/auth/rate-limit.ts', () => ({
 	GLOBAL_VERIFICATION_KEY: 'global',
 	verificationRateLimiter: { consume: mocks.verificationConsume },
 	verificationShareLimiter: { consume: mocks.shareConsume },
 	verificationFailureLimiter: { consume: mocks.globalConsume }
 }));
-vi.mock('$lib/server/reader', async () => {
-	const actual = await vi.importActual<typeof import('$lib/server/reader')>('$lib/server/reader');
+vi.mock('#lib/server/reader/index.ts', async () => {
+	const actual = await vi.importActual<typeof import('#lib/server/reader/index.ts')>(
+		'#lib/server/reader/index.ts'
+	);
 	return {
 		// Keep the real email helpers (normalize/isPlausible) so the action's
 		// validation is genuinely exercised; mock only the orchestration + neutral.
@@ -52,7 +54,7 @@ vi.mock('$lib/server/reader', async () => {
 	};
 });
 
-import { AppError } from '$lib/server/problem';
+import { AppError } from '#lib/server/problem.ts';
 import { actions, load } from './+page.server';
 
 const ACTIVE_SHARE = {

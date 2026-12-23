@@ -5,10 +5,10 @@
 		Scales,
 		SourceState,
 		TreatmentStatus
-	} from '$lib/schema';
-	import { resolveScaleRef } from '$lib/schema';
-	import Button from '$lib/ui/Button.svelte';
-	import UiIcon from '$lib/ui/UiIcon.svelte';
+	} from '#lib/schema/index.ts';
+	import { resolveScaleRef } from '#lib/schema/index.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import UiIcon from '#lib/ui/UiIcon.svelte';
 	import FindingsPaste from './FindingsPaste.svelte';
 	import LinkTargetSelect from './LinkTargetSelect.svelte';
 	import { SOURCE_STATES, TREATMENT_STATUSES } from './findings-paste';

@@ -19,7 +19,7 @@
  * SVG needs".
  */
 import { line } from 'd3-shape';
-import type { Finding, ScaleEntry, SourceState, TreatmentStatus } from '$lib/schema';
+import type { Finding, ScaleEntry, SourceState, TreatmentStatus } from '#lib/schema/index.ts';
 
 /**
  * THE isolated membership predicate (Story 7.4 DECIDED SEMANTICS). A source is in

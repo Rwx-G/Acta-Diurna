@@ -16,8 +16,8 @@
  * `validateSectionIds` and wires into the same document superRefine
  * (`versions/v1.ts`).
  *
- * Isomorphic by design: this module imports nothing from `$lib/server` or
- * `$lib/ui`. It reads only the structural shape of a block (the blocks have already
+ * Isomorphic by design: this module imports nothing from `#lib/server` or
+ * `#lib/ui`. It reads only the structural shape of a block (the blocks have already
  * passed their own zod validation - id format, required fields - before this pass
  * runs), so it imports no block schema value.
  */

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Brand from '$lib/ui/Brand.svelte';
+	import Brand from '#lib/ui/Brand.svelte';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();

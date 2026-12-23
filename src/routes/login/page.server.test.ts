@@ -1,31 +1,31 @@
 import { isRedirect, type ActionFailure } from '@sveltejs/kit';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { setAuthorCookie } from '$lib/server/auth/cookies';
-import { verifyAuthorPassword } from '$lib/server/auth/password';
-import { GLOBAL_LOGIN_FAILURE_KEY, loginFailureLimiter } from '$lib/server/auth/rate-limit';
-import { createAuthorSession } from '$lib/server/auth/sessions';
-import { requestAuthorSignIn } from '$lib/server/auth/author-gate';
+import { setAuthorCookie } from '#lib/server/auth/cookies.ts';
+import { verifyAuthorPassword } from '#lib/server/auth/password.ts';
+import { GLOBAL_LOGIN_FAILURE_KEY, loginFailureLimiter } from '#lib/server/auth/rate-limit.ts';
+import { createAuthorSession } from '#lib/server/auth/sessions.ts';
+import { requestAuthorSignIn } from '#lib/server/auth/author-gate.ts';
 import { actions, load } from './+page.server';
 
 // The mode is mocked so single/multi is deterministic, independent of the test
 // env's SMTP config; the gate, password, and session collaborators are mocked too.
 const modeState = vi.hoisted(() => ({ multi: false }));
-vi.mock('$lib/server/mode', () => ({
+vi.mock('#lib/server/mode.ts', () => ({
 	operatingMode: () => (modeState.multi ? 'multi' : 'single'),
 	isMultiAuthor: () => modeState.multi
 }));
 
-vi.mock('$lib/server/auth/cookies', () => ({ setAuthorCookie: vi.fn() }));
-vi.mock('$lib/server/auth/password', () => ({ verifyAuthorPassword: vi.fn() }));
-vi.mock('$lib/server/auth/rate-limit', () => ({
+vi.mock('#lib/server/auth/cookies.ts', () => ({ setAuthorCookie: vi.fn() }));
+vi.mock('#lib/server/auth/password.ts', () => ({ verifyAuthorPassword: vi.fn() }));
+vi.mock('#lib/server/auth/rate-limit.ts', () => ({
 	GLOBAL_LOGIN_FAILURE_KEY: 'global:/login',
 	GLOBAL_AUTHOR_VERIFICATION_KEY: 'global:/login/author-verify',
 	loginFailureLimiter: { consume: vi.fn() },
 	authorVerificationRateLimiter: { consume: vi.fn(() => ({ allowed: true })) },
 	authorVerificationFailureLimiter: { consume: vi.fn(() => ({ allowed: true })) }
 }));
-vi.mock('$lib/server/auth/sessions', () => ({ createAuthorSession: vi.fn() }));
-vi.mock('$lib/server/auth/author-gate', () => ({ requestAuthorSignIn: vi.fn() }));
+vi.mock('#lib/server/auth/sessions.ts', () => ({ createAuthorSession: vi.fn() }));
+vi.mock('#lib/server/auth/author-gate.ts', () => ({ requestAuthorSignIn: vi.fn() }));
 
 const verify = vi.mocked(verifyAuthorPassword);
 const createSession = vi.mocked(createAuthorSession);

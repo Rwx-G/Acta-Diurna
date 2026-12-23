@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { CURRENT_SCHEMA_VERSION, validateDocument } from '$lib/schema';
+import { CURRENT_SCHEMA_VERSION, validateDocument } from '#lib/schema/index.ts';
 import { GET } from './+server';
 
 function get(): Parameters<typeof GET>[0] {

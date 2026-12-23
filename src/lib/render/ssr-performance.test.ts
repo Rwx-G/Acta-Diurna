@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';
 import Report from './Report.svelte';
 import { toReportView } from './document-view.ts';
-import { validateDocument, type DocumentV1Input } from '$lib/schema';
+import { validateDocument, type DocumentV1Input } from '#lib/schema/index.ts';
 
 /**
  * SSR completeness + the NFR1 budget (sub-1s SSR render, ~30 sections). Renders

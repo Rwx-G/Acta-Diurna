@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import type { BlockDiagnostic } from '$lib/server/ingestion';
+	import type { BlockDiagnostic } from '#lib/server/ingestion/index.ts';
 
 	// The drift detail (UX Flow B): "expected 'severity', closest 'criticality'"
 	// with a one-click remap per drifted field ("errors are guidance" - every

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('$lib/server/ingestion', async (importOriginal) => {
-	const actual = await importOriginal<typeof import('$lib/server/ingestion')>();
+vi.mock('#lib/server/ingestion/index.ts', async (importOriginal) => {
+	const actual = await importOriginal<typeof import('#lib/server/ingestion/index.ts')>();
 	return {
 		...actual,
 		ingestFile: vi.fn(),
@@ -9,11 +9,11 @@ vi.mock('$lib/server/ingestion', async (importOriginal) => {
 	};
 });
 
-vi.mock('$lib/server/authors', () => ({
+vi.mock('#lib/server/authors/index.ts', () => ({
 	resolveAuthorScope: () => Promise.resolve({ authorId: '01970000-0000-7000-8000-0000000000aa' })
 }));
 
-import { ingestFile, MAX_UPLOAD_BYTES, type DataSet } from '$lib/server/ingestion';
+import { ingestFile, MAX_UPLOAD_BYTES, type DataSet } from '#lib/server/ingestion/index.ts';
 import { actions } from './+page.server';
 
 const ingestFileMock = vi.mocked(ingestFile);

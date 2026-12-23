@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import type { Section } from '$lib/schema';
+import type { Section } from '#lib/schema/index.ts';
 import SectionEditor from './SectionEditor.svelte';
 
 // Story 10.2: structural editing of BLOCKS within a section through the working

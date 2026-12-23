@@ -1,32 +1,32 @@
-import { error, fail, redirect } from '@sveltejs/kit';
+import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { resolveAuthorScope } from '$lib/server/authors';
-import { performLogout } from '$lib/server/auth/logout';
+import { resolveAuthorScope } from '#lib/server/authors/index.ts';
+import { performLogout } from '#lib/server/auth/logout.ts';
 import {
 	getReport,
 	publishReport,
 	unpublishToDraft,
 	updateReportDocument
-} from '$lib/server/documents/reports';
+} from '#lib/server/documents/reports.ts';
 import {
 	bindBlock,
 	listDataSets,
 	rebindReport,
 	remapField,
 	type SlotMapping
-} from '$lib/server/ingestion';
-import { listSkeletons } from '$lib/server/skeletons/skeletons';
-import { isAiEnabled } from '$lib/server/ai/connector';
+} from '#lib/server/ingestion/index.ts';
+import { listSkeletons } from '#lib/server/skeletons/skeletons.ts';
+import { isAiEnabled } from '#lib/server/ai/connector.ts';
 import {
 	fillFromOutline,
 	generateOutline,
 	hashOutline,
 	type Outline
-} from '$lib/server/ai/generate';
-import { MAX_DOCUMENT_BYTES } from '$lib/editor';
-import { aiGenerationLimiter } from '$lib/server/auth/rate-limit';
-import { AppError, errorPageShape, rateLimited } from '$lib/server/problem';
-import { runAction } from '$lib/server/action';
+} from '#lib/server/ai/generate.ts';
+import { MAX_DOCUMENT_BYTES } from '#lib/editor/index.ts';
+import { aiGenerationLimiter } from '#lib/server/auth/rate-limit.ts';
+import { throwErrorPage, rateLimited } from '#lib/server/problem.ts';
+import { runAction } from '#lib/server/action.ts';
 import { parseSlotMapping } from './bind-form';
 import { applyNarrativeFields } from './editor-state';
 import type { BindActionResult, RebindActionResult, RemapActionResult } from './editor-types';
@@ -65,10 +65,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			skeletons
 		};
 	} catch (thrown) {
-		// handleError cannot set a non-500 status for unexpected errors (1.4
-		// note), so UI loads translate AppError to SvelteKit's error() here.
-		if (thrown instanceof AppError) error(thrown.status, errorPageShape(thrown));
-		throw thrown;
+		throwErrorPage(thrown);
 	}
 };
 
@@ -321,7 +318,7 @@ export const actions: Actions = {
 				);
 				// Return the new `updatedAt` so the editor reseeds its concurrency token
 				// from THIS result, self-contained, instead of depending on the prop
-				// refreshing after invalidateAll (an ordering the callback should not lean on).
+				// refreshing after refreshAll (an ordering the callback should not lean on).
 				return { published: true, status: report.status, savedAt: report.updatedAt.toISOString() };
 			},
 			(problem) => ({ message: problem.message, errors: problem.errors })

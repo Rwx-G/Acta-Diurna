@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ChartBlock } from '$lib/schema';
+	import type { ChartBlock } from '#lib/schema/index.ts';
 	import { computeChartGeometry } from './chart-geometry.ts';
 	import BlockPlaceholder from './BlockPlaceholder.svelte';
 	import DataAsOf from './DataAsOf.svelte';
@@ -56,8 +56,10 @@
 								y={slice.labelY}
 								class="slice-label"
 								text-anchor="middle"
-								dominant-baseline="middle">{Math.round(slice.percent * 100)}%</text
+								dominant-baseline="middle"
 							>
+								{Math.round(slice.percent * 100)}%
+							</text>
 						{/if}
 					{/each}
 				{:else}
@@ -80,8 +82,10 @@
 							y={tick.position}
 							class="tick y-tick"
 							text-anchor="end"
-							dominant-baseline="middle">{tick.value}</text
+							dominant-baseline="middle"
 						>
+							{tick.value}
+						</text>
 					{/each}
 
 					<!-- x category labels. Keyed by INDEX for the same reason: the category
@@ -92,8 +96,10 @@
 							x={tick.position}
 							y={geometry.plot.top + geometry.plot.height + 20}
 							class="tick x-tick"
-							text-anchor="middle">{tick.value}</text
+							text-anchor="middle"
 						>
+							{tick.value}
+						</text>
 					{/each}
 
 					<!-- series -->
@@ -158,17 +164,17 @@
 			<figcaption class="legend">
 				{#if geometry.kind === 'pie'}
 					{#each geometry.pieSlices ?? [] as slice (slice.label)}
-						<span class="legend-item"
-							><span class="swatch" style="background: {color(slice.colorIndex)}"
-							></span>{slice.label}</span
-						>
+						<span class="legend-item">
+							<span class="swatch" style="background: {color(slice.colorIndex)}"
+							></span>{slice.label}
+						</span>
 					{/each}
 				{:else}
 					{#each geometry.series as series (series.name)}
-						<span class="legend-item"
-							><span class="swatch" style="background: {color(series.colorIndex)}"
-							></span>{series.name}</span
-						>
+						<span class="legend-item">
+							<span class="swatch" style="background: {color(series.colorIndex)}"
+							></span>{series.name}
+						</span>
 					{/each}
 				{/if}
 			</figcaption>

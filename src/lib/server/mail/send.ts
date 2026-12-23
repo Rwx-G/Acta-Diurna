@@ -1,6 +1,6 @@
 import { getMailer, mailerConfig } from './mailer';
-import { logger } from '$lib/server/logger';
-import { AppError } from '$lib/server/problem';
+import { logger } from '#lib/server/logger.ts';
+import { AppError } from '#lib/server/problem.ts';
 
 export interface MailMessage {
 	to: string;

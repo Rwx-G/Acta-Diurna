@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ReportStatus } from '$lib/server/documents/reports';
+	import type { ReportStatus } from '#lib/server/documents/reports.ts';
 
 	// Standing states use chips (UX feedback patterns). Report lifecycle only
 	// has these two states in Epic 1; binding chips arrive with Epic 2.

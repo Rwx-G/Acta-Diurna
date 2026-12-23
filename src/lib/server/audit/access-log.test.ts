@@ -9,7 +9,7 @@ import { Column, Param, type SQL } from 'drizzle-orm';
 // to empty WITHOUT touching the db, and the query is bounded + ordered newest-first.
 
 const isMultiAuthorMock = vi.fn(() => false);
-vi.mock('$lib/server/mode', () => ({
+vi.mock('#lib/server/mode.ts', () => ({
 	operatingMode: () => (isMultiAuthorMock() ? 'multi' : 'single'),
 	isMultiAuthor: () => isMultiAuthorMock()
 }));
@@ -81,7 +81,7 @@ function decodePredicates(filter: SQL): { column: string; value: unknown }[] {
 	return out;
 }
 
-vi.mock('$lib/server/db/client', () => ({
+vi.mock('#lib/server/db/client.ts', () => ({
 	getDb: () => ({
 		select: (projection?: unknown) => {
 			const builder = {
@@ -115,7 +115,7 @@ vi.mock('$lib/server/db/client', () => ({
 }));
 
 const { listAccessRecords } = await import('./access-log.ts');
-const { DEFAULT_PAGE_SIZE } = await import('$lib/server/db/cursor');
+const { DEFAULT_PAGE_SIZE } = await import('#lib/server/db/cursor.ts');
 
 const AUTHOR = '01970000-0000-7000-8000-0000000000aa';
 const REPORT_A = '01970000-0000-7000-8000-0000000000b1';

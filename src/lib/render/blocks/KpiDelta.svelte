@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import type { BindingDelta } from '$lib/schema';
+	import type { BindingDelta } from '#lib/schema/index.ts';
 
 	import { DIRECTION_GLYPH, DIRECTION_WORD } from './direction.ts';
 

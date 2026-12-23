@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import type { ChartBlock as ChartBlockType } from '$lib/schema';
+import type { ChartBlock as ChartBlockType } from '#lib/schema/index.ts';
 import ChartBlock from './ChartBlock.svelte';
 
 function block(overrides: Partial<ChartBlockType> = {}): ChartBlockType {

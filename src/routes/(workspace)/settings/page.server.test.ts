@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AppError } from '$lib/server/problem';
+import { AppError } from '#lib/server/problem.ts';
 
 const {
 	sendMail,
@@ -22,17 +22,21 @@ const {
 	revokeApiToken: vi.fn(),
 	testSendConsume: vi.fn()
 }));
-vi.mock('$lib/server/mail/send', () => ({ sendMail }));
-vi.mock('$lib/server/mail/mailer', () => ({ mailerConfig }));
-vi.mock('$lib/server/ai/connector', () => ({ aiConfig, chatComplete, isAiEnabled }));
-vi.mock('$lib/server/auth/logout', () => ({ performLogout: vi.fn() }));
-vi.mock('$lib/server/auth/api-tokens', () => ({ createApiToken, listApiTokens, revokeApiToken }));
-vi.mock('$lib/server/authors', () => ({
+vi.mock('#lib/server/mail/send.ts', () => ({ sendMail }));
+vi.mock('#lib/server/mail/mailer.ts', () => ({ mailerConfig }));
+vi.mock('#lib/server/ai/connector.ts', () => ({ aiConfig, chatComplete, isAiEnabled }));
+vi.mock('#lib/server/auth/logout.ts', () => ({ performLogout: vi.fn() }));
+vi.mock('#lib/server/auth/api-tokens.ts', () => ({
+	createApiToken,
+	listApiTokens,
+	revokeApiToken
+}));
+vi.mock('#lib/server/authors/index.ts', () => ({
 	resolveAuthorScope: () => Promise.resolve({ authorId: '01970000-0000-7000-8000-0000000000aa' })
 }));
 
 const TEST_SCOPE = { authorId: '01970000-0000-7000-8000-0000000000aa' };
-vi.mock('$lib/server/auth/rate-limit', () => ({
+vi.mock('#lib/server/auth/rate-limit.ts', () => ({
 	testSendLimiter: { consume: testSendConsume }
 }));
 

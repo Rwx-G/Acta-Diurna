@@ -1,23 +1,23 @@
 import { isRedirect, type ActionFailure } from '@sveltejs/kit';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { performLogout } from '$lib/server/auth/logout';
+import { performLogout } from '#lib/server/auth/logout.ts';
 import {
 	deleteDraft,
 	duplicateReport,
 	listReports,
 	type Report,
 	type ReportSummary
-} from '$lib/server/documents/reports';
-import { AppError } from '$lib/server/problem';
+} from '#lib/server/documents/reports.ts';
+import { AppError } from '#lib/server/problem.ts';
 import { actions, load } from './+page.server';
 
 const TEST_SCOPE = { authorId: '01970000-0000-7000-8000-0000000000aa' };
 
-vi.mock('$lib/server/authors', () => ({
+vi.mock('#lib/server/authors/index.ts', () => ({
 	resolveAuthorScope: () => Promise.resolve({ authorId: '01970000-0000-7000-8000-0000000000aa' })
 }));
-vi.mock('$lib/server/auth/logout', () => ({ performLogout: vi.fn() }));
-vi.mock('$lib/server/documents/reports', () => ({
+vi.mock('#lib/server/auth/logout.ts', () => ({ performLogout: vi.fn() }));
+vi.mock('#lib/server/documents/reports.ts', () => ({
 	deleteDraft: vi.fn(),
 	duplicateReport: vi.fn(),
 	listReports: vi.fn()

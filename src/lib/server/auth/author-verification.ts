@@ -18,10 +18,10 @@
  */
 import { randomBytes } from 'node:crypto';
 import { and, eq, gt, isNull } from 'drizzle-orm';
-import { getDb } from '$lib/server/db/client';
-import { uuidv7 } from '$lib/server/db/ids';
-import { hashToken } from '$lib/server/crypto/hash-token';
-import { authorVerificationTokens } from '$lib/server/db/schema';
+import { getDb } from '#lib/server/db/client.ts';
+import { uuidv7 } from '#lib/server/db/ids.ts';
+import { hashToken } from '#lib/server/crypto/hash-token.ts';
+import { authorVerificationTokens } from '#lib/server/db/schema.ts';
 
 /** Author verification tokens live 15 minutes, matching the reader flow (NFR6). */
 export const AUTHOR_VERIFICATION_TOKEN_TTL_MS: number = 15 * 60 * 1000;

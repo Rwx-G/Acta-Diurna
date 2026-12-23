@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GET } from './+server';
-import { logger } from '$lib/server/logger';
+import { logger } from '#lib/server/logger.ts';
 
 const query = vi.fn();
 
-vi.mock('$lib/server/db/client', () => ({
+vi.mock('#lib/server/db/client.ts', () => ({
 	getPool: () => ({ query })
 }));
 
-vi.mock('$lib/server/logger', () => ({
+vi.mock('#lib/server/logger.ts', () => ({
 	logger: { error: vi.fn() }
 }));
 

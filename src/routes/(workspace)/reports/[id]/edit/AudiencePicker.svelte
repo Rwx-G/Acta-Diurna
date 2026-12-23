@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { AUDIENCES, type Audience } from '$lib/schema';
+	import { AUDIENCES, type Audience } from '#lib/schema/index.ts';
 
 	// Sections and blocks share the same optional `audiences` field; the field
 	// is bound so toggles write straight into the document state.

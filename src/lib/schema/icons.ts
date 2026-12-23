@@ -5,8 +5,8 @@
  * lives in the render tier (`render/blocks/icons.ts`), keyed by these exact
  * names; a lockstep test holds the two in step so neither can drift.
  *
- * Isomorphic by design: this module imports nothing from `$lib/server` or
- * `$lib/ui`. The name is the only thing the document carries; the SVG is render
+ * Isomorphic by design: this module imports nothing from `#lib/server` or
+ * `#lib/ui`. The name is the only thing the document carries; the SVG is render
  * detail, never authored or stored.
  *
  * An unknown name fails validation with an actionable problem-details error

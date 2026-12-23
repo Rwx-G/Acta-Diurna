@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { LegendBlock, Scales } from '$lib/schema';
+	import type { LegendBlock, Scales } from '#lib/schema/index.ts';
 
 	// The legend renders the WHOLE referenced scale: the author picks which scale,
 	// not which entries. The colour and labels come from the scale, so this editor

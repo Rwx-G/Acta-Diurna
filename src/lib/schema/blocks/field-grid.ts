@@ -9,7 +9,7 @@ import { audiencesSchema, idSchema } from './shared.ts';
  * inline runs). If a later need arises to bind a value to a data set, that is an
  * additive `binding` extension then, not a speculative one now.
  *
- * Isomorphic by design: imports nothing from `$lib/server` or `$lib/ui`.
+ * Isomorphic by design: imports nothing from `#lib/server` or `#lib/ui`.
  */
 
 /**

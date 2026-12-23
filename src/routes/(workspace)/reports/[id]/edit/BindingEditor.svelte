@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { Binding, BindingField } from '$lib/schema';
-	import Button from '$lib/ui/Button.svelte';
+	import type { Binding, BindingField } from '#lib/schema/index.ts';
+	import Button from '#lib/ui/Button.svelte';
 
 	// Data-bound blocks (table/chart/kpi) may declare the fields they expect
 	// from an upload. `dataSetId` resolution arrives with ingestion (Epic 2);
@@ -31,7 +31,7 @@
 	</label>
 
 	{#if binding}
-		{@const fields = binding.fields}
+		{const fields = $derived(binding.fields)}
 		{#each fields as field, fieldIndex (fieldIndex)}
 			<div class="field-row">
 				<input

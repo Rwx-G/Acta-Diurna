@@ -1,13 +1,13 @@
 import { Column, Param } from 'drizzle-orm';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { reports } from '$lib/server/db/schema';
+import { reports } from '#lib/server/db/schema.ts';
 import { ownerFilter, ownerForInsert, type AuthorScope } from './scope';
 
 // The scope predicate is mode-driven: single mode is a NO-OP (the proof that
 // single-mode behavior stays byte-identical), multi mode is the owner equality.
 // Toggle the mode mock per block; ownerFilter reads it through isMultiAuthor.
 const modeState = vi.hoisted(() => ({ multi: false }));
-vi.mock('$lib/server/mode', () => ({
+vi.mock('#lib/server/mode.ts', () => ({
 	operatingMode: () => (modeState.multi ? 'multi' : 'single'),
 	isMultiAuthor: () => modeState.multi
 }));

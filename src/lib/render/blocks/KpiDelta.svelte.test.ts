@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import type { BindingDelta } from '$lib/schema';
+import type { BindingDelta } from '#lib/schema/index.ts';
 import KpiDelta, { formatDelta } from './KpiDelta.svelte';
 
 function delta(overrides: Partial<BindingDelta> = {}): BindingDelta {

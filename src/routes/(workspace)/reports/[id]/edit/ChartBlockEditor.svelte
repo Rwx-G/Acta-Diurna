@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { ChartBlock, ChartKind } from '$lib/schema';
-	import Button from '$lib/ui/Button.svelte';
-	import UiIcon from '$lib/ui/UiIcon.svelte';
+	import type { ChartBlock, ChartKind } from '#lib/schema/index.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import UiIcon from '#lib/ui/UiIcon.svelte';
 	import BindingEditor from './BindingEditor.svelte';
 	import { moveItem } from './editor-state';
 

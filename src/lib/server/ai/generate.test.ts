@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { validateDocument, type DocumentV1 } from '$lib/schema';
-import { AppError } from '$lib/server/problem';
+import { validateDocument, type DocumentV1 } from '#lib/schema/index.ts';
+import { AppError } from '#lib/server/problem.ts';
 
 // Mock the connector seam: every LLM call goes through chatComplete, and the AI
 // gate is asserted via assertAiEnabled at the top of each stage. The generation
@@ -17,12 +17,12 @@ vi.mock('./connector', () => ({
 // assert the call, not a generation-specific write.
 const updateReportDocument = vi.fn();
 const createReportWithDocument = vi.fn();
-vi.mock('$lib/server/documents/reports', () => ({
+vi.mock('#lib/server/documents/reports.ts', () => ({
 	updateReportDocument: (...args: unknown[]) => updateReportDocument(...args),
 	createReportWithDocument: (...args: unknown[]) => createReportWithDocument(...args)
 }));
 
-vi.mock('$lib/server/mode', () => ({
+vi.mock('#lib/server/mode.ts', () => ({
 	operatingMode: () => 'single',
 	isMultiAuthor: () => false
 }));
@@ -30,13 +30,13 @@ vi.mock('$lib/server/mode', () => ({
 const TEST_SCOPE = { authorId: '01970000-0000-7000-8000-0000000000aa' };
 
 const getSkeleton = vi.fn();
-vi.mock('$lib/server/skeletons/skeletons', () => ({
+vi.mock('#lib/server/skeletons/skeletons.ts', () => ({
 	getSkeleton: (...args: unknown[]) => getSkeleton(...args)
 }));
 
 const getDataSet = vi.fn();
 const readDataSetTable = vi.fn();
-vi.mock('$lib/server/ingestion', () => ({
+vi.mock('#lib/server/ingestion/index.ts', () => ({
 	getDataSet: (...args: unknown[]) => getDataSet(...args),
 	readDataSetTable: (...args: unknown[]) => readDataSetTable(...args)
 }));

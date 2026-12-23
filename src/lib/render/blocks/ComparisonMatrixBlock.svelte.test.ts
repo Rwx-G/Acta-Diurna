@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import type { ComparisonMatrixBlock as ComparisonMatrixBlockType, Scales } from '$lib/schema';
+import type {
+	ComparisonMatrixBlock as ComparisonMatrixBlockType,
+	Scales
+} from '#lib/schema/index.ts';
 import ComparisonMatrixBlock from './ComparisonMatrixBlock.svelte';
 
 const scales: Scales = [

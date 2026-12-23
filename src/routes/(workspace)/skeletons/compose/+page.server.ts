@@ -1,9 +1,9 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions } from './$types';
-import { resolveAuthorScope } from '$lib/server/authors';
-import { MAX_DOCUMENT_BYTES } from '$lib/editor';
-import { AppError } from '$lib/server/problem';
-import { saveSkeleton } from '$lib/server/skeletons/skeletons';
+import { resolveAuthorScope } from '#lib/server/authors/index.ts';
+import { MAX_DOCUMENT_BYTES } from '#lib/editor/index.ts';
+import { AppError } from '#lib/server/problem.ts';
+import { saveSkeleton } from '#lib/server/skeletons/skeletons.ts';
 
 export const actions: Actions = {
 	save: async ({ request, locals }) => {

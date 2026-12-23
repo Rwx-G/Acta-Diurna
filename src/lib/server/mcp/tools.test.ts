@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('$lib/server/documents/reports', () => ({
+vi.mock('#lib/server/documents/reports.ts', () => ({
 	listReports: vi.fn(),
 	getReport: vi.fn(),
 	createReport: vi.fn(),
@@ -13,14 +13,14 @@ vi.mock('$lib/server/documents/reports', () => ({
 	deleteDraft: vi.fn()
 }));
 
-vi.mock('$lib/server/skeletons/skeletons', () => ({
+vi.mock('#lib/server/skeletons/skeletons.ts', () => ({
 	listSkeletons: vi.fn()
 }));
 
 // Mock the ingestion seam but keep the REAL size cap + 413 factory so the tool's
 // pre-encode `tooLarge(MAX_UPLOAD_BYTES)` guard is exercised, not stubbed away.
-vi.mock('$lib/server/ingestion', async (importActual) => {
-	const actual = await importActual<typeof import('$lib/server/ingestion')>();
+vi.mock('#lib/server/ingestion/index.ts', async (importActual) => {
+	const actual = await importActual<typeof import('#lib/server/ingestion/index.ts')>();
 	return {
 		ingestBytes: vi.fn(),
 		rebindReport: vi.fn(),
@@ -32,8 +32,8 @@ vi.mock('$lib/server/ingestion', async (importActual) => {
 // Keep the REAL parseOutlineInput (the canonical outline schema) so the fill
 // tool's entry-boundary validation is exercised, not stubbed away; mock only the
 // generation seams.
-vi.mock('$lib/server/ai/generate', async (importActual) => {
-	const actual = await importActual<typeof import('$lib/server/ai/generate')>();
+vi.mock('#lib/server/ai/generate.ts', async (importActual) => {
+	const actual = await importActual<typeof import('#lib/server/ai/generate.ts')>();
 	return {
 		generateOutline: vi.fn(),
 		fillFromOutline: vi.fn(),
@@ -42,7 +42,7 @@ vi.mock('$lib/server/ai/generate', async (importActual) => {
 	};
 });
 
-vi.mock('$lib/server/mode', () => ({
+vi.mock('#lib/server/mode.ts', () => ({
 	operatingMode: () => 'single',
 	isMultiAuthor: () => false
 }));
@@ -60,12 +60,17 @@ import {
 	updateReportDocument,
 	updateReportTitle,
 	type Report
-} from '$lib/server/documents/reports';
-import { AppError } from '$lib/server/problem';
-import { listSkeletons } from '$lib/server/skeletons/skeletons';
-import { ingestBytes, MAX_UPLOAD_BYTES, rebindReport, type DataSet } from '$lib/server/ingestion';
-import { fillFromOutline, generateOutline, hashOutline } from '$lib/server/ai/generate';
-import { aiGenerationLimiter } from '$lib/server/auth/rate-limit';
+} from '#lib/server/documents/reports.ts';
+import { AppError } from '#lib/server/problem.ts';
+import { listSkeletons } from '#lib/server/skeletons/skeletons.ts';
+import {
+	ingestBytes,
+	MAX_UPLOAD_BYTES,
+	rebindReport,
+	type DataSet
+} from '#lib/server/ingestion/index.ts';
+import { fillFromOutline, generateOutline, hashOutline } from '#lib/server/ai/generate.ts';
+import { aiGenerationLimiter } from '#lib/server/auth/rate-limit.ts';
 import {
 	createReportTool,
 	deleteReportTool,
@@ -81,7 +86,7 @@ import {
 	updateReportTool,
 	type McpToolResult
 } from './tools';
-import { DEFAULT_REPORT_TITLE } from '$lib/server/documents/defaults';
+import { DEFAULT_REPORT_TITLE } from '#lib/server/documents/defaults.ts';
 
 const generateOutlineMock = vi.mocked(generateOutline);
 const fillFromOutlineMock = vi.mocked(fillFromOutline);

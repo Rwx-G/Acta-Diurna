@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AppError } from '$lib/server/problem';
+import { AppError } from '#lib/server/problem.ts';
 
 const createTransport = vi.fn<(options: Record<string, unknown>) => { sendMail: () => void }>(
 	() => ({ sendMail: vi.fn() })
@@ -7,7 +7,7 @@ const createTransport = vi.fn<(options: Record<string, unknown>) => { sendMail: 
 vi.mock('nodemailer', () => ({ createTransport }));
 
 const serverEnv = vi.fn();
-vi.mock('$lib/server/env', () => ({ serverEnv }));
+vi.mock('#lib/server/env.ts', () => ({ serverEnv }));
 
 const baseSmtp = {
 	SMTP_HOST: 'smtp.example.com',

@@ -7,7 +7,7 @@
 		isVisibleAtLevel,
 		levelRevealingDetail,
 		type Audience
-	} from '$lib/schema';
+	} from '#lib/schema/index.ts';
 	import { resolveTheme } from './theme/index.ts';
 	import { ReaderNavigation, indexForFragment, detailIdForFragment } from './navigation.svelte.ts';
 	import type { ReportView, SectionView } from './document-view.ts';
@@ -385,9 +385,7 @@
      navigation is wired at the window level (handleKeydown), so this is not the
      sole interaction path. role="application" scopes the reader's key grammar. -->
 <div
-	class="report"
-	class:embedded
-	class:mounted
+	class={['report', { embedded, mounted }]}
 	role={embedded ? undefined : 'application'}
 	aria-label={embedded ? undefined : `${view.title} - interactive report`}
 	data-theme={theme === 'default' ? undefined : theme}
@@ -467,8 +465,7 @@
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 	<main
 		bind:this={sectionsEl}
-		class="sections"
-		class:slide={effectiveMode === 'slide'}
+		class={['sections', { slide: effectiveMode === 'slide' }]}
 		onclick={embedded ? undefined : handleClick}
 		onscroll={embedded ? undefined : updateAtStart}
 	>

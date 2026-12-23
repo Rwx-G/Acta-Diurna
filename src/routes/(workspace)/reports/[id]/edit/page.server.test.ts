@@ -1,42 +1,42 @@
 import { isHttpError, isRedirect, type ActionFailure } from '@sveltejs/kit';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { validateDocument, type DocumentV1, type DocumentV1Input } from '$lib/schema';
-import { performLogout } from '$lib/server/auth/logout';
+import { validateDocument, type DocumentV1, type DocumentV1Input } from '#lib/schema/index.ts';
+import { performLogout } from '#lib/server/auth/logout.ts';
 import {
 	getReport,
 	publishReport,
 	unpublishToDraft,
 	updateReportDocument,
 	type Report
-} from '$lib/server/documents/reports';
-import { bindBlock, listDataSets, rebindReport, remapField } from '$lib/server/ingestion';
-import { listSkeletons } from '$lib/server/skeletons/skeletons';
-import { isAiEnabled } from '$lib/server/ai/connector';
-import { fillFromOutline, generateOutline, hashOutline } from '$lib/server/ai/generate';
-import { AppError } from '$lib/server/problem';
+} from '#lib/server/documents/reports.ts';
+import { bindBlock, listDataSets, rebindReport, remapField } from '#lib/server/ingestion/index.ts';
+import { listSkeletons } from '#lib/server/skeletons/skeletons.ts';
+import { isAiEnabled } from '#lib/server/ai/connector.ts';
+import { fillFromOutline, generateOutline, hashOutline } from '#lib/server/ai/generate.ts';
+import { AppError } from '#lib/server/problem.ts';
 import { actions, load } from './+page.server';
 
-vi.mock('$lib/server/documents/reports', () => ({
+vi.mock('#lib/server/documents/reports.ts', () => ({
 	getReport: vi.fn(),
 	updateReportDocument: vi.fn(),
 	publishReport: vi.fn(),
 	unpublishToDraft: vi.fn()
 }));
-vi.mock('$lib/server/ingestion', () => ({
+vi.mock('#lib/server/ingestion/index.ts', () => ({
 	listDataSets: vi.fn(),
 	bindBlock: vi.fn(),
 	rebindReport: vi.fn(),
 	remapField: vi.fn()
 }));
-vi.mock('$lib/server/skeletons/skeletons', () => ({ listSkeletons: vi.fn() }));
-vi.mock('$lib/server/ai/connector', () => ({ isAiEnabled: vi.fn() }));
-vi.mock('$lib/server/ai/generate', () => ({
+vi.mock('#lib/server/skeletons/skeletons.ts', () => ({ listSkeletons: vi.fn() }));
+vi.mock('#lib/server/ai/connector.ts', () => ({ isAiEnabled: vi.fn() }));
+vi.mock('#lib/server/ai/generate.ts', () => ({
 	generateOutline: vi.fn(),
 	fillFromOutline: vi.fn(),
 	hashOutline: vi.fn()
 }));
-vi.mock('$lib/server/auth/logout', () => ({ performLogout: vi.fn() }));
-vi.mock('$lib/server/authors', () => ({
+vi.mock('#lib/server/auth/logout.ts', () => ({ performLogout: vi.fn() }));
+vi.mock('#lib/server/authors/index.ts', () => ({
 	resolveAuthorScope: () => Promise.resolve({ authorId: '01970000-0000-7000-8000-0000000000aa' })
 }));
 
@@ -831,7 +831,7 @@ describe('publish action', () => {
 
 		expect(publishMock).toHaveBeenCalledExactlyOnceWith(REPORT_ID, TEST_SCOPE);
 		// The action returns the new `updatedAt` so the editor reseeds its concurrency
-		// token from this result, not the post-invalidateAll prop ordering.
+		// token from this result, not the post-refreshAll prop ordering.
 		expect(result).toEqual({
 			published: true,
 			status: 'published',

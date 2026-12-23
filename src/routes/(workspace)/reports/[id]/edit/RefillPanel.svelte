@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import type { BindingSummary as Summary, BlockDiagnostic } from '$lib/server/ingestion';
-	import type { DocumentV1 } from '$lib/schema';
-	import Button from '$lib/ui/Button.svelte';
-	import BindingChip from '$lib/ui/BindingChip.svelte';
-	import BindingSummaryView from '$lib/ui/BindingSummary.svelte';
-	import DiagnosticPanel from '$lib/ui/DiagnosticPanel.svelte';
+	import type { SubmitFunction } from '$app/forms';
+	import { enhanceForm } from '#lib/ui/enhance-form.ts';
+	import type { BindingSummary as Summary, BlockDiagnostic } from '#lib/server/ingestion/index.ts';
+	import type { DocumentV1 } from '#lib/schema/index.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import BindingChip from '#lib/ui/BindingChip.svelte';
+	import BindingSummaryView from '#lib/ui/BindingSummary.svelte';
+	import DiagnosticPanel from '#lib/ui/DiagnosticPanel.svelte';
 	import RemapForm from './RemapForm.svelte';
 	import type { BindingGuard, RebindActionResult, RemapActionResult } from './editor-types';
 	import type { PageData } from './$types';
@@ -19,7 +19,7 @@
 	//
 	// Epic 10.5: the rebind / remap results are reported UP to the editor (onRebound
 	// / onRemapped) so it reseeds its working copy and advances the concurrency token
-	// (reconcileBinding), instead of an invalidateAll that would clobber in-flight
+	// (reconcileBinding), instead of an refreshAll that would clobber in-flight
 	// edits and leave the token stale - the same reconciliation BlockBinder uses.
 	type DataSet = PageData['dataSets'][number];
 
@@ -124,7 +124,10 @@
 <section class="refill" aria-label="Refill data">
 	<div class="head">
 		<h2>Refill</h2>
-		{#if summary}<BindingSummaryView {summary} />{/if}
+
+		{#if summary}
+			<BindingSummaryView {summary} />
+		{/if}
 	</div>
 
 	{#if dataSets.length === 0}
@@ -132,7 +135,7 @@
 			No data sets uploaded yet. Upload a fresh CSV or JSON export from Data sets, then rebind here.
 		</p>
 	{:else}
-		<form method="POST" action="?/rebind" use:enhance={submitRebind}>
+		<form method="POST" action="?/rebind" {@attach enhanceForm(submitRebind)}>
 			<fieldset disabled={disabled || rebinding}>
 				<label>
 					Fresh data set

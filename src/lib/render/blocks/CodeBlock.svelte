@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { CodeBlock } from '$lib/schema';
+	import type { CodeBlock } from '#lib/schema/index.ts';
 
 	// SSR-only, zero hydration (the renderer-purity boundary): a static, selectable
 	// <pre><code> monospace block. The code is Svelte text interpolation (no
@@ -22,9 +22,9 @@
 		<ul class="code-annotations">
 			{#each block.annotations as annotation, annotationIndex (annotationIndex)}
 				<li>
-					{#if annotation.line !== undefined}<span class="annotation-line"
-							>Line {annotation.line}</span
-						>{/if}<span class="annotation-text">{annotation.text}</span>
+					{#if annotation.line !== undefined}<span class="annotation-line">
+							Line {annotation.line}
+						</span>{/if}<span class="annotation-text">{annotation.text}</span>
 				</li>
 			{/each}
 		</ul>

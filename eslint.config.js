@@ -43,13 +43,13 @@ export default defineConfig(
 				{
 					patterns: [
 						{
-							group: ['$lib/server', '$lib/server/*', '**/server/**'],
+							group: ['**/server/**'],
 							message:
-								'Architecture rule: src/lib/schema must not import server-only code ($lib/server).'
+								'Architecture rule: src/lib/schema must not import server-only code (#lib/server).'
 						},
 						{
-							group: ['$lib/ui', '$lib/ui/*', '**/ui/**'],
-							message: 'Architecture rule: src/lib/schema must not import UI components ($lib/ui).'
+							group: ['**/ui/**'],
+							message: 'Architecture rule: src/lib/schema must not import UI components (#lib/ui).'
 						}
 					]
 				}
@@ -66,9 +66,9 @@ export default defineConfig(
 				{
 					patterns: [
 						{
-							group: ['$lib/server', '$lib/server/*', '**/server/**'],
+							group: ['**/server/**'],
 							message:
-								'Architecture rule: src/lib/render must not import server-only code ($lib/server); renderers stay pure.'
+								'Architecture rule: src/lib/render must not import server-only code (#lib/server); renderers stay pure.'
 						}
 					]
 				}
@@ -93,7 +93,7 @@ export default defineConfig(
 				{
 					paths: [
 						{
-							name: '$lib/schema',
+							name: '#lib/schema/index.ts',
 							importNames: [
 								'validateDocument',
 								'validateStoredDocument',
@@ -102,14 +102,14 @@ export default defineConfig(
 								'MigrationPathError'
 							],
 							message:
-								'Architecture rule: src/lib/render must not import the validation/migration machinery from $lib/schema (it would pull the version registry into a reader-shared chunk and breach the NFR3 budget). The render tier sees only already-validated, current-version documents.'
+								'Architecture rule: src/lib/render must not import the validation/migration machinery from #lib/schema (it would pull the version registry into a reader-shared chunk and breach the NFR3 budget). The render tier sees only already-validated, current-version documents.'
 						}
 					],
 					patterns: [
 						{
-							group: ['$lib/server', '$lib/server/*', '**/server/**'],
+							group: ['**/server/**'],
 							message:
-								'Architecture rule: src/lib/render must not import server-only code ($lib/server); renderers stay pure.'
+								'Architecture rule: src/lib/render must not import server-only code (#lib/server); renderers stay pure.'
 						}
 					]
 				}
@@ -125,7 +125,7 @@ export default defineConfig(
 		// `{@html}` in every .svelte file; re-asserting it here scoped to the render
 		// tree, with the architecture rationale, makes the ban a deliberate boundary
 		// contract that survives any future relaxation of the global rule rather than
-		// resting on review - mirroring the $lib/server import ban above.
+		// resting on review - mirroring the #lib/server import ban above.
 		files: ['src/lib/render/**/*.svelte'],
 		rules: {
 			'svelte/no-at-html-tags': 'error'

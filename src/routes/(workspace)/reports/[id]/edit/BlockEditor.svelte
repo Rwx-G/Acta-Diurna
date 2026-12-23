@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { AUDIENCES, type Block } from '$lib/schema';
-	import type { Scales } from '$lib/schema';
-	import { isBindable } from '$lib/schema';
-	import type { BlockDiagnostic } from '$lib/server/ingestion';
-	import Button from '$lib/ui/Button.svelte';
-	import UiIcon from '$lib/ui/UiIcon.svelte';
+	import { AUDIENCES, type Block } from '#lib/schema/index.ts';
+	import type { Scales } from '#lib/schema/index.ts';
+	import { isBindable } from '#lib/schema/index.ts';
+	import type { BlockDiagnostic } from '#lib/server/ingestion/index.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import UiIcon from '#lib/ui/UiIcon.svelte';
 	import type { EditorSelection } from './editor-types';
 	import { reorderable } from './reorder';
 	import { getEditorContext } from './editor-context';
@@ -24,7 +24,7 @@
 	import TableBlockEditor from './TableBlockEditor.svelte';
 	import TextBlockEditor from './TextBlockEditor.svelte';
 	import TimelineBlockEditor from './TimelineBlockEditor.svelte';
-	import type { BlockType } from '$lib/schema';
+	import type { BlockType } from '#lib/schema/index.ts';
 	import type { EditorIssue, MatrixBlockOption } from './editor-state';
 
 	// Thin dispatcher: owns the calm block chrome (a quiet type chip, a compact
@@ -147,8 +147,7 @@
      NFR15). Clicking anywhere in the card or focusing into it selects the block, so the
      inspector shows its settings (UX redesign). -->
 <article
-	class="block-card"
-	class:selected
+	class={['block-card', { selected }]}
 	aria-label={`${block.type} block`}
 	tabindex="-1"
 	data-block-id={block.id}
@@ -162,7 +161,7 @@
 			<span class="type-chip">{typeLabel}</span>
 			<div class="state-tags" aria-hidden="true">
 				{#if blockIsBindable}
-					<span class="mini-tag" class:bound={isBound}>{isBound ? 'Bound' : 'Static'}</span>
+					<span class={['mini-tag', { bound: isBound }]}>{isBound ? 'Bound' : 'Static'}</span>
 				{/if}
 				{#if diagnostic}<span class="mini-tag drift">Drift</span>{/if}
 				{#if audienceLabel}<span class="mini-tag">{audienceLabel}</span>{/if}

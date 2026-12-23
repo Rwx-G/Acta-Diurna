@@ -7,8 +7,8 @@
  * changed" view (9.3) and the optional reader-facing change summary (9.5), so the
  * two surfaces can never drift on what "changed" means.
  *
- * Isomorphic by design: this module imports nothing from `$lib/server` or
- * `$lib/ui` (the same boundary as `internal-links.ts` / `section-ids.ts`). The
+ * Isomorphic by design: this module imports nothing from `#lib/server` or
+ * `#lib/ui` (the same boundary as `internal-links.ts` / `section-ids.ts`). The
  * caller resolves both snapshots under one `AuthorScope` and passes the two
  * validated documents in; owner scoping is enforced at the fetch, never here. The
  * result is derived, never persisted, and reproducible / cacheable by the

@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import type { LayoutServerLoad } from './$types';
-import { authorDisplayEmail } from '$lib/server/authors';
-import { isMultiAuthor } from '$lib/server/mode';
+import { authorDisplayEmail } from '#lib/server/authors/index.ts';
+import { isMultiAuthor } from '#lib/server/mode.ts';
 
 /**
  * Author-realm guard plus the workspace identity (story 8.6). Every route in the

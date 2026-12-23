@@ -10,7 +10,7 @@
  * refill time (Epic 2). The text in every brick is a real authoring prompt, not
  * lorem, so a freshly composed skeleton reads as guidance.
  */
-import type { Binding, DocumentV1Input, Scales } from '$lib/schema';
+import type { Binding, DocumentV1Input, Scales } from '#lib/schema/index.ts';
 
 /**
  * A section as a producer writes it (input side): the same shape the composer's

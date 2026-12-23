@@ -18,13 +18,13 @@
  * not validation or persistence - `updateReportDocument`/`updateReportTitle`
  * still own validate-on-write, the published-read-only rule, and the 409 guard.
  */
-import type { AuthorScope } from '$lib/server/authors';
+import type { AuthorScope } from '#lib/server/authors/index.ts';
 import {
 	updateReportDocument,
 	updateReportTitle,
 	type Report
-} from '$lib/server/documents/reports';
-import { AppError } from '$lib/server/problem';
+} from '#lib/server/documents/reports.ts';
+import { AppError } from '#lib/server/problem.ts';
 
 export interface ReportUpdate {
 	id: string;

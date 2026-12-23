@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { blockSchema } from '$lib/schema';
+import { blockSchema } from '#lib/schema/index.ts';
 
 /**
  * Compile-time `satisfies Record<BlockType, ...>` guards already make a forgotten

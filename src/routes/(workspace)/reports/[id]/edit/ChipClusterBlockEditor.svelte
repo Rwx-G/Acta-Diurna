@@ -1,8 +1,8 @@
 <script lang="ts">
-	import type { ChipClusterBlock, Scales } from '$lib/schema';
-	import { resolveScaleRef } from '$lib/schema';
-	import Button from '$lib/ui/Button.svelte';
-	import UiIcon from '$lib/ui/UiIcon.svelte';
+	import type { ChipClusterBlock, Scales } from '#lib/schema/index.ts';
+	import { resolveScaleRef } from '#lib/schema/index.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import UiIcon from '#lib/ui/UiIcon.svelte';
 
 	// The chip cluster renders one pill per listed entry of a single referenced
 	// scale; colour and label come from the scale, so this editor only chooses the

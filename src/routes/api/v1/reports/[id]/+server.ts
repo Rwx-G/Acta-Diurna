@@ -1,16 +1,15 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { resolveApiAuthorScope } from '$lib/server/authors';
-import { deleteDraft, getReport } from '$lib/server/documents/reports';
-import { composeReportUpdate } from '$lib/server/documents/update-composition';
-import { AppError } from '$lib/server/problem';
-import { runApi } from '$lib/server/api';
+import { resolveApiAuthorScope } from '#lib/server/authors/index.ts';
+import { deleteDraft, getReport } from '#lib/server/documents/reports.ts';
+import { composeReportUpdate } from '#lib/server/documents/update-composition.ts';
+import { AppError } from '#lib/server/problem.ts';
+import { runApi } from '#lib/server/api.ts';
 import { readExpectedUpdatedAt, readJsonObject } from '../body';
 
 /** `GET /api/v1/reports/:id` - one report; the service 404s an unknown/malformed/foreign id. */
 export const GET: RequestHandler = ({ params, locals }) =>
 	runApi(async () =>
-		json(await getReport(params.id, await resolveApiAuthorScope(locals.apiIdentity!)))
+		Response.json(await getReport(params.id, await resolveApiAuthorScope(locals.apiIdentity!)))
 	);
 
 /**
@@ -43,7 +42,7 @@ export const PATCH: RequestHandler = ({ params, request, locals }) =>
 			});
 		}
 
-		return json(
+		return Response.json(
 			await composeReportUpdate(
 				{
 					id: params.id,

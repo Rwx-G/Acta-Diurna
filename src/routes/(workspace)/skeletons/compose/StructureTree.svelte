@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { SkeletonSection } from '$lib/bricks';
-	import Button from '$lib/ui/Button.svelte';
+	import type { SkeletonSection } from '#lib/bricks/index.ts';
+	import Button from '#lib/ui/Button.svelte';
 	import IssueList from '../../reports/[id]/edit/IssueList.svelte';
 	import { moveItem, removeSection, type ErrorsByKey } from './compose-state';
 
@@ -98,24 +98,30 @@
 							onChange();
 						}}
 						disabled={sectionIndex === 0}
-						aria-label="Move section up">Up</Button
+						aria-label="Move section up"
 					>
+						Up
+					</Button>
 					<Button
 						onclick={() => {
 							moveItem(sections, sectionIndex, 1);
 							onChange();
 						}}
 						disabled={sectionIndex === sections.length - 1}
-						aria-label="Move section down">Down</Button
+						aria-label="Move section down"
 					>
+						Down
+					</Button>
 					<Button
 						variant="ghost"
 						onclick={() => {
 							removeSection(sections, sectionIndex);
 							onChange();
 						}}
-						aria-label="Remove section">Remove</Button
+						aria-label="Remove section"
 					>
+						Remove
+					</Button>
 				</div>
 			</header>
 
@@ -132,24 +138,30 @@
 									onChange();
 								}}
 								disabled={blockIndex === 0}
-								aria-label="Move block up">Up</Button
+								aria-label="Move block up"
 							>
+								Up
+							</Button>
 							<Button
 								onclick={() => {
 									moveItem(section.blocks, blockIndex, 1);
 									onChange();
 								}}
 								disabled={blockIndex === section.blocks.length - 1}
-								aria-label="Move block down">Down</Button
+								aria-label="Move block down"
 							>
+								Down
+							</Button>
 							<Button
 								variant="ghost"
 								onclick={() => {
 									section.blocks.splice(blockIndex, 1);
 									onChange();
 								}}
-								aria-label="Remove block">Remove</Button
+								aria-label="Remove block"
 							>
+								Remove
+							</Button>
 						</div>
 						<IssueList issues={errors[`block:${block.id}`] ?? []} variant="block" showField />
 					</li>

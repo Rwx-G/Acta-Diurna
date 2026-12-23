@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import type { ChangeSummaryEntry } from '$lib/schema';
+import type { ChangeSummaryEntry } from '#lib/schema/index.ts';
 import ChangeSummary from './ChangeSummary.svelte';
 
 function entry(overrides: Partial<ChangeSummaryEntry> = {}): ChangeSummaryEntry {

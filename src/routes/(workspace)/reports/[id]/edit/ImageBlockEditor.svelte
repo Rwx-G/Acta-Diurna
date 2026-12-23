@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ImageBlock } from '$lib/schema';
+	import type { ImageBlock } from '#lib/schema/index.ts';
 
 	interface Props {
 		block: ImageBlock;

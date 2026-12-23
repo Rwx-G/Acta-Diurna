@@ -18,8 +18,8 @@
  * remap is one click. The closest-match contract (Levenshtein + tie-break) lives
  * in `distance.ts`.
  */
-import type { Block, DocumentV1, Section } from '$lib/schema';
-import { isBindable } from '$lib/schema';
+import type { Block, DocumentV1, Section } from '#lib/schema/index.ts';
+import { isBindable } from '#lib/schema/index.ts';
 import { closestField } from './distance.ts';
 
 /** A block's binding state against a fresh data set (the chip colours). */

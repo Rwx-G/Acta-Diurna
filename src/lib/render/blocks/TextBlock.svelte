@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { TextBlock } from '$lib/schema';
+	import type { TextBlock } from '#lib/schema/index.ts';
 	import InlineRuns from './InlineRuns.svelte';
 
 	// Narrative content is data, never HTML (XSS rule, no exception): the body

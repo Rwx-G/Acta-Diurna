@@ -1,8 +1,8 @@
 import { Column, Param, type SQL } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { validateDocument, type DocumentV1Input } from '$lib/schema';
-import { AppError } from '$lib/server/problem';
-import type { ReportRow } from '$lib/server/db/schema';
+import { validateDocument, type DocumentV1Input } from '#lib/schema/index.ts';
+import { AppError } from '#lib/server/problem.ts';
+import type { ReportRow } from '#lib/server/db/schema.ts';
 import {
 	createReport,
 	deleteDraft,
@@ -10,8 +10,8 @@ import {
 	listReports,
 	listSeriesIssues,
 	updateReportTitle
-} from '$lib/server/documents/reports';
-import { authenticateApiToken, createApiToken } from '$lib/server/auth/api-tokens';
+} from '#lib/server/documents/reports.ts';
+import { authenticateApiToken, createApiToken } from '#lib/server/auth/api-tokens.ts';
 import type { AuthorScope } from './scope';
 
 // The load-bearing 8.2 proof: in MULTI mode the owner predicate isolates authors
@@ -22,7 +22,7 @@ import type { AuthorScope } from './scope';
 //
 // The single-mode parity is proved elsewhere (the existing reports/api-tokens
 // suites, which mock single mode and assert the unchanged behavior).
-vi.mock('$lib/server/mode', () => ({
+vi.mock('#lib/server/mode.ts', () => ({
 	operatingMode: () => 'multi',
 	isMultiAuthor: () => true
 }));
@@ -69,7 +69,7 @@ function reportMatches(filters: { column: string; value: unknown }[]): Record<st
 	);
 }
 
-vi.mock('$lib/server/db/client', () => {
+vi.mock('#lib/server/db/client.ts', () => {
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	const db: any = {
 		// create/duplicate run their series + report writes in one transaction; model

@@ -7,12 +7,12 @@ import {
 	setShareMode,
 	setShareRecipients,
 	shareUrl
-} from '$lib/server/sharing';
-import { getReport, type Report } from '$lib/server/documents/reports';
-import { AppError } from '$lib/server/problem';
+} from '#lib/server/sharing/index.ts';
+import { getReport, type Report } from '#lib/server/documents/reports.ts';
+import { AppError } from '#lib/server/problem.ts';
 import { actions, load } from './+page.server';
 
-vi.mock('$lib/server/sharing', () => ({
+vi.mock('#lib/server/sharing/index.ts', () => ({
 	createShare: vi.fn(),
 	listShares: vi.fn(),
 	setShareMode: vi.fn(),
@@ -21,8 +21,8 @@ vi.mock('$lib/server/sharing', () => ({
 	setShareRecipients: vi.fn(),
 	shareUrl: (origin: string, token: string) => `${origin}/r/${token}`
 }));
-vi.mock('$lib/server/documents/reports', () => ({ getReport: vi.fn() }));
-vi.mock('$lib/server/authors', () => ({
+vi.mock('#lib/server/documents/reports.ts', () => ({ getReport: vi.fn() }));
+vi.mock('#lib/server/authors/index.ts', () => ({
 	resolveAuthorScope: () => Promise.resolve({ authorId: '01970000-0000-7000-8000-0000000000aa' })
 }));
 
@@ -30,15 +30,17 @@ vi.mock('$lib/server/authors', () => ({
 // restricted/open + recipient controls path the existing tests assert); the
 // single-mode describe flips it to assert the consultation-token behavior.
 const modeState = vi.hoisted(() => ({ multi: true }));
-vi.mock('$lib/server/mode', () => ({
+vi.mock('#lib/server/mode.ts', () => ({
 	operatingMode: () => (modeState.multi ? 'multi' : 'single'),
 	isMultiAuthor: () => modeState.multi
 }));
 
 const TEST_SCOPE = { authorId: '01970000-0000-7000-8000-0000000000aa' };
 // Use the real email helpers so recipient parsing/normalization is exercised.
-vi.mock('$lib/server/reader', async () => {
-	const actual = await vi.importActual<typeof import('$lib/server/reader')>('$lib/server/reader');
+vi.mock('#lib/server/reader/index.ts', async () => {
+	const actual = await vi.importActual<typeof import('#lib/server/reader/index.ts')>(
+		'#lib/server/reader/index.ts'
+	);
 	return { normalizeEmail: actual.normalizeEmail, isPlausibleEmail: actual.isPlausibleEmail };
 });
 

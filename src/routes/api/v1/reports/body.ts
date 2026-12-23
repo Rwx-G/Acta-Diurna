@@ -8,8 +8,8 @@
  * API and the workspace share one validation contract (FR2/FR30 parity). These
  * helpers only parse transport; the service owns every business rule.
  */
-import { AppError } from '$lib/server/problem';
-import { MAX_DOCUMENT_BYTES } from '$lib/editor';
+import { AppError } from '#lib/server/problem.ts';
+import { MAX_DOCUMENT_BYTES } from '#lib/editor/index.ts';
 
 // Transport cap on the JSON request body, ABOVE MAX_DOCUMENT_BYTES so a
 // legitimately-max document plus its `{ title, expectedUpdatedAt }` envelope still

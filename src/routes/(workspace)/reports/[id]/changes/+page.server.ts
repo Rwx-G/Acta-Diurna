@@ -1,9 +1,8 @@
-import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import { resolveAuthorScope } from '$lib/server/authors';
-import { getSeriesDiffView, type SeriesDiffBaseline } from '$lib/server/documents/reports';
-import type { SeriesDiff } from '$lib/schema';
-import { AppError, errorPageShape } from '$lib/server/problem';
+import { resolveAuthorScope } from '#lib/server/authors/index.ts';
+import { getSeriesDiffView, type SeriesDiffBaseline } from '#lib/server/documents/reports.ts';
+import type { SeriesDiff } from '#lib/schema/index.ts';
+import { throwErrorPage } from '#lib/server/problem.ts';
 
 /**
  * Workspace "what changed since last issue" loader (Story 9.3): the AUTHOR-facing
@@ -45,7 +44,6 @@ export const load: PageServerLoad = async ({
 		}
 		return { state: 'ready', title: view.title, diff: view.diff, baseline: view.baseline };
 	} catch (thrown) {
-		if (thrown instanceof AppError) error(thrown.status, errorPageShape(thrown));
-		throw thrown;
+		throwErrorPage(thrown);
 	}
 };

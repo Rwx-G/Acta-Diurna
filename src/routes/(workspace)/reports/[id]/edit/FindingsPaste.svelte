@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { MAX_FINDINGS, type ComparisonMatrixBlock } from '$lib/schema';
-	import Button from '$lib/ui/Button.svelte';
+	import { MAX_FINDINGS, type ComparisonMatrixBlock } from '#lib/schema/index.ts';
+	import Button from '#lib/ui/Button.svelte';
 	import { findingColumns, parsePastedFindings } from './findings-paste';
 
 	type Entries = Parameters<typeof parsePastedFindings>[1];
@@ -57,8 +57,7 @@
 			rows="5"
 			bind:value={text}
 			aria-label="Findings to paste"
-			aria-describedby="{uid}-hint"
-		></textarea>
+			aria-describedby="{uid}-hint"></textarea>
 		<Button onclick={addFindings} disabled={text.trim() === ''}>Add pasted findings</Button>
 		{#if errors.length > 0}
 			<div class="errors" role="alert">

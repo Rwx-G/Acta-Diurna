@@ -1,15 +1,15 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { resolveAuthorScope } from '$lib/server/authors';
-import { createApiToken, listApiTokens, revokeApiToken } from '$lib/server/auth/api-tokens';
-import { performLogout } from '$lib/server/auth/logout';
-import { mailerConfig } from '$lib/server/mail/mailer';
-import { sendMail } from '$lib/server/mail/send';
-import { testEmail } from '$lib/server/mail/templates/test-email';
-import { aiConfig, chatComplete, isAiEnabled } from '$lib/server/ai/connector';
-import { testSendLimiter } from '$lib/server/auth/rate-limit';
-import { rateLimited } from '$lib/server/problem';
-import { runAction } from '$lib/server/action';
+import { resolveAuthorScope } from '#lib/server/authors/index.ts';
+import { createApiToken, listApiTokens, revokeApiToken } from '#lib/server/auth/api-tokens.ts';
+import { performLogout } from '#lib/server/auth/logout.ts';
+import { mailerConfig } from '#lib/server/mail/mailer.ts';
+import { sendMail } from '#lib/server/mail/send.ts';
+import { testEmail } from '#lib/server/mail/templates/test-email.ts';
+import { aiConfig, chatComplete, isAiEnabled } from '#lib/server/ai/connector.ts';
+import { testSendLimiter } from '#lib/server/auth/rate-limit.ts';
+import { rateLimited } from '#lib/server/problem.ts';
+import { runAction } from '#lib/server/action.ts';
 
 // Surfaces whether SMTP is configured so the page can explain the absent case
 // instead of offering a test-send that always 503s. The address itself is not

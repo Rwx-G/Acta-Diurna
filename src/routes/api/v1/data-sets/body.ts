@@ -6,10 +6,14 @@
  * `ingestBytes` takes. Every business rule (parse, inspect, store, bind,
  * rebind, diagnostics) stays in the reused services.
  */
-import { UUID_PATTERN } from '$lib/server/db/ids';
-import { MAX_UPLOAD_BYTES, readStreamToCap, type SourceFormat } from '$lib/server/ingestion';
-import { excelNotEnabled, tooLarge, unsupportedFormat } from '$lib/server/ingestion/errors';
-import { AppError } from '$lib/server/problem';
+import { UUID_PATTERN } from '#lib/server/db/ids.ts';
+import {
+	MAX_UPLOAD_BYTES,
+	readStreamToCap,
+	type SourceFormat
+} from '#lib/server/ingestion/index.ts';
+import { excelNotEnabled, tooLarge, unsupportedFormat } from '#lib/server/ingestion/errors.ts';
+import { AppError } from '#lib/server/problem.ts';
 
 function malformedRequest(detail: string): AppError {
 	return new AppError({

@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { formatUtcDate } from '$lib/format';
-	import type { Block, DocumentV1, Section } from '$lib/schema';
-	import { isBindable } from '$lib/schema';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import BindingChip from '$lib/ui/BindingChip.svelte';
-	import DiagnosticPanel from '$lib/ui/DiagnosticPanel.svelte';
+	import type { SubmitFunction } from '$app/forms';
+	import { formatUtcDate } from '#lib/format.ts';
+	import type { Block, DocumentV1, Section } from '#lib/schema/index.ts';
+	import { isBindable } from '#lib/schema/index.ts';
+	import BindingChip from '#lib/ui/BindingChip.svelte';
+	import DiagnosticPanel from '#lib/ui/DiagnosticPanel.svelte';
 	import AudiencePicker from './AudiencePicker.svelte';
 	import SectionNotesEditor from './SectionNotesEditor.svelte';
 	import RemapForm from './RemapForm.svelte';
@@ -81,6 +81,7 @@
 		placement !== 'detail' &&
 			doc.sections.filter((section) => section.kind !== 'detail').length === 1
 	);
+
 	const isUnlinkedDetail = $derived(
 		selectedSection?.kind === 'detail' && !isSectionLinked(doc.sections, selectedSection.id)
 	);
@@ -97,6 +98,7 @@
 
 	// Bound-vs-static state (Epic 10.5), now read off the inspector's selected block.
 	const blockIsBindable = $derived(selectedBlock ? isBindable(selectedBlock) : false);
+
 	const boundDataSetId = $derived(
 		selectedBlock && isBindable(selectedBlock) && selectedBlock.binding
 			? (selectedBlock.binding.dataSetId ?? null)
@@ -111,6 +113,7 @@
 	const blockDiagnostic = $derived(
 		selectedBlock ? (diagnostics.byBlock.get(selectedBlock.id) ?? undefined) : undefined
 	);
+
 	const diagnosticFields = $derived(diagnostics.fields);
 	const diagnosticDataSetId = $derived(diagnostics.dataSetId);
 

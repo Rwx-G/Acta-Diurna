@@ -5,7 +5,7 @@
  * token-name resolution; here we resolve to a concrete hex per theme so the
  * contrast math can run.
  */
-import type { Scale, Scales } from '$lib/schema';
+import type { Scale, Scales } from '#lib/schema/index.ts';
 import { contrastRatio, isBelowAAA } from './contrast.ts';
 import { CATEGORICAL_PALETTES, DEFAULT_CATEGORICAL_PALETTE, THEME_PALETTES } from './palette.ts';
 

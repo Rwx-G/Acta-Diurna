@@ -1,13 +1,13 @@
 import { isRedirect } from '@sveltejs/kit';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { authorDisplayEmail } from '$lib/server/authors';
+import { authorDisplayEmail } from '#lib/server/authors/index.ts';
 import { load } from './+layout.server';
 
 // Mode and the author lookup are mocked so single/multi is deterministic and the
 // identity surfacing is asserted without a database.
 const modeState = vi.hoisted(() => ({ multi: false }));
-vi.mock('$lib/server/mode', () => ({ isMultiAuthor: () => modeState.multi }));
-vi.mock('$lib/server/authors', () => ({ authorDisplayEmail: vi.fn() }));
+vi.mock('#lib/server/mode.ts', () => ({ isMultiAuthor: () => modeState.multi }));
+vi.mock('#lib/server/authors/index.ts', () => ({ authorDisplayEmail: vi.fn() }));
 
 const displayEmail = vi.mocked(authorDisplayEmail);
 

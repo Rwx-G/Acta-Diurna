@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { applyAction, enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import { BRICKS, getBrick } from '$lib/bricks';
-	import type { DocumentV1Input } from '$lib/schema';
-	import BrickCard from '$lib/ui/BrickCard.svelte';
-	import Button from '$lib/ui/Button.svelte';
+	import { applyAction, type SubmitFunction } from '$app/forms';
+	import { enhanceForm } from '#lib/ui/enhance-form.ts';
+	import { BRICKS, getBrick } from '#lib/bricks/index.ts';
+	import type { DocumentV1Input } from '#lib/schema/index.ts';
+	import BrickCard from '#lib/ui/BrickCard.svelte';
+	import Button from '#lib/ui/Button.svelte';
 	import LivePreview from '../../reports/[id]/preview/LivePreview.svelte';
 	import IssueList from '../../reports/[id]/edit/IssueList.svelte';
 	import StructureTree from './StructureTree.svelte';
@@ -81,7 +81,7 @@
 	<title>Compose a skeleton - Acta Diurna</title>
 </svelte:head>
 
-<form method="POST" action="?/save" use:enhance={submitSave}>
+<form method="POST" action="?/save" {@attach enhanceForm(submitSave)}>
 	<div class="composer-header">
 		<input
 			class="skeleton-title"
@@ -122,12 +122,11 @@
 
 		<div class="zone structure-zone">
 			<h2>Structure</h2>
+
 			<StructureTree bind:sections={draft.sections} errors={errorsByKey} {onChange} />
 		</div>
 
-		<div class="zone preview-zone" aria-label="Live preview">
-			<LivePreview document={draft} />
-		</div>
+		<div class="zone preview-zone" aria-label="Live preview"><LivePreview document={draft} /></div>
 	</div>
 </form>
 

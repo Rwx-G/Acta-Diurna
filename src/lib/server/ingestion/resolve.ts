@@ -16,7 +16,7 @@
  *   kpi   -> one `value` field feeds the value, one optional `label` field the
  *            label; the FIRST row supplies them (a KPI is a single figure).
  */
-import type { Binding, ChartSeries, KpiItem, TableCell, TableColumn } from '$lib/schema';
+import type { Binding, ChartSeries, KpiItem, TableCell, TableColumn } from '#lib/schema/index.ts';
 import { ParseError } from './errors.ts';
 
 export type DataRow = Record<string, unknown>;

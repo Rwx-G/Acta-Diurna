@@ -9,7 +9,7 @@ import { audiencesSchema, idSchema } from './shared.ts';
  * (`entries`); colour and label are NEVER authored on the block. The label text
  * is always present, so colour is never the sole signal (NFR14).
  *
- * Isomorphic by design: imports nothing from `$lib/server` or `$lib/ui`. The
+ * Isomorphic by design: imports nothing from `#lib/server` or `#lib/ui`. The
  * block validates its own shape here; the cross-reference of `scaleRef` and each
  * entry key against the document `scales` happens in the document-level pass
  * (`scales.ts` `validateScaleReferences`), because a block cannot see the
