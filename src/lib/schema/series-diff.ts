@@ -40,6 +40,7 @@
 // real bindable block shapes - a schema rename of a data field then breaks the
 // build here, not silently at runtime.
 import type { BindableBlock } from './blocks/bindable.ts';
+import type { Binding } from './blocks/shared.ts';
 
 /**
  * A document the diff engine reads. Structural superset of the validated
@@ -296,9 +297,18 @@ function contentView(block: DiffBlock): Record<string, unknown> {
 	for (const key of Object.keys(fields)) {
 		// `priorValues` is computed from the previous issue: it is not something that changed.
 		if (key === 'id' || key === 'type' || key === dataKey || key === 'priorValues') continue;
-		view[key] = fields[key];
+		view[key] = key === 'binding' ? mappingOf(fields[key]) : fields[key];
 	}
 	return view;
+}
+
+/**
+ * What the author decided in a binding: which field fills which slot. The data set, its
+ * date and the baked delta follow from every refill and are the DATA dimension.
+ */
+function mappingOf(binding: unknown): unknown {
+	const fields = (binding as Binding | undefined)?.fields ?? [];
+	return fields.flatMap(({ name, slot }) => (slot === undefined ? [] : [{ name, slot }]));
 }
 
 /** Diffs a block present in BOTH snapshots: its data and content dimensions. */
