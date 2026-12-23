@@ -13,14 +13,14 @@ function entry(overrides: Partial<ChangeSummaryEntry> = {}): ChangeSummaryEntry 
 }
 
 describe('ChangeSummary render', () => {
-	it('renders nothing when there are no entries (off / absent, no placeholder)', () => {
-		const { container } = render(ChangeSummary, { entries: [] });
+	it('renders nothing when there are no entries (off / absent, no placeholder)', async () => {
+		const { container } = await render(ChangeSummary, { entries: [] });
 		expect(container.querySelector('.change-summary')).toBeNull();
 		expect(container.textContent?.trim()).toBe('');
 	});
 
-	it('renders a labelled region with the heading and an entry per change', () => {
-		const { container } = render(ChangeSummary, {
+	it('renders a labelled region with the heading and an entry per change', async () => {
+		const { container } = await render(ChangeSummary, {
 			entries: [
 				entry({ sectionId: 'intro', sectionTitle: 'Introduction', change: 'updated' }),
 				entry({ sectionId: 'risks', sectionTitle: 'Risks', change: 'added' })
@@ -38,8 +38,8 @@ describe('ChangeSummary render', () => {
 		expect(container.textContent).toContain('Added');
 	});
 
-	it('renders the verdict for added / removed / updated', () => {
-		const { container } = render(ChangeSummary, {
+	it('renders the verdict for added / removed / updated', async () => {
+		const { container } = await render(ChangeSummary, {
 			entries: [
 				entry({ sectionId: 'a', sectionTitle: 'A', change: 'added' }),
 				entry({ sectionId: 'r', sectionTitle: 'R', change: 'removed' }),
@@ -51,8 +51,8 @@ describe('ChangeSummary render', () => {
 		expect(container.querySelector('.verdict-updated')?.textContent).toBe('Updated');
 	});
 
-	it('renders a headline movement with the direction glyph, signed figure, and accessible word', () => {
-		const { container } = render(ChangeSummary, {
+	it('renders a headline movement with the direction glyph, signed figure, and accessible word', async () => {
+		const { container } = await render(ChangeSummary, {
 			entries: [
 				entry({
 					sectionId: 'metrics',
@@ -75,8 +75,8 @@ describe('ChangeSummary render', () => {
 		expect(movement.querySelector('.movement-label')?.textContent).toBe('Revenue');
 	});
 
-	it('carries the movement audience tags on data-audiences so a hidden-level KPI movement is hidden too', () => {
-		const { container } = render(ChangeSummary, {
+	it('carries the movement audience tags on data-audiences so a hidden-level KPI movement is hidden too', async () => {
+		const { container } = await render(ChangeSummary, {
 			entries: [
 				entry({
 					sectionId: 'metrics',
@@ -98,8 +98,8 @@ describe('ChangeSummary render', () => {
 		expect(movement?.getAttribute('data-audiences')).toBe('technical');
 	});
 
-	it('omits data-audiences on a movement with no audience tags (shows at every level)', () => {
-		const { container } = render(ChangeSummary, {
+	it('omits data-audiences on a movement with no audience tags (shows at every level)', async () => {
+		const { container } = await render(ChangeSummary, {
 			entries: [
 				entry({
 					sectionId: 'metrics',
@@ -118,8 +118,8 @@ describe('ChangeSummary render', () => {
 		expect(movement?.hasAttribute('data-audiences')).toBe(false);
 	});
 
-	it('carries the section audience tags on data-audiences so the reader CSS can hide a hidden-level entry', () => {
-		const { container } = render(ChangeSummary, {
+	it('carries the section audience tags on data-audiences so the reader CSS can hide a hidden-level entry', async () => {
+		const { container } = await render(ChangeSummary, {
 			entries: [
 				entry({
 					sectionId: 'tech',
@@ -138,8 +138,8 @@ describe('ChangeSummary render', () => {
 		expect(untagged?.textContent).toContain('Intro');
 	});
 
-	it('escapes a section title rather than treating it as markup (no raw HTML)', () => {
-		const { container } = render(ChangeSummary, {
+	it('escapes a section title rather than treating it as markup (no raw HTML)', async () => {
+		const { container } = await render(ChangeSummary, {
 			entries: [
 				entry({ sectionId: 'xss', sectionTitle: '<img src=x onerror=alert(1)>', change: 'updated' })
 			]

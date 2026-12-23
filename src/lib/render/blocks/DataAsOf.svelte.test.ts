@@ -24,27 +24,27 @@ describe('formatDataAsOf', () => {
 });
 
 describe('DataAsOf render', () => {
-	it('renders the "Data as of <date>" caption when a timestamp is present', () => {
-		const { container } = render(DataAsOf, { dataAsOf: '2026-06-08T09:30:00.000Z' });
+	it('renders the "Data as of <date>" caption when a timestamp is present', async () => {
+		const { container } = await render(DataAsOf, { dataAsOf: '2026-06-08T09:30:00.000Z' });
 		const caption = container.querySelector('.data-as-of');
 		expect(caption?.textContent?.trim()).toBe('Data as of 8 Jun 2026');
 	});
 
-	it('renders nothing when no timestamp is supplied (no placeholder, no unknown date)', () => {
-		const { container } = render(DataAsOf, { dataAsOf: undefined });
+	it('renders nothing when no timestamp is supplied (no placeholder, no unknown date)', async () => {
+		const { container } = await render(DataAsOf, { dataAsOf: undefined });
 		expect(container.querySelector('.data-as-of')).toBeNull();
 		expect(container.textContent?.trim()).toBe('');
 	});
 
-	it('renders nothing for an unparseable timestamp', () => {
-		const { container } = render(DataAsOf, { dataAsOf: 'garbage' });
+	it('renders nothing for an unparseable timestamp', async () => {
+		const { container } = await render(DataAsOf, { dataAsOf: 'garbage' });
 		expect(container.querySelector('.data-as-of')).toBeNull();
 	});
 
-	it('escapes an HTML-looking timestamp instead of rendering it (XSS rule)', () => {
+	it('escapes an HTML-looking timestamp instead of rendering it (XSS rule)', async () => {
 		// A malformed timestamp never reaches a caption (it formats to null), so a
 		// script-like value renders nothing - never as live markup.
-		const { container } = render(DataAsOf, { dataAsOf: '<script>alert(1)</script>' });
+		const { container } = await render(DataAsOf, { dataAsOf: '<script>alert(1)</script>' });
 		expect(container.querySelector('script')).toBeNull();
 		expect(container.querySelector('.data-as-of')).toBeNull();
 	});

@@ -6,11 +6,14 @@ import BlockEditor from './BlockEditor.svelte';
 import EditorInspector from './EditorInspector.svelte';
 import type { DiagnosticContext } from './editor-types';
 
-function renderBlock(block: Block, issues: { path: string; message: string; hint?: string }[]) {
+async function renderBlock(
+	block: Block,
+	issues: { path: string; message: string; hint?: string }[]
+) {
 	// BlockEditor declares block = $bindable(); a $state source keeps the bind:
 	// target reactive (silences binding_property_non_reactive in the test).
 	const reactiveBlock = $state(block);
-	return render(BlockEditor, {
+	return await render(BlockEditor, {
 		block: reactiveBlock,
 		blockIndex: 0,
 		count: 1,
@@ -28,7 +31,7 @@ function renderBlock(block: Block, issues: { path: string; message: string; hint
 // SELECTED, mirroring the editor flow: a block is selected, so its settings (audience,
 // binding state, remap) appear in the inspector. The block lives at section[0].block[0]
 // of a minimal one-section document so the inspector resolves it by id.
-function renderInspectorForBlock(
+async function renderInspectorForBlock(
 	block: Block,
 	options: {
 		diagnostic?: BlockDiagnostic;
@@ -49,7 +52,7 @@ function renderInspectorForBlock(
 		fields: options.diagnosticFields ?? [],
 		dataSetId: options.diagnosticDataSetId ?? null
 	};
-	return render(EditorInspector, {
+	return await render(EditorInspector, {
 		get doc() {
 			return doc;
 		},
@@ -67,7 +70,7 @@ function renderInspectorForBlock(
 
 describe('BlockEditor inline validation', () => {
 	it('renders each issue at the block with message, hint and field path', async () => {
-		const { getByRole, getByText } = renderBlock(
+		const { getByRole, getByText } = await renderBlock(
 			{ type: 'image', id: 'figure', assetId: '', alt: '' },
 			[
 				{
@@ -89,7 +92,7 @@ describe('BlockEditor inline validation', () => {
 	});
 
 	it('renders no alert when the block has no issues', async () => {
-		const { getByRole, getByLabelText } = renderBlock(
+		const { getByRole, getByLabelText } = await renderBlock(
 			{ type: 'text', id: 'intro', paragraphs: [[{ text: 'Fine.' }]] },
 			[]
 		);
@@ -104,7 +107,7 @@ describe('Inspector binding state (Epic 10.5)', () => {
 		// A bound block's values come from the data set: its binding carries a resolved
 		// `dataSetId` (and a `dataAsOf` freshness instant). The inspector surfaces the
 		// bound state clearly so the author knows the values are data-driven, not static.
-		const { getByText } = renderInspectorForBlock({
+		const { getByText } = await renderInspectorForBlock({
 			type: 'table',
 			id: 'metrics',
 			columns: [{ key: 'severity', label: 'Severity' }],
@@ -122,7 +125,7 @@ describe('Inspector binding state (Epic 10.5)', () => {
 	it('shows "Static data" for a bindable block with no resolved binding', async () => {
 		// A table carrying only static rows (edited in 10.3/10.4), no data-set binding:
 		// the inspector labels it static so the bound-vs-static state is never ambiguous.
-		const { getByText } = renderInspectorForBlock({
+		const { getByText } = await renderInspectorForBlock({
 			type: 'table',
 			id: 'metrics',
 			columns: [{ key: 'severity', label: 'Severity' }],
@@ -134,7 +137,7 @@ describe('Inspector binding state (Epic 10.5)', () => {
 	});
 
 	it('does not show a binding state row for a non-bindable block', async () => {
-		const { getByLabelText } = renderInspectorForBlock({
+		const { getByLabelText } = await renderInspectorForBlock({
 			type: 'text',
 			id: 'intro',
 			paragraphs: [[{ text: 'Plain.' }]]
@@ -155,7 +158,7 @@ describe('Inspector binding state (Epic 10.5)', () => {
 			state: 'drifted',
 			drifts: [{ expected: 'count', closest: 'counts', distance: 1 }]
 		};
-		const { getByRole, getByText, container } = renderInspectorForBlock(
+		const { getByRole, getByText, container } = await renderInspectorForBlock(
 			{
 				type: 'table',
 				id: 'metrics',
@@ -194,7 +197,7 @@ describe('Inspector binding state (Epic 10.5)', () => {
 	});
 
 	it('shows no diagnostic chip when the block is clean (no drift)', async () => {
-		const { getByRole } = renderInspectorForBlock({
+		const { getByRole } = await renderInspectorForBlock({
 			type: 'table',
 			id: 'metrics',
 			columns: [{ key: 'severity', label: 'Severity' }],

@@ -17,15 +17,15 @@ function block(overrides: Partial<ImageBlockType> = {}): ImageBlockType {
 }
 
 describe('ImageBlock render', () => {
-	it('loads the asset from the realm it is given, with the alt text', () => {
-		const { container } = render(ImageBlock, { block: block(), assetBase: PIXEL });
+	it('loads the asset from the realm it is given, with the alt text', async () => {
+		const { container } = await render(ImageBlock, { block: block(), assetBase: PIXEL });
 		const image = container.querySelector('img');
 		expect(image?.getAttribute('src')).toBe(`${PIXEL}/${ASSET_ID}`);
 		expect(image?.alt).toBe('Network topology diagram');
 	});
 
 	it('falls back to a labelled frame when the image cannot load', async () => {
-		const { getByRole, container } = render(ImageBlock, {
+		const { getByRole, container } = await render(ImageBlock, {
 			block: block(),
 			assetBase: 'data:image/png;base64,broken'
 		});
@@ -34,13 +34,13 @@ describe('ImageBlock render', () => {
 		expect(container.querySelector('img')).toBeNull();
 	});
 
-	it('renders no caption when none is provided', () => {
-		const { container } = render(ImageBlock, { block: block(), assetBase: PIXEL });
+	it('renders no caption when none is provided', async () => {
+		const { container } = await render(ImageBlock, { block: block(), assetBase: PIXEL });
 		expect(container.querySelector('figcaption')).toBeNull();
 	});
 
-	it('escapes HTML-looking alt and caption instead of rendering them (XSS rule)', () => {
-		const { container } = render(ImageBlock, {
+	it('escapes HTML-looking alt and caption instead of rendering them (XSS rule)', async () => {
+		const { container } = await render(ImageBlock, {
 			block: block({ alt: '<script>alert(1)</script>', caption: '<b>caption</b>' }),
 			assetBase: PIXEL
 		});

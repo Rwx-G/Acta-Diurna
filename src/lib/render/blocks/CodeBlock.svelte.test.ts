@@ -14,30 +14,30 @@ function block(overrides: Partial<CodeBlockType> = {}): CodeBlockType {
 }
 
 describe('CodeBlock render', () => {
-	it('renders the source inside a <pre><code> monospace block', () => {
-		const { container } = render(CodeBlock, { block: block() });
+	it('renders the source inside a <pre><code> monospace block', async () => {
+		const { container } = await render(CodeBlock, { block: block() });
 		const pre = container.querySelector('pre.code-pre code');
 		expect(pre).not.toBeNull();
 		expect(pre?.textContent).toBe('pnpm install\npnpm build');
 	});
 
-	it('preserves whitespace and newlines verbatim (white-space: pre)', () => {
+	it('preserves whitespace and newlines verbatim (white-space: pre)', async () => {
 		const code = '  indented line\n\ttab line\n\nblank line above';
-		const { container } = render(CodeBlock, { block: block({ code }) });
+		const { container } = await render(CodeBlock, { block: block({ code }) });
 		// The exact characters survive: leading spaces, a tab, a blank line.
 		expect(container.querySelector('pre.code-pre code')?.textContent).toBe(code);
 	});
 
-	it('shows the optional language as a caption, omitted when absent', () => {
-		const withLang = render(CodeBlock, { block: block({ language: 'sql' }) });
+	it('shows the optional language as a caption, omitted when absent', async () => {
+		const withLang = await render(CodeBlock, { block: block({ language: 'sql' }) });
 		expect(withLang.container.querySelector('.code-language')?.textContent?.trim()).toBe('sql');
 
-		const noLang = render(CodeBlock, { block: block({ language: undefined }) });
+		const noLang = await render(CodeBlock, { block: block({ language: undefined }) });
 		expect(noLang.container.querySelector('.code-language')).toBeNull();
 	});
 
-	it('renders annotations as adjacent escaped text, with the optional line label', () => {
-		const { container } = render(CodeBlock, {
+	it('renders annotations as adjacent escaped text, with the optional line label', async () => {
+		const { container } = await render(CodeBlock, {
 			block: block({
 				annotations: [{ line: 2, text: 'Build step.' }, { text: 'A general note.' }]
 			})
@@ -51,13 +51,13 @@ describe('CodeBlock render', () => {
 		expect(items[1].textContent).toContain('A general note.');
 	});
 
-	it('omits the annotation list entirely when there are none', () => {
-		const { container } = render(CodeBlock, { block: block({ annotations: undefined }) });
+	it('omits the annotation list entirely when there are none', async () => {
+		const { container } = await render(CodeBlock, { block: block({ annotations: undefined }) });
 		expect(container.querySelector('.code-annotations')).toBeNull();
 	});
 
-	it('escapes script-like source instead of executing it (renderer-purity)', () => {
-		const { container } = render(CodeBlock, {
+	it('escapes script-like source instead of executing it (renderer-purity)', async () => {
+		const { container } = await render(CodeBlock, {
 			block: block({ code: '<script>alert(1)</script>\n<img src=x onerror=alert(2)>' })
 		});
 		// No injected element exists: the source is inert visible text only.
@@ -68,8 +68,8 @@ describe('CodeBlock render', () => {
 		);
 	});
 
-	it('escapes script-like annotation text (renderer-purity)', () => {
-		const { container } = render(CodeBlock, {
+	it('escapes script-like annotation text (renderer-purity)', async () => {
+		const { container } = await render(CodeBlock, {
 			block: block({ annotations: [{ text: '<script>alert(1)</script>' }] })
 		});
 		expect(container.querySelector('.code-annotations script')).toBeNull();
@@ -78,8 +78,8 @@ describe('CodeBlock render', () => {
 		);
 	});
 
-	it('ships no copy-to-clipboard button or any button (zero hydration)', () => {
-		const { container } = render(CodeBlock, { block: block() });
+	it('ships no copy-to-clipboard button or any button (zero hydration)', async () => {
+		const { container } = await render(CodeBlock, { block: block() });
 		expect(container.querySelector('button')).toBeNull();
 	});
 });

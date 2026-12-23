@@ -18,22 +18,22 @@ function block(overrides: Partial<ListBlockType> = {}): ListBlockType {
 }
 
 describe('ListBlock render', () => {
-	it('renders an <ol> when ordered, with one <li> per item', () => {
-		const { container } = render(ListBlock, { block: block({ ordered: true }) });
+	it('renders an <ol> when ordered, with one <li> per item', async () => {
+		const { container } = await render(ListBlock, { block: block({ ordered: true }) });
 		expect(container.querySelector('ol.list')).not.toBeNull();
 		expect(container.querySelector('ul.list')).toBeNull();
 		expect(container.querySelectorAll('ol.list > li').length).toBe(3);
 	});
 
-	it('renders a <ul> when unordered', () => {
-		const { container } = render(ListBlock, { block: block({ ordered: false }) });
+	it('renders a <ul> when unordered', async () => {
+		const { container } = await render(ListBlock, { block: block({ ordered: false }) });
 		expect(container.querySelector('ul.list')).not.toBeNull();
 		expect(container.querySelector('ol.list')).toBeNull();
 		expect(container.querySelectorAll('ul.list > li').length).toBe(3);
 	});
 
-	it('carries no authored number: the schema has no per-item number and the markup ships none', () => {
-		const { container } = render(ListBlock, {
+	it('carries no authored number: the schema has no per-item number and the markup ships none', async () => {
+		const { container } = await render(ListBlock, {
 			block: block({
 				ordered: true,
 				items: [{ term: 'First' }, { term: 'Second' }, { term: 'Third' }]
@@ -50,32 +50,32 @@ describe('ListBlock render', () => {
 		}
 	});
 
-	it('renders the bold lead term', () => {
-		const { container } = render(ListBlock, { block: block() });
+	it('renders the bold lead term', async () => {
+		const { container } = await render(ListBlock, { block: block() });
 		const term = container.querySelector('.list-term');
 		expect(term?.textContent?.trim()).toBe('Rotate the credential');
 		// The term carries the .list-term class whose style is font-weight 600.
 		expect(term?.classList.contains('list-term')).toBe(true);
 	});
 
-	it('renders an item with a term but no description (no .list-description)', () => {
-		const { container } = render(ListBlock, {
+	it('renders an item with a term but no description (no .list-description)', async () => {
+		const { container } = await render(ListBlock, {
 			block: block({ items: [{ term: 'Standalone step' }] })
 		});
 		expect(container.querySelector('.list-term')?.textContent?.trim()).toBe('Standalone step');
 		expect(container.querySelector('.list-description')).toBeNull();
 	});
 
-	it('renders an item with a description but no term (no .list-term)', () => {
-		const { container } = render(ListBlock, {
+	it('renders an item with a description but no term (no .list-term)', async () => {
+		const { container } = await render(ListBlock, {
 			block: block({ items: [{ description: [[{ text: 'Lead-free item.' }]] }] })
 		});
 		expect(container.querySelector('.list-term')).toBeNull();
 		expect(container.querySelector('.list-description')?.textContent).toContain('Lead-free item.');
 	});
 
-	it('renders the description rich-text with inline formatting and an inline-code chip', () => {
-		const { container } = render(ListBlock, {
+	it('renders the description rich-text with inline formatting and an inline-code chip', async () => {
+		const { container } = await render(ListBlock, {
 			block: block({
 				items: [
 					{
@@ -103,8 +103,8 @@ describe('ListBlock render', () => {
 		);
 	});
 
-	it('renders a description link as an external http(s) anchor', () => {
-		const { container } = render(ListBlock, {
+	it('renders a description link as an external http(s) anchor', async () => {
+		const { container } = await render(ListBlock, {
 			block: block({
 				items: [
 					{
@@ -121,8 +121,8 @@ describe('ListBlock render', () => {
 		expect(link?.getAttribute('rel')).toBe('external noopener noreferrer');
 	});
 
-	it('escapes an HTML-looking term instead of rendering it (XSS rule)', () => {
-		const { container } = render(ListBlock, {
+	it('escapes an HTML-looking term instead of rendering it (XSS rule)', async () => {
+		const { container } = await render(ListBlock, {
 			block: block({ items: [{ term: '<script>alert(1)</script>' }] })
 		});
 		expect(container.querySelector('.list-term script')).toBeNull();
@@ -131,8 +131,8 @@ describe('ListBlock render', () => {
 		);
 	});
 
-	it('escapes an HTML-looking description run instead of rendering it', () => {
-		const { container } = render(ListBlock, {
+	it('escapes an HTML-looking description run instead of rendering it', async () => {
+		const { container } = await render(ListBlock, {
 			block: block({ items: [{ description: [[{ text: '<img src=x onerror=alert(1)>' }]] }] })
 		});
 		expect(container.querySelector('.list-description img')).toBeNull();
@@ -141,8 +141,8 @@ describe('ListBlock render', () => {
 		);
 	});
 
-	it('renders multiple description paragraphs', () => {
-		const { container } = render(ListBlock, {
+	it('renders multiple description paragraphs', async () => {
+		const { container } = await render(ListBlock, {
 			block: block({
 				items: [{ term: 'Step', description: [[{ text: 'First.' }], [{ text: 'Second.' }]] }]
 			})

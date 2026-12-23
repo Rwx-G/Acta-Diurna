@@ -6,7 +6,7 @@ import { blockPaletteEntries } from './editor-state';
 
 describe('BlockPalette', () => {
 	it('renders one labelled insert control per block-union member once opened', async () => {
-		const { getByRole, container } = render(BlockPalette, {
+		const { getByRole, container } = await render(BlockPalette, {
 			label: 'Add a block to Overview',
 			onInsert: vi.fn()
 		});
@@ -32,7 +32,7 @@ describe('BlockPalette', () => {
 
 	it('reports the chosen block type when an entry is activated', async () => {
 		const onInsert = vi.fn<(type: BlockType) => void>();
-		const { getByRole } = render(BlockPalette, { label: 'Add a block', onInsert });
+		const { getByRole } = await render(BlockPalette, { label: 'Add a block', onInsert });
 
 		await getByRole('button', { name: '+ Add block' }).click();
 		await getByRole('button', { name: 'Add a Table block' }).click();

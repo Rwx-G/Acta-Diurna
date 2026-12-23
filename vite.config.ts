@@ -68,6 +68,8 @@ export default defineConfig({
 					browser: {
 						enabled: true,
 						provider: playwright(),
+						// The tests look a label up by its meaningful part, not by its full text.
+						locators: { exact: false },
 						instances: [{ browser: 'chromium', headless: true }]
 					},
 					// Browser test files run serially. Several editor tests assert off a

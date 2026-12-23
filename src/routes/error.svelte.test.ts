@@ -10,7 +10,7 @@ import ErrorPage from './+error.svelte';
 
 describe('neutral error page', () => {
 	it('renders the generic "not available" copy with the wordmark', async () => {
-		const { getByRole, getByText } = render(ErrorPage);
+		const { getByRole, getByText } = await render(ErrorPage);
 
 		await expect.element(getByText('ACTA DIURNA')).toBeVisible();
 		await expect
@@ -19,7 +19,7 @@ describe('neutral error page', () => {
 	});
 
 	it('leaks no reason, title, or status (byte-static body)', async () => {
-		const { container } = render(ErrorPage);
+		const { container } = await render(ErrorPage);
 		const html = container.innerHTML;
 
 		// None of the leaking signals appear: no "revoked"/"expired" reason that

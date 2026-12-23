@@ -34,8 +34,8 @@ function block(overrides: Partial<TimelineBlockType> = {}): TimelineBlockType {
 }
 
 describe('TimelineBlock render', () => {
-	it('renders one ordered node per milestone in declared order', () => {
-		const { container } = render(TimelineBlock, { block: block(), scales });
+	it('renders one ordered node per milestone in declared order', async () => {
+		const { container } = await render(TimelineBlock, { block: block(), scales });
 		const items = container.querySelectorAll('.timeline > .milestone');
 		expect(items).toHaveLength(2);
 		// A real <ol> carries the order (semantic, not a hand-authored number).
@@ -46,24 +46,24 @@ describe('TimelineBlock render', () => {
 		expect(labels).toEqual(['Kickoff', 'Launch']);
 	});
 
-	it('renders a status badge per milestone carrying the entry label (colour never alone, AAA)', () => {
-		const { container } = render(TimelineBlock, { block: block(), scales });
+	it('renders a status badge per milestone carrying the entry label (colour never alone, AAA)', async () => {
+		const { container } = await render(TimelineBlock, { block: block(), scales });
 		const labels = Array.from(container.querySelectorAll('.badge')).map((b) =>
 			b.textContent?.trim()
 		);
 		expect(labels).toEqual(['Done', 'Blocked']);
 	});
 
-	it('derives the badge colour from the referenced scale (default token and explicit hex)', () => {
-		const { container } = render(TimelineBlock, { block: block(), scales });
+	it('derives the badge colour from the referenced scale (default token and explicit hex)', async () => {
+		const { container } = await render(TimelineBlock, { block: block(), scales });
 		const badges = Array.from(container.querySelectorAll('.badge')) as HTMLElement[];
 		// done index 0 -> categorical token #66023c; blocked carries explicit #7a2e3a.
 		expect(badges[0].getAttribute('style')).toContain('--badge-color: #66023c');
 		expect(badges[1].getAttribute('style')).toContain('--badge-color: #7a2e3a');
 	});
 
-	it('renders the optional date sub-label when set, omits it otherwise', () => {
-		const { container } = render(TimelineBlock, { block: block(), scales });
+	it('renders the optional date sub-label when set, omits it otherwise', async () => {
+		const { container } = await render(TimelineBlock, { block: block(), scales });
 		const dates = Array.from(container.querySelectorAll('.milestone-date')).map((d) =>
 			d.textContent?.trim()
 		);
@@ -71,8 +71,8 @@ describe('TimelineBlock render', () => {
 		expect(dates).toEqual(['Q1 2026']);
 	});
 
-	it('renders the rich-text detail with inline-run formatting', () => {
-		const { container } = render(TimelineBlock, {
+	it('renders the rich-text detail with inline-run formatting', async () => {
+		const { container } = await render(TimelineBlock, {
 			block: block({
 				milestones: [
 					{
@@ -92,8 +92,8 @@ describe('TimelineBlock render', () => {
 		);
 	});
 
-	it('renders a detail link as an external http(s) anchor', () => {
-		const { container } = render(TimelineBlock, {
+	it('renders a detail link as an external http(s) anchor', async () => {
+		const { container } = await render(TimelineBlock, {
 			block: block({
 				milestones: [
 					{
@@ -112,8 +112,8 @@ describe('TimelineBlock render', () => {
 		expect(link?.getAttribute('rel')).toBe('external noopener noreferrer');
 	});
 
-	it('escapes an HTML-looking detail run instead of rendering it (XSS rule)', () => {
-		const { container } = render(TimelineBlock, {
+	it('escapes an HTML-looking detail run instead of rendering it (XSS rule)', async () => {
+		const { container } = await render(TimelineBlock, {
 			block: block({
 				milestones: [
 					{
@@ -131,16 +131,16 @@ describe('TimelineBlock render', () => {
 		);
 	});
 
-	it('renders the optional block title', () => {
-		const { container } = render(TimelineBlock, {
+	it('renders the optional block title', async () => {
+		const { container } = await render(TimelineBlock, {
 			block: block({ title: 'Delivery plan' }),
 			scales
 		});
 		expect(container.querySelector('.timeline-title')?.textContent?.trim()).toBe('Delivery plan');
 	});
 
-	it('omits the badge when the referenced scale is missing (preview path), keeping the label', () => {
-		const { container } = render(TimelineBlock, {
+	it('omits the badge when the referenced scale is missing (preview path), keeping the label', async () => {
+		const { container } = await render(TimelineBlock, {
 			block: block({
 				milestones: [{ label: 'Orphan', status: { scaleRef: 'ghost', entry: 'done' } }]
 			}),
@@ -152,8 +152,8 @@ describe('TimelineBlock render', () => {
 		expect(container.querySelector('.badge')).toBeNull();
 	});
 
-	it('renders the node markers (the SSR connector) decorative', () => {
-		const { container } = render(TimelineBlock, { block: block(), scales });
+	it('renders the node markers (the SSR connector) decorative', async () => {
+		const { container } = await render(TimelineBlock, { block: block(), scales });
 		const nodes = container.querySelectorAll('.node');
 		expect(nodes).toHaveLength(2);
 		expect(nodes[0].getAttribute('aria-hidden')).toBe('true');

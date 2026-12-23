@@ -141,7 +141,7 @@ const DATA_SET = {
 async function renderEditor(report: ReportProp, aiEnabled = false) {
 	submitDrivers.clear();
 	const { default: ReportEditor } = await import('./ReportEditor.svelte');
-	return render(ReportEditor, {
+	return await render(ReportEditor, {
 		report,
 		dataSets: [DATA_SET],
 		skeletons: [],

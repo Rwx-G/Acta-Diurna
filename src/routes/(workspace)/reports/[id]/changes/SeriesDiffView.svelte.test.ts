@@ -64,7 +64,7 @@ function computedDiff(): SeriesDiff {
 
 describe('SeriesDiffView', () => {
 	it('renders the per-section changelog with every applicable verdict per block', async () => {
-		const { getByText } = render(SeriesDiffView, {
+		const { getByText } = await render(SeriesDiffView, {
 			diff: computedDiff(),
 			baseline: { title: 'Previous issue', issueLabel: '2026-W23', publishedAt: null }
 		});
@@ -90,7 +90,7 @@ describe('SeriesDiffView', () => {
 	});
 
 	it('never says a changed block or its section is unchanged', async () => {
-		const { container } = render(SeriesDiffView, {
+		const { container } = await render(SeriesDiffView, {
 			diff: {
 				kind: 'diff',
 				sections: [
@@ -112,7 +112,7 @@ describe('SeriesDiffView', () => {
 	});
 
 	it('labels the comparison with the predecessor baseline (issue label and date)', async () => {
-		const { getByTestId } = render(SeriesDiffView, {
+		const { getByTestId } = await render(SeriesDiffView, {
 			diff: computedDiff(),
 			baseline: {
 				title: 'Previous issue',
@@ -122,21 +122,21 @@ describe('SeriesDiffView', () => {
 		});
 
 		const baseline = getByTestId('baseline');
-		await expect.element(baseline).toHaveTextContent('2026-W23');
-		await expect.element(baseline).toHaveTextContent('2026-06-07 09:00 UTC');
+		await expect.element(baseline).toMatchTextContent('2026-W23');
+		await expect.element(baseline).toMatchTextContent('2026-06-07 09:00 UTC');
 	});
 
 	it('falls back to the predecessor title when it has no issue label', async () => {
-		const { getByTestId } = render(SeriesDiffView, {
+		const { getByTestId } = await render(SeriesDiffView, {
 			diff: computedDiff(),
 			baseline: { title: 'June board pack', issueLabel: null, publishedAt: null }
 		});
 
-		await expect.element(getByTestId('baseline')).toHaveTextContent('June board pack');
+		await expect.element(getByTestId('baseline')).toMatchTextContent('June board pack');
 	});
 
 	it('renders the first-issue neutral state', async () => {
-		const { getByText } = render(SeriesDiffView, {
+		const { getByText } = await render(SeriesDiffView, {
 			diff: { kind: 'no-predecessor', reason: 'first-issue' },
 			baseline: null
 		});
@@ -145,7 +145,7 @@ describe('SeriesDiffView', () => {
 	});
 
 	it('renders a distinct predecessor-unpublished neutral state', async () => {
-		const { getByText } = render(SeriesDiffView, {
+		const { getByText } = await render(SeriesDiffView, {
 			diff: { kind: 'no-predecessor', reason: 'predecessor-unpublished' },
 			baseline: null
 		});
@@ -154,7 +154,7 @@ describe('SeriesDiffView', () => {
 	});
 
 	it('renders the substantial-drift neutral state', async () => {
-		const { getByText } = render(SeriesDiffView, {
+		const { getByText } = await render(SeriesDiffView, {
 			diff: { kind: 'substantial-drift', overlap: 0.04 },
 			baseline: null
 		});
@@ -190,7 +190,7 @@ describe('SeriesDiffView', () => {
 			]
 		};
 
-		const { container } = render(SeriesDiffView, {
+		const { container } = await render(SeriesDiffView, {
 			diff,
 			baseline: { title: 'Previous issue', issueLabel: null, publishedAt: null }
 		});

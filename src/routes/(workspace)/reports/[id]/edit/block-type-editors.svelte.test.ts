@@ -25,7 +25,7 @@ describe('TableBlockEditor renameColumnKey', () => {
 			],
 			rows: [{ region: 'EU', value: '42' }]
 		});
-		const { getByLabelText } = render(TableBlockEditor, { block, onEdit: vi.fn() });
+		const { getByLabelText } = await render(TableBlockEditor, { block, onEdit: vi.fn() });
 
 		await getByLabelText('Column 1 key').fill('area');
 
@@ -50,7 +50,7 @@ describe('TableBlockEditor duplicate column keys (data-loss guard)', () => {
 			],
 			rows: [{ region: 'EU', value: '42' }]
 		});
-		const { getByLabelText } = render(TableBlockEditor, { block, onEdit: vi.fn() });
+		const { getByLabelText } = await render(TableBlockEditor, { block, onEdit: vi.fn() });
 
 		await getByLabelText('Column 2 key').fill('region');
 
@@ -70,7 +70,10 @@ describe('TableBlockEditor duplicate column keys (data-loss guard)', () => {
 			],
 			rows: [{ region: 'EU', value: '42' }]
 		});
-		const { getByLabelText, getByRole } = render(TableBlockEditor, { block, onEdit: vi.fn() });
+		const { getByLabelText, getByRole } = await render(TableBlockEditor, {
+			block,
+			onEdit: vi.fn()
+		});
 
 		await getByLabelText('Column 2 key').fill('region');
 
@@ -87,7 +90,7 @@ describe('TableBlockEditor duplicate column keys (data-loss guard)', () => {
 			],
 			rows: [{ a: '1', b: '2' }]
 		});
-		const { getByRole } = render(TableBlockEditor, { block, onEdit: vi.fn() });
+		const { getByRole } = await render(TableBlockEditor, { block, onEdit: vi.fn() });
 
 		await getByRole('button', { name: 'Add column' }).click();
 
@@ -108,7 +111,7 @@ describe('disabled at the min boundary', () => {
 			columns: [{ key: 'only', label: 'Only' }],
 			rows: [{ only: 'x' }]
 		});
-		const { getByRole } = render(TableBlockEditor, { block, onEdit: vi.fn() });
+		const { getByRole } = await render(TableBlockEditor, { block, onEdit: vi.fn() });
 
 		await expect.element(getByRole('button', { name: 'Remove column 1' })).toBeDisabled();
 	});
@@ -121,7 +124,7 @@ describe('KpiBlockEditor trend', () => {
 			id: 'numbers',
 			items: [{ label: 'Uptime', value: '99.9', trend: 'up' }]
 		});
-		const { getByLabelText } = render(KpiBlockEditor, { block, onEdit: vi.fn() });
+		const { getByLabelText } = await render(KpiBlockEditor, { block, onEdit: vi.fn() });
 
 		await getByLabelText('KPI 1 trend').selectOptions('');
 
@@ -137,7 +140,7 @@ describe('ChartBlockEditor y guard', () => {
 			kind: 'line',
 			series: [{ name: 'Series 1', points: [{ x: 'Q1', y: 5 }] }]
 		});
-		const { getByLabelText } = render(ChartBlockEditor, { block, onEdit: vi.fn() });
+		const { getByLabelText } = await render(ChartBlockEditor, { block, onEdit: vi.fn() });
 
 		// Clearing a number input yields valueAsNumber NaN; the guard keeps y finite.
 		await getByLabelText('Series 1 point 1 y').fill('');
@@ -158,7 +161,7 @@ describe('TableBlockEditor reorder', () => {
 			],
 			rows: [{ region: 'EU', value: '42' }]
 		});
-		const { getByRole } = render(TableBlockEditor, { block, onEdit: vi.fn() });
+		const { getByRole } = await render(TableBlockEditor, { block, onEdit: vi.fn() });
 
 		await getByRole('button', { name: 'Move column 2 left' }).click();
 
@@ -175,7 +178,7 @@ describe('TableBlockEditor reorder', () => {
 			columns: [{ key: 'region', label: 'Region' }],
 			rows: [{ region: 'EU' }, { region: 'US' }]
 		});
-		const { getByRole } = render(TableBlockEditor, { block, onEdit: vi.fn() });
+		const { getByRole } = await render(TableBlockEditor, { block, onEdit: vi.fn() });
 
 		await getByRole('button', { name: 'Move row 1 down' }).click();
 
@@ -191,7 +194,7 @@ describe('ChartBlockEditor labels and reorder', () => {
 			kind: 'bar',
 			series: [{ name: 'Series 1', points: [] }]
 		});
-		const { getByLabelText } = render(ChartBlockEditor, { block, onEdit: vi.fn() });
+		const { getByLabelText } = await render(ChartBlockEditor, { block, onEdit: vi.fn() });
 
 		await getByLabelText('X-axis label (optional)').fill('Quarter');
 		expect(block.xAxisLabel).toBe('Quarter');
@@ -210,7 +213,7 @@ describe('ChartBlockEditor labels and reorder', () => {
 				{ name: 'Second', points: [] }
 			]
 		});
-		const { getByRole } = render(ChartBlockEditor, { block, onEdit: vi.fn() });
+		const { getByRole } = await render(ChartBlockEditor, { block, onEdit: vi.fn() });
 
 		await getByRole('button', { name: 'Move series 1 down' }).click();
 
@@ -228,7 +231,7 @@ describe('KpiBlockEditor reorder', () => {
 				{ label: 'Latency', value: '120' }
 			]
 		});
-		const { getByRole } = render(KpiBlockEditor, { block, onEdit: vi.fn() });
+		const { getByRole } = await render(KpiBlockEditor, { block, onEdit: vi.fn() });
 
 		await getByRole('button', { name: 'Move KPI 1 down' }).click();
 
@@ -240,7 +243,7 @@ describe('ImageBlockEditor fields', () => {
 	it('edits the asset reference in place and signals an edit', async () => {
 		const block: ImageBlock = $state({ type: 'image', id: 'figure', assetId: '', alt: 'A chart' });
 		const onEdit = vi.fn();
-		const { getByLabelText } = render(ImageBlockEditor, { block, onEdit });
+		const { getByLabelText } = await render(ImageBlockEditor, { block, onEdit });
 
 		const assetId = '0190c0de-0000-7000-8000-000000000000';
 		await getByLabelText('Asset reference').fill(assetId);
@@ -251,7 +254,7 @@ describe('ImageBlockEditor fields', () => {
 
 	it('edits the required alt text in place', async () => {
 		const block: ImageBlock = $state({ type: 'image', id: 'figure', assetId: '', alt: '' });
-		const { getByLabelText } = render(ImageBlockEditor, { block, onEdit: vi.fn() });
+		const { getByLabelText } = await render(ImageBlockEditor, { block, onEdit: vi.fn() });
 
 		await getByLabelText('Alt text (required)').fill('A quarterly revenue chart');
 
@@ -265,7 +268,7 @@ describe('ImageBlockEditor fields', () => {
 			.mockResolvedValue(Response.json({ asset: { id } }, { status: 201 }));
 		const block: ImageBlock = $state({ type: 'image', id: 'figure', assetId: '', alt: '' });
 		const onEdit = vi.fn();
-		const { getByLabelText, getByText } = render(ImageBlockEditor, { block, onEdit });
+		const { getByLabelText, getByText } = await render(ImageBlockEditor, { block, onEdit });
 
 		await getByLabelText('Image file').upload(new File(['x'], 'été.png', { type: 'image/png' }));
 
@@ -282,7 +285,10 @@ describe('ImageBlockEditor fields', () => {
 			.spyOn(window, 'fetch')
 			.mockResolvedValue(Response.json({ detail: 'Not a supported image.' }, { status: 415 }));
 		const block: ImageBlock = $state({ type: 'image', id: 'figure', assetId: 'kept', alt: '' });
-		const { getByLabelText, getByRole } = render(ImageBlockEditor, { block, onEdit: vi.fn() });
+		const { getByLabelText, getByRole } = await render(ImageBlockEditor, {
+			block,
+			onEdit: vi.fn()
+		});
 
 		await getByLabelText('Image file').upload(new File(['x'], 'a.svg'));
 
@@ -306,7 +312,7 @@ describe('TableBlockEditor changes since the previous issue', () => {
 				fields: [{ name: 'region', type: 'string', slot: { role: 'column', order: 0 } }]
 			}
 		});
-		const { getByLabelText } = render(TableBlockEditor, { block, onEdit: vi.fn() });
+		const { getByLabelText } = await render(TableBlockEditor, { block, onEdit: vi.fn() });
 		const rowKey = getByLabelText('Recognize each row by');
 		await expect.element(rowKey).not.toBeInTheDocument();
 
@@ -332,7 +338,10 @@ describe('TableBlockEditor changes since the previous issue', () => {
 			],
 			rows: [{ team: 'Core', person: 'Bob', score: 5 }]
 		});
-		const { getByLabelText, getByText } = render(TableBlockEditor, { block, onEdit: vi.fn() });
+		const { getByLabelText, getByText } = await render(TableBlockEditor, {
+			block,
+			onEdit: vi.fn()
+		});
 		await expect.element(getByText(/No single column names the rows/)).toBeVisible();
 
 		await getByLabelText('Recognize each row by').selectOptions('person');
@@ -355,7 +364,7 @@ describe('TableBlockEditor changes since the previous issue', () => {
 				]
 			}
 		});
-		const { getByRole } = render(TableBlockEditor, { block, onEdit: vi.fn() });
+		const { getByRole } = await render(TableBlockEditor, { block, onEdit: vi.fn() });
 		await getByRole('button', { name: 'Remove column 2' }).click();
 		expect(block.binding?.fields.map((field) => field.slot?.role)).toEqual(['column', undefined]);
 	});

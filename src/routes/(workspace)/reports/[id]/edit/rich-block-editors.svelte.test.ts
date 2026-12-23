@@ -73,7 +73,7 @@ describe('CalloutBlockEditor body runs', () => {
 			body: [[{ text: 'Heads ' }, { text: 'up' }]]
 		});
 		const onEdit = vi.fn();
-		const { getByLabelText } = render(CalloutBlockEditor, { block, onEdit });
+		const { getByLabelText } = await render(CalloutBlockEditor, { block, onEdit });
 
 		await getByLabelText('Callout body paragraph 1, run 2 Bold').click();
 
@@ -91,7 +91,7 @@ describe('CalloutBlockEditor body runs', () => {
 			tone: 'warning',
 			body: [[{ text: '' }]]
 		});
-		const { getByLabelText } = render(CalloutBlockEditor, { block, onEdit: vi.fn() });
+		const { getByLabelText } = await render(CalloutBlockEditor, { block, onEdit: vi.fn() });
 
 		await getByLabelText('Callout body paragraph 1, run 1 text').fill('<b>not bold</b>');
 
@@ -109,7 +109,7 @@ describe('ParagraphsEditor run link guard (Epic 11 linkTo mutual exclusion)', ()
 			tone: 'info',
 			body: [[{ text: 'See the appendix', linkTo: 'fixture' }]]
 		});
-		const { getByLabelText } = render(CalloutBlockEditor, { block, onEdit: vi.fn() });
+		const { getByLabelText } = await render(CalloutBlockEditor, { block, onEdit: vi.fn() });
 		const urlInput = getByLabelText('Callout body paragraph 1, run 1 link URL');
 
 		await expect.element(urlInput).toBeDisabled();
@@ -119,14 +119,14 @@ describe('ParagraphsEditor run link guard (Epic 11 linkTo mutual exclusion)', ()
 		await expect.element(urlInput).toBeEnabled();
 	});
 
-	it('leaves the URL input enabled on a plain run (no linkTo)', () => {
+	it('leaves the URL input enabled on a plain run (no linkTo)', async () => {
 		const block: CalloutBlock = $state({
 			type: 'callout',
 			id: 'note',
 			tone: 'info',
 			body: [[{ text: 'Plain run' }]]
 		});
-		const { getByLabelText } = render(CalloutBlockEditor, { block, onEdit: vi.fn() });
+		const { getByLabelText } = await render(CalloutBlockEditor, { block, onEdit: vi.fn() });
 
 		const urlInput = getByLabelText(
 			'Callout body paragraph 1, run 1 link URL'
@@ -144,7 +144,7 @@ describe('ListBlockEditor description', () => {
 			ordered: true,
 			items: [{ term: 'First step' }]
 		});
-		const { getByRole, getByLabelText } = render(ListBlockEditor, { block, onEdit: vi.fn() });
+		const { getByRole, getByLabelText } = await render(ListBlockEditor, { block, onEdit: vi.fn() });
 
 		await getByRole('button', { name: 'Add description to item 1' }).click();
 		await getByLabelText('Item 1 description paragraph 1, run 1 text').fill('Do the thing');
@@ -160,7 +160,7 @@ describe('ListBlockEditor description', () => {
 			ordered: false,
 			items: [{ term: 'Keep me', description: [[{ text: 'drop me' }]] }]
 		});
-		const { getByRole } = render(ListBlockEditor, { block, onEdit: vi.fn() });
+		const { getByRole } = await render(ListBlockEditor, { block, onEdit: vi.fn() });
 
 		await getByRole('button', { name: 'Remove item 1 description', exact: true }).click();
 
@@ -176,7 +176,7 @@ describe('TimelineBlockEditor', () => {
 			id: 'roadmap',
 			milestones: [{ label: 'Kickoff', status: { scaleRef: '', entry: '' } }]
 		});
-		const { getByLabelText } = render(TimelineBlockEditor, {
+		const { getByLabelText } = await render(TimelineBlockEditor, {
 			block,
 			scales: SCALES,
 			onEdit: vi.fn()
@@ -196,7 +196,7 @@ describe('TimelineBlockEditor', () => {
 			id: 'roadmap',
 			milestones: [{ label: 'Kickoff', status: { scaleRef: 'severity', entry: 'high' } }]
 		});
-		const { getByLabelText } = render(TimelineBlockEditor, {
+		const { getByLabelText } = await render(TimelineBlockEditor, {
 			block,
 			scales: SCALES,
 			onEdit: vi.fn()
@@ -217,7 +217,11 @@ describe('TimelineBlockEditor', () => {
 				{ label: 'Second', status: { scaleRef: 'severity', entry: 'low' } }
 			]
 		});
-		const { getByRole } = render(TimelineBlockEditor, { block, scales: SCALES, onEdit: vi.fn() });
+		const { getByRole } = await render(TimelineBlockEditor, {
+			block,
+			scales: SCALES,
+			onEdit: vi.fn()
+		});
 
 		await getByRole('button', { name: 'Move milestone 1 down' }).click();
 
@@ -230,7 +234,7 @@ describe('TimelineBlockEditor', () => {
 			id: 'roadmap',
 			milestones: [{ label: 'Kickoff', status: { scaleRef: 'severity', entry: 'high' } }]
 		});
-		const { getByRole, getByLabelText } = render(TimelineBlockEditor, {
+		const { getByRole, getByLabelText } = await render(TimelineBlockEditor, {
 			block,
 			scales: SCALES,
 			onEdit: vi.fn()
@@ -274,7 +278,7 @@ describe('ComparisonMatrixBlockEditor', () => {
 	it('adds the findings pasted from a spreadsheet', async () => {
 		const block: ComparisonMatrixBlock = $state(matrixBlock());
 		const onEdit = vi.fn();
-		const { getByText, getByLabelText, getByRole } = render(ComparisonMatrixBlockEditor, {
+		const { getByText, getByLabelText, getByRole } = await render(ComparisonMatrixBlockEditor, {
 			block,
 			scales: SCALES,
 			onEdit
@@ -283,7 +287,7 @@ describe('ComparisonMatrixBlockEditor', () => {
 		await getByText('Paste findings from a spreadsheet').click();
 		await getByLabelText('Findings to paste').fill('Category\tLabel\tSeverity\nAccess\tX\tUrgent');
 		await getByRole('button', { name: 'Add pasted findings' }).click();
-		await expect.element(getByRole('alert')).toHaveTextContent('unknown severity "Urgent"');
+		await expect.element(getByRole('alert')).toMatchTextContent('unknown severity "Urgent"');
 		expect(block.findings).toHaveLength(2);
 		expect(onEdit).not.toHaveBeenCalled();
 
@@ -296,7 +300,7 @@ describe('ComparisonMatrixBlockEditor', () => {
 
 	it('picks the severity from the declared severity scale entries', async () => {
 		const block: ComparisonMatrixBlock = $state(matrixBlock());
-		const { getByLabelText } = render(ComparisonMatrixBlockEditor, {
+		const { getByLabelText } = await render(ComparisonMatrixBlockEditor, {
 			block,
 			scales: SCALES,
 			onEdit: vi.fn()
@@ -309,7 +313,7 @@ describe('ComparisonMatrixBlockEditor', () => {
 
 	it('marks a finding done via the treatment status', async () => {
 		const block: ComparisonMatrixBlock = $state(matrixBlock());
-		const { getByLabelText } = render(ComparisonMatrixBlockEditor, {
+		const { getByLabelText } = await render(ComparisonMatrixBlockEditor, {
 			block,
 			scales: SCALES,
 			onEdit: vi.fn()
@@ -322,7 +326,7 @@ describe('ComparisonMatrixBlockEditor', () => {
 
 	it('overrides the treatment column labels via the toggle', async () => {
 		const block: ComparisonMatrixBlock = $state(matrixBlock());
-		const { getByLabelText } = render(ComparisonMatrixBlockEditor, {
+		const { getByLabelText } = await render(ComparisonMatrixBlockEditor, {
 			block,
 			scales: SCALES,
 			onEdit: vi.fn()
@@ -346,7 +350,7 @@ describe('ComparisonMatrixBlockEditor', () => {
 
 	it('reorders findings with the move-down control, preserving the Epic 11 linkTo', async () => {
 		const block: ComparisonMatrixBlock = $state(matrixBlock());
-		const { getByRole } = render(ComparisonMatrixBlockEditor, {
+		const { getByRole } = await render(ComparisonMatrixBlockEditor, {
 			block,
 			scales: SCALES,
 			onEdit: vi.fn()
@@ -362,7 +366,7 @@ describe('ComparisonMatrixBlockEditor', () => {
 
 	it('sets a per-source cell state keyed by a sources-scale entry', async () => {
 		const block: ComparisonMatrixBlock = $state(matrixBlock());
-		const { getByLabelText } = render(ComparisonMatrixBlockEditor, {
+		const { getByLabelText } = await render(ComparisonMatrixBlockEditor, {
 			block,
 			scales: SCALES,
 			onEdit: vi.fn()
@@ -375,7 +379,7 @@ describe('ComparisonMatrixBlockEditor', () => {
 
 	it('resets every finding severity when the severity scale changes (no stale ref dangles)', async () => {
 		const block: ComparisonMatrixBlock = $state(matrixBlock());
-		const { getByLabelText } = render(ComparisonMatrixBlockEditor, {
+		const { getByLabelText } = await render(ComparisonMatrixBlockEditor, {
 			block,
 			scales: SCALES,
 			onEdit: vi.fn()
@@ -408,7 +412,7 @@ describe('ComparisonMatrixBlockEditor', () => {
 				}
 			]
 		});
-		const { getByLabelText } = render(ComparisonMatrixBlockEditor, {
+		const { getByLabelText } = await render(ComparisonMatrixBlockEditor, {
 			block,
 			scales: SCALES,
 			onEdit: vi.fn()
@@ -423,7 +427,7 @@ describe('ComparisonMatrixBlockEditor', () => {
 
 	it('reuses the existing finding nodes across a reorder (object-keyed each, no remount)', async () => {
 		const block: ComparisonMatrixBlock = $state(matrixBlock());
-		const { getByLabelText, getByRole } = render(ComparisonMatrixBlockEditor, {
+		const { getByLabelText, getByRole } = await render(ComparisonMatrixBlockEditor, {
 			block,
 			scales: SCALES,
 			onEdit: vi.fn()
@@ -452,7 +456,7 @@ describe('ComparisonMatrixBlockEditor', () => {
 
 	it('labels the treatment status options with human text, not the raw enum', async () => {
 		const block: ComparisonMatrixBlock = $state(matrixBlock());
-		const { getByLabelText } = render(ComparisonMatrixBlockEditor, {
+		const { getByLabelText } = await render(ComparisonMatrixBlockEditor, {
 			block,
 			scales: SCALES,
 			onEdit: vi.fn()
@@ -487,7 +491,7 @@ describe('scale-driven ref pickers surface a dangling ref through validation', (
 
 	it('offers only the declared scales in the legend select', async () => {
 		const block: LegendBlock = $state({ type: 'legend', id: 'key', scaleRef: '' });
-		const { getByLabelText } = render(LegendBlockEditor, {
+		const { getByLabelText } = await render(LegendBlockEditor, {
 			block,
 			scales: SCALES,
 			onEdit: vi.fn()
@@ -522,7 +526,7 @@ describe('scale-driven ref pickers surface a dangling ref through validation', (
 			scaleRef: 'severity',
 			entries: ['']
 		});
-		const { getByLabelText } = render(ChipClusterBlockEditor, {
+		const { getByLabelText } = await render(ChipClusterBlockEditor, {
 			block,
 			scales: SCALES,
 			onEdit: vi.fn()
@@ -540,7 +544,7 @@ describe('scale-driven ref pickers surface a dangling ref through validation', (
 			sourceBlockId: ''
 		});
 		const matrixBlocks = [{ id: 'coverage', label: 'Findings - coverage' }];
-		const { getByLabelText } = render(SetMembershipBlockEditor, {
+		const { getByLabelText } = await render(SetMembershipBlockEditor, {
 			block,
 			matrixBlocks,
 			onEdit: vi.fn()

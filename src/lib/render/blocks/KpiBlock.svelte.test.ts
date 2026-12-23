@@ -13,14 +13,14 @@ function block(overrides: Partial<KpiBlockType> = {}): KpiBlockType {
 }
 
 describe('KpiBlock render', () => {
-	it('renders a quiet placeholder when there are no static items', () => {
-		const { container } = render(KpiBlock, { block: block({ items: undefined }) });
+	it('renders a quiet placeholder when there are no static items', async () => {
+		const { container } = await render(KpiBlock, { block: block({ items: undefined }) });
 		expect(container.querySelector('.kpi-row')).toBeNull();
 		expect(container.querySelector('.block-placeholder')).not.toBeNull();
 	});
 
-	it('renders one KPI cell per item with its label, value and unit', () => {
-		const { container } = render(KpiBlock, {
+	it('renders one KPI cell per item with its label, value and unit', async () => {
+		const { container } = await render(KpiBlock, {
 			block: block({
 				items: [
 					{ label: 'Coverage', value: 92, unit: '%' },
@@ -36,15 +36,15 @@ describe('KpiBlock render', () => {
 		expect(first.querySelector('.unit')?.textContent?.trim()).toBe('%');
 	});
 
-	it('renders no unit element when the item has no unit', () => {
-		const { container } = render(KpiBlock, {
+	it('renders no unit element when the item has no unit', async () => {
+		const { container } = await render(KpiBlock, {
 			block: block({ items: [{ label: 'Findings', value: 7 }] })
 		});
 		expect(container.querySelector('.unit')).toBeNull();
 	});
 
-	it('renders a string KPI value verbatim', () => {
-		const { container } = render(KpiBlock, {
+	it('renders a string KPI value verbatim', async () => {
+		const { container } = await render(KpiBlock, {
 			block: block({ items: [{ label: 'Status', value: 'On track' }] })
 		});
 		expect(container.querySelector('.value')?.textContent?.trim()).toBe('On track');
@@ -56,9 +56,9 @@ describe('KpiBlock render', () => {
 		['flat', '▬', 'unchanged']
 	] as const)(
 		'renders the %s trend glyph (decorative) alongside its visually-hidden accessible text',
-		(trend, glyph, label) => {
+		async (trend, glyph, label) => {
 			const item: KpiItem = { label: 'Coverage', value: 92, unit: '%', trend };
-			const { container } = render(KpiBlock, { block: block({ items: [item] }) });
+			const { container } = await render(KpiBlock, { block: block({ items: [item] }) });
 
 			const trendEl = container.querySelector('.trend') as HTMLElement | null;
 			expect(trendEl).not.toBeNull();
@@ -72,15 +72,15 @@ describe('KpiBlock render', () => {
 		}
 	);
 
-	it('renders no trend element when the item has no trend', () => {
-		const { container } = render(KpiBlock, {
+	it('renders no trend element when the item has no trend', async () => {
+		const { container } = await render(KpiBlock, {
 			block: block({ items: [{ label: 'Coverage', value: 92 }] })
 		});
 		expect(container.querySelector('.trend')).toBeNull();
 	});
 
-	it('escapes an HTML-looking label and value instead of rendering them (XSS rule)', () => {
-		const { container } = render(KpiBlock, {
+	it('escapes an HTML-looking label and value instead of rendering them (XSS rule)', async () => {
+		const { container } = await render(KpiBlock, {
 			block: block({
 				items: [{ label: '<script>alert(1)</script>', value: '<b>x</b>' }]
 			})
@@ -91,8 +91,8 @@ describe('KpiBlock render', () => {
 		expect(container.textContent).toContain('<b>x</b>');
 	});
 
-	it('shows the FR16 data-as-of caption when the binding carries a timestamp (Story 6.4)', () => {
-		const { container } = render(KpiBlock, {
+	it('shows the FR16 data-as-of caption when the binding carries a timestamp (Story 6.4)', async () => {
+		const { container } = await render(KpiBlock, {
 			block: block({
 				binding: {
 					dataSetId: 'ds-1',
@@ -106,13 +106,13 @@ describe('KpiBlock render', () => {
 		);
 	});
 
-	it('omits the data-as-of caption when the block is not data-bound (static items)', () => {
-		const { container } = render(KpiBlock, { block: block() });
+	it('omits the data-as-of caption when the block is not data-bound (static items)', async () => {
+		const { container } = await render(KpiBlock, { block: block() });
 		expect(container.querySelector('.data-as-of')).toBeNull();
 	});
 
-	it('omits the data-as-of caption when the binding carries no timestamp', () => {
-		const { container } = render(KpiBlock, {
+	it('omits the data-as-of caption when the binding carries no timestamp', async () => {
+		const { container } = await render(KpiBlock, {
 			block: block({
 				binding: { dataSetId: 'ds-1', fields: [{ name: 'incidents', type: 'number' }] }
 			})
@@ -120,8 +120,8 @@ describe('KpiBlock render', () => {
 		expect(container.querySelector('.data-as-of')).toBeNull();
 	});
 
-	it('renders the Story 9.4 baked numeric delta indicator when the binding carries one', () => {
-		const { container } = render(KpiBlock, {
+	it('renders the Story 9.4 baked numeric delta indicator when the binding carries one', async () => {
+		const { container } = await render(KpiBlock, {
 			block: block({
 				binding: {
 					dataSetId: 'ds-1',
@@ -136,8 +136,8 @@ describe('KpiBlock render', () => {
 		expect(indicator?.querySelector('.sr-only')?.textContent?.trim()).toBe('up');
 	});
 
-	it('omits the delta indicator when the binding carries no baked delta', () => {
-		const { container } = render(KpiBlock, {
+	it('omits the delta indicator when the binding carries no baked delta', async () => {
+		const { container } = await render(KpiBlock, {
 			block: block({
 				binding: { dataSetId: 'ds-1', fields: [{ name: 'revenue', type: 'number' }] }
 			})
@@ -145,8 +145,8 @@ describe('KpiBlock render', () => {
 		expect(container.querySelector('.kpi-delta')).toBeNull();
 	});
 
-	it('omits the delta indicator when the block is not data-bound (static items)', () => {
-		const { container } = render(KpiBlock, { block: block() });
+	it('omits the delta indicator when the block is not data-bound (static items)', async () => {
+		const { container } = await render(KpiBlock, { block: block() });
 		expect(container.querySelector('.kpi-delta')).toBeNull();
 	});
 });

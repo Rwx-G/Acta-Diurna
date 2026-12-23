@@ -13,7 +13,7 @@ function validFull(): DocumentV1 {
 
 describe('Report (render integration)', () => {
 	it('renders one h1 (cover) and an h2 per section', async () => {
-		const { container } = render(Report, { view: toReportView(validFull()) });
+		const { container } = await render(Report, { view: toReportView(validFull()) });
 		const h1 = container.querySelectorAll('h1');
 		const h2 = container.querySelectorAll('h2');
 		expect(h1).toHaveLength(1);
@@ -23,14 +23,14 @@ describe('Report (render integration)', () => {
 	});
 
 	it('renders each section with its id as a deep-link anchor', async () => {
-		const { container } = render(Report, { view: toReportView(validFull()) });
+		const { container } = await render(Report, { view: toReportView(validFull()) });
 		expect(container.querySelector('#executive-summary')).not.toBeNull();
 		expect(container.querySelector('#incident-analysis')).not.toBeNull();
 		expect(container.querySelector('#methodology')).not.toBeNull();
 	});
 
 	it('renders charts as inline SVG (SSR-only, no canvas)', async () => {
-		const { container } = render(Report, { view: toReportView(validFull()) });
+		const { container } = await render(Report, { view: toReportView(validFull()) });
 		const svg = container.querySelector('.chart-svg');
 		expect(svg).not.toBeNull();
 		expect(svg?.querySelector('path')).not.toBeNull();
@@ -41,7 +41,7 @@ describe('Report (render integration)', () => {
 		for (const theme of ['midnight', 'aurora', 'meridian'] as const) {
 			const view = toReportView(validFull());
 			view.theme = theme;
-			const { container } = render(Report, { view });
+			const { container } = await render(Report, { view });
 			expect(container.querySelector(`[data-theme="${theme}"]`)).not.toBeNull();
 		}
 	});
@@ -49,14 +49,14 @@ describe('Report (render integration)', () => {
 	it('omits data-theme for the default theme (no selection)', async () => {
 		const view = toReportView(validFull());
 		view.theme = undefined;
-		const { container } = render(Report, { view });
+		const { container } = await render(Report, { view });
 		expect(container.querySelector('[data-theme]')).toBeNull();
 	});
 
 	it('caps the reader column at the document width via --reader-width', async () => {
 		const view = toReportView(validFull());
 		view.width = 1080;
-		const { container } = render(Report, { view });
+		const { container } = await render(Report, { view });
 		const report = container.querySelector('.report') as HTMLElement;
 		expect(report.style.getPropertyValue('--reader-width')).toBe('1080px');
 	});
@@ -64,7 +64,7 @@ describe('Report (render integration)', () => {
 	it('sets no --reader-width override for a full-bleed document', async () => {
 		const view = toReportView(validFull());
 		view.width = undefined;
-		const { container } = render(Report, { view });
+		const { container } = await render(Report, { view });
 		const report = container.querySelector('.report') as HTMLElement;
 		expect(report.style.getPropertyValue('--reader-width')).toBe('');
 	});
@@ -72,12 +72,12 @@ describe('Report (render integration)', () => {
 	it('falls back to the default (no data-theme) for an unknown theme (AC3)', async () => {
 		const view = toReportView(validFull());
 		view.theme = 'removed-theme';
-		const { container } = render(Report, { view });
+		const { container } = await render(Report, { view });
 		expect(container.querySelector('[data-theme]')).toBeNull();
 	});
 
 	it('renders an embedded preview without the fixed chrome', async () => {
-		const { container } = render(Report, {
+		const { container } = await render(Report, {
 			view: toReportView(validFull()),
 			embedded: true
 		});
@@ -88,7 +88,7 @@ describe('Report (render integration)', () => {
 	});
 
 	it('shows the level switcher and defaults to full when the document has tags', async () => {
-		const { container } = render(Report, { view: toReportView(validFull()) });
+		const { container } = await render(Report, { view: toReportView(validFull()) });
 		expect(container.querySelector('.level-switcher')).not.toBeNull();
 		// Default reading level is full (FR28); the root carries it so the CSS rules
 		// hide blocks excluded from that level.
@@ -107,13 +107,13 @@ describe('Report (render integration)', () => {
 				blocks: section.blocks.map((block) => ({ ...block, audiences: undefined }))
 			}))
 		};
-		const { container } = render(Report, { view: toReportView(stripped) });
+		const { container } = await render(Report, { view: toReportView(stripped) });
 		expect(container.querySelector('.level-switcher')).toBeNull();
 		expect(container.querySelector('.report[data-level]')).toBeNull();
 	});
 
 	it('renders every level’s content SSR and toggles visibility by data attribute', async () => {
-		const { container } = render(Report, { view: toReportView(validFull()) });
+		const { container } = await render(Report, { view: toReportView(validFull()) });
 		// Tagged elements carry data-audiences so the CSS can hide them per level;
 		// untagged blocks carry none and stay visible at every level.
 		const tagged = container.querySelectorAll('[data-audiences]');
@@ -125,7 +125,7 @@ describe('Report (render integration)', () => {
 	});
 
 	it('removes a level-excluded block from layout (display:none) at the active level', async () => {
-		const { container } = render(Report, { view: toReportView(validFull()) });
+		const { container } = await render(Report, { view: toReportView(validFull()) });
 		// Default level is full. A summary-only block is excluded from full, so the
 		// CSS rule collapses it - display:none removes it from layout and the a11y
 		// tree, not merely visually.
@@ -135,7 +135,7 @@ describe('Report (render integration)', () => {
 	});
 
 	it('offers the per-level preview control in embedded mode (author preview)', async () => {
-		const { container } = render(Report, {
+		const { container } = await render(Report, {
 			view: toReportView(validFull()),
 			embedded: true
 		});
@@ -146,7 +146,7 @@ describe('Report (render integration)', () => {
 	});
 
 	it('renders the embedded preview filtered to the requested level', async () => {
-		const { container } = render(Report, {
+		const { container } = await render(Report, {
 			view: toReportView(validFull()),
 			embedded: true,
 			level: 'technical'
@@ -177,7 +177,7 @@ describe('Report (render integration)', () => {
 				}
 			]
 		};
-		const { container } = render(Report, { view: toReportView(doc) });
+		const { container } = await render(Report, { view: toReportView(doc) });
 		// The detail host is rendered out of the main flow but carries the section's
 		// audience tag, so the global audience CSS hides it at the wrong level exactly
 		// as it hides a flow host - content stays SSR, only visibility toggles.
@@ -220,7 +220,7 @@ describe('Report (render integration)', () => {
 				}
 			]
 		};
-		const { container } = render(Report, { view: toReportView(doc) });
+		const { container } = await render(Report, { view: toReportView(doc) });
 		const panel = container.querySelector('.change-summary');
 		expect(panel).not.toBeNull();
 		expect(panel?.getAttribute('aria-labelledby')).toBe('change-summary-heading');
@@ -229,7 +229,7 @@ describe('Report (render integration)', () => {
 	});
 
 	it('renders no change-summary panel when the document carries no baked entries (off / first issue)', async () => {
-		const { container } = render(Report, { view: toReportView(validFull()) });
+		const { container } = await render(Report, { view: toReportView(validFull()) });
 		expect(container.querySelector('.change-summary')).toBeNull();
 	});
 
@@ -249,7 +249,7 @@ describe('Report (render integration)', () => {
 				}
 			]
 		};
-		const { container } = render(Report, { view: toReportView(doc), embedded: true });
+		const { container } = await render(Report, { view: toReportView(doc), embedded: true });
 		expect(container.querySelector('.change-summary')).toBeNull();
 	});
 
@@ -283,7 +283,7 @@ describe('Report (render integration)', () => {
 				}
 			]
 		};
-		const { container } = render(Report, { view: toReportView(doc) });
+		const { container } = await render(Report, { view: toReportView(doc) });
 		// Default reading level is full. The technical-only entry carries the section's
 		// audience tag, so the SAME audience CSS that hides the technical section hides
 		// its summary line - the summary never references a section the level conceals.
@@ -315,7 +315,7 @@ describe('Report (render integration)', () => {
 				}
 			]
 		};
-		const { container } = render(Report, { view: toPreviewView(snapshot), embedded: true });
+		const { container } = await render(Report, { view: toPreviewView(snapshot), embedded: true });
 		expect(container.querySelector('.invalid')).not.toBeNull();
 		expect(container.querySelector('.text-block p')?.textContent).toContain('Fine.');
 	});
