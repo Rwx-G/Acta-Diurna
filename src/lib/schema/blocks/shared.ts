@@ -191,6 +191,16 @@ export const changeSummarySchema = z.object({
 export type ChangeSummary = z.infer<typeof changeSummarySchema>;
 
 /**
+ * ISO-8601 instant with a UTC or numeric offset; seconds are optional. zod 4.6
+ * stopped accepting minute precision by default, but schema v1 always has, so
+ * both forms are declared to keep existing documents valid.
+ */
+const isoInstantSchema = z.union(
+	[z.iso.datetime({ offset: true }), z.iso.datetime({ offset: true, precision: -1 })],
+	{ error: 'Invalid ISO datetime' }
+);
+
+/**
  * Declares the fields a data-bound block expects so ingestion (Epic 2) can
  * resolve uploaded data against them. `dataSetId` stays optional until
  * uploads exist (Epic 2).
@@ -216,7 +226,7 @@ export type ChangeSummary = z.infer<typeof changeSummarySchema>;
  */
 export const bindingSchema = z.object({
 	dataSetId: z.string().min(1).max(300, 'Data set id too long: 300 characters maximum.').optional(),
-	dataAsOf: z.iso.datetime({ offset: true }).optional(),
+	dataAsOf: isoInstantSchema.optional(),
 	delta: bindingDeltaSchema.optional(),
 	fields: z.array(bindingFieldSchema).min(1).max(100, 'Too many binding fields: 100 maximum.')
 });
