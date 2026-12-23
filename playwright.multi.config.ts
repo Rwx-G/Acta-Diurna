@@ -31,7 +31,7 @@ export default defineConfig({
 	reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
 	use: {
 		baseURL: `http://localhost:${PORT}`,
-		trace: 'on-first-retry'
+		trace: process.env.CI ? 'retain-on-failure' : 'off'
 	},
 	projects: [
 		// Signs owner/alice/bob in once and saves their storage states (session

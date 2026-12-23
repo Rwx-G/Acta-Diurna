@@ -3,103 +3,104 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
+  schedule:
+    # A vulnerability is published on its own calendar, not on ours: without this,
+    # a quiet repository learns nothing until its next commit.
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
 
+# Read-only by default; the release job is the one that writes.
 permissions:
   contents: read
 
-jobs:
-  lint:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
-      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
+# A newer push to a pull request makes its running pipeline moot. A push to main or
+# a tag gets a group of its own, so none is ever cancelled.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('ci-pr-{0}', github.ref) || format('ci-{0}', github.run_id) }}
+  cancel-in-progress: true
 
-  check:
+jobs:
+  quality:
+    name: Quality
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
-      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm lint
       - run: pnpm check
+      - name: Published schema matches the code
+        run: |
+          pnpm schema:export
+          git diff --exit-code static/schema
+      - name: One version everywhere
+        run: |
+          version=$(node -p "require('./package.json').version")
+          grep -qF "org.opencontainers.image.version=\"$version\"" Dockerfile
+          grep -qF "badge/version-$version-" README.md
+          grep -qF "## [$version]" CHANGELOG.md
+      - name: Vulnerabilities in the dependencies the server ships
+        run: pnpm audit --prod
 
   test:
+    name: Unit and component tests
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
-      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
         with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      # Chromium is required by the Vitest browser-mode component tests.
-      - run: pnpm exec playwright install --with-deps chromium
+          browser: 'true'
+      - run: pnpm build
       - run: pnpm test
-
-  e2e:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
-      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
-      # The e2e harness boots a real `node build` server against an ephemeral
-      # Postgres testcontainer (started by Playwright globalSetup) and runs the
-      # reader navigation + axe-core a11y specs. GitHub-hosted runners ship a
-      # working Docker daemon, which testcontainers uses out of the box.
-      - run: pnpm build
-      # Single-mode harness (no SMTP): the consultation-share + workspace specs.
-      - run: pnpm test:e2e
-      # Multi-mode harness (its own config): boots a SECOND, isolated stack - a
-      # Postgres testcontainer PLUS a Mailpit testcontainer (the SMTP double) - in
-      # multi-author mode, then runs the Epic 8 magic-link, tenancy-isolation, and
-      # reader-verification flows end to end against the real SMTP capture. Separate
-      # containers and app port, so it never collides with the single-mode run above.
-      - run: pnpm test:e2e:multi
-
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
-      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-      # Reader-path JS budget gate (NFR3): exits non-zero if the view-route
-      # closure busts 200 KB compressed.
+      # Fails when the JavaScript a reader downloads goes over its budget (NFR3).
       - run: pnpm reader:budget
 
-  docker-build:
+  e2e:
+    name: End-to-end (${{ matrix.mode }})
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mode: single author, command: 'pnpm test:e2e' }
+          - { mode: multi author, command: 'pnpm test:e2e:multi' }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+        with:
+          browser: 'true'
+      - run: pnpm build
+      # Against the built server, with PostgreSQL and the mail double in containers.
+      - run: ${{ matrix.command }}
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-${{ strategy.job-index }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+  image:
+    name: Image
+    timeout-minutes: 25
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
-      # Build only, no push: proves the production image assembles from a
-      # clean context (story 1.3 / AR8 / D15).
-      - run: docker build --tag acta-diurna:ci .
-      # Scan the freshly built image before it could ever be pushed (docker.md
-      # tooling gate). Fails the job on any fixable HIGH/CRITICAL OS or library
-      # CVE. ignore-unfixed skips findings with no upstream patch yet (nothing to
-      # act on, and they would otherwise block every build until a base image
-      # rebuild lands). A finding that must be waived despite a fix goes in
-      # .trivyignore with a justifying comment, never a blanket severity drop.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the upgrade test starts from the previous tag
+      - uses: ./.github/actions/setup
+      - name: Build
+        run: |
+          docker build --tag acta-diurna:ci \
+            --build-arg GIT_SHA="$GITHUB_SHA" \
+            --build-arg BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)" .
+      # Any fixable HIGH or CRITICAL finding fails. A waiver goes in .trivyignore with
+      # its reason, never a lower severity here.
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: acta-diurna:ci
@@ -108,3 +109,88 @@ jobs:
           ignore-unfixed: true
           trivyignores: .trivyignore
           exit-code: '1'
+      - name: Install it from nothing
+        run: node scripts/image-test.ts acta-diurna:ci
+      - name: Upgrade to it from the previous release
+        run: |
+          previous=$(git describe --tags --abbrev=0 --match 'v*' HEAD^)
+          git archive "$previous" | docker build --quiet --tag acta-diurna:previous -
+          echo "Upgrading from $previous"
+          node scripts/image-test.ts acta-diurna:ci acta-diurna:previous
+      - if: startsWith(github.ref, 'refs/tags/v')
+        run: docker save acta-diurna:ci | gzip > image.tar.gz
+      - if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image
+          path: image.tar.gz
+          retention-days: 7
+
+  # Last, and only on a tag: it publishes the very image the jobs above tested.
+  release:
+    name: Release
+    timeout-minutes: 15
+    needs: [quality, test, e2e, image]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
+      attestations: write
+    env:
+      IMAGE: ghcr.io/rwx-g/acta-diurna
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The tag is the version of the code, on main
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::package.json says $version but the tag is $TAG"
+            exit 1
+          fi
+          git fetch --quiet --unshallow origin main
+          git merge-base --is-ancestor HEAD origin/main
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Release notes from the changelog
+        run: |
+          set -euo pipefail
+          url="https://github.com/$GITHUB_REPOSITORY/blob/$TAG"
+          awk -v head="## [$VERSION]" 'index($0, head) == 1 { on = 1; next } /^## \[/ { on = 0 } on' CHANGELOG.md \
+            | sed -E "s/ \(Romain G\.\)$//; s#\]\((docs/|[A-Z]+\.md)#]($url/\1#g" > notes.md
+          grep -q '[^[:space:]]' notes.md
+          printf '\n### Install\n\nSee [Installation](%s/docs/installation.md).\n' "$url" >> notes.md
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: image
+      - name: Push the tested image
+        id: push
+        run: |
+          set -euo pipefail
+          docker load --input image.tar.gz
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          for tag in "$VERSION" "${VERSION%.*}" latest; do
+            docker tag acta-diurna:ci "$IMAGE:$tag"
+            docker push --quiet "$IMAGE:$tag"
+          done
+          digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$VERSION")
+          echo "digest=${digest#*@}" >> "$GITHUB_OUTPUT"
+      # Proves where the image was built: `gh attestation verify oci://<image> --repo <repo>`.
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+      - name: List what the image contains
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: acta-diurna:ci
+          format: cyclonedx
+          output: acta-diurna-sbom.cdx.json
+      - name: Publish the release
+        run: |
+          gh release create "$TAG" --verify-tag --title "Acta Diurna $VERSION" \
+            --notes-file notes.md acta-diurna-sbom.cdx.json

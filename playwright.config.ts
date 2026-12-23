@@ -33,7 +33,7 @@ export default defineConfig({
 	reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
 	use: {
 		baseURL: E2E_BASE_URL,
-		trace: 'on-first-retry'
+		trace: process.env.CI ? 'retain-on-failure' : 'off'
 	},
 	projects: [
 		{ name: 'setup', testMatch: /.*\.setup\.ts/ },
