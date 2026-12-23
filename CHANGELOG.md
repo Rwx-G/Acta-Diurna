@@ -120,6 +120,7 @@ All notable changes to Acta Diurna are documented here. The format follows [Keep
 
 ### Fixed
 
+- - **"Sign out" works on every workspace page.** On the skeleton and sharing pages, among others, it answered "not found". (Romain G.)
 - **Data sets still in use are no longer purged.** A file uploaded in the workspace and bound from the editor was deleted after 30 days because only pushes that name a report were counted as in use. The sweep now looks for the data set in every draft, published report and skeleton. (Romain G.)
 - **Saving a skeleton under a name already taken says so** instead of failing with an internal error. (Romain G.)
 - **An upload that cannot be recorded leaves no file behind**, and spent author sign-in links are purged like reader ones. (Romain G.)

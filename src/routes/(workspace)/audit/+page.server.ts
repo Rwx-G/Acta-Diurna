@@ -1,7 +1,5 @@
-import { redirect } from '@sveltejs/kit';
-import type { Actions, PageServerLoad } from './$types';
+import type { PageServerLoad } from './$types';
 import { listAccessRecords, listOwnedReportOptions } from '#lib/server/audit/access-log.ts';
-import { performLogout } from '#lib/server/auth/logout.ts';
 import { resolveAuthorScope } from '#lib/server/authors/index.ts';
 
 /**
@@ -41,11 +39,4 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		reportOptions,
 		filter: { reportId: reportId ?? '', readerId: readerId ?? '' }
 	};
-};
-
-export const actions: Actions = {
-	logout: async ({ cookies }) => {
-		await performLogout(cookies);
-		redirect(303, '/login');
-	}
 };

@@ -1,8 +1,7 @@
-import { fail, redirect } from '@sveltejs/kit';
+import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { resolveAuthorScope } from '#lib/server/authors/index.ts';
 import { createApiToken, listApiTokens, revokeApiToken } from '#lib/server/auth/api-tokens.ts';
-import { performLogout } from '#lib/server/auth/logout.ts';
 import { mailerConfig } from '#lib/server/mail/mailer.ts';
 import { sendMail } from '#lib/server/mail/send.ts';
 import { testEmail } from '#lib/server/mail/templates/test-email.ts';
@@ -123,9 +122,5 @@ export const actions: Actions = {
 		}
 		await revokeApiToken(id, await resolveAuthorScope(locals.authorSession?.authorId));
 		return { token: { revoked: true as const } };
-	},
-	logout: async ({ cookies }) => {
-		await performLogout(cookies);
-		redirect(303, '/login');
 	}
 };
