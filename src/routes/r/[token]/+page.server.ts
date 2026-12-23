@@ -1,13 +1,11 @@
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
-import { readReaderCookie } from '$lib/server/auth/cookies';
 import {
 	GLOBAL_VERIFICATION_KEY,
 	verificationFailureLimiter,
 	verificationRateLimiter,
 	verificationShareLimiter
 } from '$lib/server/auth/rate-limit';
-import { validateReaderSession } from '$lib/server/auth/sessions';
 import { getPublishedDocument } from '$lib/server/documents/reports';
 import { isMultiAuthor } from '$lib/server/mode';
 import { AppError } from '$lib/server/problem';
@@ -17,7 +15,8 @@ import {
 	requestVerification,
 	serveNeutralClosed
 } from '$lib/server/reader';
-import { getShareByToken, servesConsultation } from '$lib/server/sharing';
+import { mayReadShare } from '$lib/server/reader/access';
+import { getShareByToken } from '$lib/server/sharing';
 import type { DocumentV1, ValidationErrorDetail } from '$lib/schema';
 
 /**
@@ -65,27 +64,14 @@ export const load: PageServerLoad = async ({
 	const share = await getShareByToken(params.token);
 	if (!share || share.status !== 'active') serveNeutralClosed(setHeaders);
 
-	// SINGLE mode (story 8.4): the share IS the consultation grant. A live `open`
-	// share serves the report directly - no email, no verify card, no reader
-	// session. A live `restricted` share is NOT consultation-eligible here (a
-	// MULTI-era artifact whose recipient list cannot be enforced without email),
-	// so it falls through to the neutral closed exit below rather than opening to
-	// anyone holding the link. `servesConsultation` is false in multi mode, so the
-	// verified flow runs untouched there.
-	if (servesConsultation(share)) return serveReport(share.reportId, setHeaders);
+	// A consultation share (single mode) or a live session bound to THIS share
+	// (multi mode, FR23) serves the report directly.
+	if (await mayReadShare(share, cookies)) return serveReport(share.reportId, setHeaders);
 
-	// MULTI mode from here. A `restricted` share reached in single mode (not
-	// consultation-eligible) is closed: the same byte-identical neutral 404 a
-	// revoked/expired/unknown token serves, no leak that it once existed.
+	// A `restricted` share reached in single mode is a MULTI-era artifact whose
+	// recipient list cannot be enforced without email: the same byte-identical
+	// neutral 404 a revoked/expired/unknown token serves.
 	if (!isMultiAuthor()) serveNeutralClosed(setHeaders);
-
-	// FR23: a returning reader with a live session bound to THIS share skips
-	// verification entirely.
-	const readerToken = readReaderCookie(cookies);
-	if (readerToken) {
-		const session = await validateReaderSession(readerToken, share.id);
-		if (session) return serveReport(share.reportId, setHeaders);
-	}
 
 	// No session: prompt for email. The reader page is noindexed by the security
 	// header on /r/*; also keep it uncached so a closed share never serves a
