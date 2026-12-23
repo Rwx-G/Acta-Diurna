@@ -81,6 +81,7 @@ The tool carries the skeleton - structure, templates, rendering, sharing, access
 - **REST API** (`/api/v1`) - full report CRUD, publish lifecycle, duplicate, authenticated data push, and outline-first AI generation (propose an outline, then fill the approved outline into a draft), behaving identically to the workspace because every endpoint is a thin adapter over the same services
 - **Personal access tokens** - `acta_pat_` bearer credentials, shown once, stored as a SHA-256 hash, revoke-only, managed from the workspace
 - **OpenAPI 3.1** spec at `/api/v1/openapi.json` (public) with the document JSON Schema embedded as the single source of truth
+- **Images** - PNG / JPEG / GIF / WebP upload from the editor, the REST API or MCP (10 MB cap, type checked on the file signature, SVG refused); a reader can only load an image that the shared report's published version references
 - **Data ingestion** - CSV / JSON file upload (streamed, capped) and authenticated API push; field inspection, binding to table / chart / KPI slots, automatic rebinding with drift diagnostics on the next refill
 
 ### :envelope: Distribution & access
@@ -98,7 +99,7 @@ The tool carries the skeleton - structure, templates, rendering, sharing, access
 - argon2id author password (single mode), SHA-256 hashing at rest for sessions, share, verification, and API tokens; secrets only in environment, never logged (pino redaction)
 - **Rate limiting** - per-IP token buckets with IP-independent global brakes on login, reader verification (with a per-share sub-brake), and API auth; per-session limits on AI generation and test-send
 - **Enumeration-safety** - neutral, timing-equivalent responses on the reader surface (NFR9); untrusted LLM output validated-on-write and never reaching a sink
-- Production env validation forces a https `ORIGIN` so session cookies are always `Secure`; a background sweep purges spent verification tokens and orphaned uploads
+- Production env validation forces a https `ORIGIN` so session cookies are always `Secure`; a background sweep purges spent verification tokens, orphaned data sets and unreferenced images
 
 ### :package: Deployment & operations
 
