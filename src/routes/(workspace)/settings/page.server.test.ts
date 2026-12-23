@@ -36,14 +36,17 @@ vi.mock('#lib/server/authors/index.ts', () => ({
 }));
 
 const TEST_SCOPE = { authorId: '01970000-0000-7000-8000-0000000000aa' };
-vi.mock('#lib/server/auth/rate-limit.ts', () => ({
+vi.mock('#lib/server/auth/rate-limit.ts', async (importOriginal) => ({
+	...(await importOriginal<object>()),
 	testSendLimiter: { consume: testSendConsume }
 }));
 
+import { aiGenerationKey, aiGenerationLimiter } from '#lib/server/auth/rate-limit.ts';
 import { actions, load } from './+page.server';
 
 beforeEach(() => {
 	vi.clearAllMocks();
+	(aiGenerationLimiter as unknown as { buckets: Map<string, unknown> }).buckets.clear();
 	listApiTokens.mockResolvedValue({ items: [], nextCursor: null });
 	aiConfig.mockReturnValue(null);
 	isAiEnabled.mockReturnValue(false);
@@ -173,6 +176,16 @@ describe('test-ai action', () => {
 
 		expect(chatComplete).toHaveBeenCalledOnce();
 		expect(result.ai).toMatchObject({ ok: true });
+	});
+
+	it('shares the generation budget of the author and stops calling out once it is spent', async () => {
+		aiGenerationLimiter.consume(aiGenerationKey(TEST_SCOPE));
+		while (aiGenerationLimiter.consume(aiGenerationKey(TEST_SCOPE)).allowed);
+
+		const result = (await runTestAi()) as { status: number };
+
+		expect(result.status).toBe(429);
+		expect(chatComplete).not.toHaveBeenCalled();
 	});
 
 	it('surfaces a disabled connector as the redacted problem detail (503)', async () => {

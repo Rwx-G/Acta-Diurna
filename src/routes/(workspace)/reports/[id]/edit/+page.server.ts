@@ -24,7 +24,7 @@ import {
 	type Outline
 } from '#lib/server/ai/generate.ts';
 import { MAX_DOCUMENT_BYTES } from '#lib/editor/index.ts';
-import { aiGenerationLimiter } from '#lib/server/auth/rate-limit.ts';
+import { aiGenerationKey, aiGenerationLimiter } from '#lib/server/auth/rate-limit.ts';
 import { throwErrorPage, rateLimited } from '#lib/server/problem.ts';
 import { runAction } from '#lib/server/action.ts';
 import { parseSlotMapping } from './bind-form';
@@ -218,8 +218,9 @@ export const actions: Actions = {
 	// returned to the client; the hash binds a later approval to THIS outline.
 	'generate-outline': async ({ request, locals }) => {
 		// Cost/DoS brake (5.4 QA): each generate issues a metered LLM call, so an
-		// authenticated author is rate-limited per session BEFORE any chatComplete.
-		const decision = aiGenerationLimiter.consume(`${locals.authorSession!.id}:/generate`);
+		// authenticated author is rate-limited BEFORE any chatComplete.
+		const scope = await resolveAuthorScope(locals.authorSession?.authorId);
+		const decision = aiGenerationLimiter.consume(aiGenerationKey(scope));
 		if (!decision.allowed) {
 			const limited = rateLimited(decision.retryAfterSeconds);
 			return fail(429, { generate: { message: limited.detail ?? limited.title } });
@@ -240,7 +241,7 @@ export const actions: Actions = {
 						dataSetId,
 						requestId: locals.requestId
 					},
-					await resolveAuthorScope(locals.authorSession?.authorId)
+					scope
 				);
 				return {
 					generate: {
@@ -262,9 +263,10 @@ export const actions: Actions = {
 	// validate-on-write every surface uses. An invalid model document is the 422
 	// errors[] and the draft is left untouched.
 	'generate-fill': async ({ params, request, locals }) => {
-		// Same cost/DoS brake as generate-outline, per author session, before any
+		// Same cost/DoS brake as generate-outline, before any
 		// chatComplete in fillFromOutline.
-		const decision = aiGenerationLimiter.consume(`${locals.authorSession!.id}:/generate`);
+		const scope = await resolveAuthorScope(locals.authorSession?.authorId);
+		const decision = aiGenerationLimiter.consume(aiGenerationKey(scope));
 		if (!decision.allowed) {
 			const limited = rateLimited(decision.retryAfterSeconds);
 			return fail(429, { generate: { message: limited.detail ?? limited.title } });
@@ -297,7 +299,7 @@ export const actions: Actions = {
 						dataSetId,
 						requestId: locals.requestId
 					},
-					await resolveAuthorScope(locals.authorSession?.authorId),
+					scope,
 					params.id
 				);
 				return {

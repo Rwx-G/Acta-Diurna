@@ -7,7 +7,11 @@ import { mailerConfig } from '#lib/server/mail/mailer.ts';
 import { sendMail } from '#lib/server/mail/send.ts';
 import { testEmail } from '#lib/server/mail/templates/test-email.ts';
 import { aiConfig, chatComplete, isAiEnabled } from '#lib/server/ai/connector.ts';
-import { testSendLimiter } from '#lib/server/auth/rate-limit.ts';
+import {
+	aiGenerationKey,
+	aiGenerationLimiter,
+	testSendLimiter
+} from '#lib/server/auth/rate-limit.ts';
 import { rateLimited } from '#lib/server/problem.ts';
 import { runAction } from '#lib/server/action.ts';
 
@@ -75,6 +79,12 @@ export const actions: Actions = {
 	// gates first - a disabled connector returns the 503 disabled detail rather
 	// than calling out. No key or host ever reaches the result message.
 	'test-ai': async ({ locals }) => {
+		const scope = await resolveAuthorScope(locals.authorSession?.authorId);
+		const decision = aiGenerationLimiter.consume(aiGenerationKey(scope));
+		if (!decision.allowed) {
+			const limited = rateLimited(decision.retryAfterSeconds);
+			return fail(429, { ai: { ok: false as const, message: limited.detail ?? limited.title } });
+		}
 		return runAction(
 			async () => {
 				const result = await chatComplete(

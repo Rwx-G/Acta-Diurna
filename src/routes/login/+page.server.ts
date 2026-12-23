@@ -3,6 +3,7 @@ import type { Actions, PageServerLoad, RequestEvent } from './$types';
 import { requestAuthorSignIn } from '#lib/server/auth/author-gate.ts';
 import { setAuthorCookie } from '#lib/server/auth/cookies.ts';
 import { verifyAuthorPassword } from '#lib/server/auth/password.ts';
+import { clientKey } from '#lib/server/auth/client-key.ts';
 import {
 	authorVerificationFailureLimiter,
 	authorVerificationRateLimiter,
@@ -99,7 +100,7 @@ async function requestSignInAction(event: RequestEvent) {
 	if (!isMultiAuthor()) return { state: 'sent' as const };
 
 	// Per-IP bucket first, on every submission, so a single IP is always bounded.
-	if (!authorVerificationRateLimiter.consume(`${getClientAddress()}:/login`).allowed) {
+	if (!authorVerificationRateLimiter.consume(`${clientKey(getClientAddress())}:/login`).allowed) {
 		return fail(429, { state: 'throttled' as const });
 	}
 

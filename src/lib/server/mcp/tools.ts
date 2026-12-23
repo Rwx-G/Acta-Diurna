@@ -47,7 +47,7 @@ import {
 	parseOutlineInput
 } from '#lib/server/ai/generate.ts';
 import { AppError, rateLimited } from '#lib/server/problem.ts';
-import { aiGenerationLimiter, mcpGenerationRateKey } from '#lib/server/auth/rate-limit.ts';
+import { aiGenerationLimiter, aiGenerationKey } from '#lib/server/auth/rate-limit.ts';
 import { getPublishedSchema } from '#lib/server/schema/published.ts';
 import { listSkeletons } from '#lib/server/skeletons/skeletons.ts';
 
@@ -306,7 +306,7 @@ export function uploadImageTool(
  *
  * COST/DoS brake: each stage issues a metered LLM call, so both tools consume the
  * SAME `aiGenerationLimiter` the REST generate routes use BEFORE any `chatComplete`,
- * keyed per AUTHOR (`mcpGenerationRateKey(scope.authorId)`; MCP carries no token id).
+ * keyed per AUTHOR (`aiGenerationKey(scope)`; MCP carries no token id).
  * On deny they return the standard 429 problem via the tool error channel and make
  * no LLM call.
  */
@@ -322,7 +322,7 @@ export function generateOutlineTool(
 	scope: AuthorScope
 ): Promise<McpToolResult> {
 	return withProblemMapping(async () => {
-		const decision = aiGenerationLimiter.consume(mcpGenerationRateKey(scope.authorId));
+		const decision = aiGenerationLimiter.consume(aiGenerationKey(scope));
 		if (!decision.allowed) {
 			throw rateLimited(decision.retryAfterSeconds);
 		}
@@ -373,7 +373,7 @@ export function fillOutlineTool(
 					'generate_outline and post it back unchanged.'
 			});
 		}
-		const decision = aiGenerationLimiter.consume(mcpGenerationRateKey(scope.authorId));
+		const decision = aiGenerationLimiter.consume(aiGenerationKey(scope));
 		if (!decision.allowed) {
 			throw rateLimited(decision.retryAfterSeconds);
 		}

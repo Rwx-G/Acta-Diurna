@@ -1,6 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
 import { setReaderCookie } from '#lib/server/auth/cookies.ts';
+import { clientKey } from '#lib/server/auth/client-key.ts';
 import {
 	GLOBAL_VERIFICATION_KEY,
 	verificationFailureLimiter,
@@ -104,7 +105,7 @@ function withinVerificationLimit(
 	shareId: string,
 	tokenAttempt: boolean
 ): boolean {
-	const perIp = verificationRateLimiter.consume(`${clientAddress}:${shareId}`);
+	const perIp = verificationRateLimiter.consume(`${clientKey(clientAddress)}:${shareId}`);
 	if (!perIp.allowed) return false;
 	if (!tokenAttempt) return true;
 	const perShare = verificationShareLimiter.consume(shareId);

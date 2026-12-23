@@ -1,7 +1,7 @@
 import type { RequestHandler } from './$types';
 import { resolveApiAuthorScope } from '#lib/server/authors/index.ts';
 import { fillFromOutline } from '#lib/server/ai/generate.ts';
-import { aiGenerationLimiter } from '#lib/server/auth/rate-limit.ts';
+import { aiGenerationKey, aiGenerationLimiter } from '#lib/server/auth/rate-limit.ts';
 import { rateLimited } from '#lib/server/problem.ts';
 import { runApi } from '#lib/server/api.ts';
 import { readFillRequest } from '../body';
@@ -30,19 +30,19 @@ import { readFillRequest } from '../body';
  * invalid model document is the validator's 422 problem+json with `errors[]` and the
  * draft is left UNTOUCHED - no bypass.
  *
- * COST/DoS brake: each fill issues a metered LLM call, rate-limited per token before
+ * COST/DoS brake: each fill issues a metered LLM call, rate-limited per author before
  * any `chatComplete`, returning the workspace's 429 problem on deny.
  */
 export const POST: RequestHandler = ({ request, locals }) =>
 	runApi(async () => {
 		const identity = locals.apiIdentity!;
-		const decision = aiGenerationLimiter.consume(`${identity.tokenId}:/api/generate`);
+		const scope = await resolveApiAuthorScope(identity);
+		const decision = aiGenerationLimiter.consume(aiGenerationKey(scope));
 		if (!decision.allowed) {
 			throw rateLimited(decision.retryAfterSeconds);
 		}
 
 		const fill = await readFillRequest(request);
-		const scope = await resolveApiAuthorScope(identity);
 		const report = await fillFromOutline(
 			{
 				intent: '',
