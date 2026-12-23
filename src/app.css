@@ -36,7 +36,7 @@
 	/* Semantic workspace colors - desaturated, AA floor, chrome only (never
 	   inside report content per the UX color rule). */
 	--color-green: #2f6b4a;
-	--color-amber: #8a5a13;
+	--color-amber: #7d5010;
 	--color-danger: #a23b3b;
 	--color-green-12: color-mix(in srgb, var(--color-green) 12%, transparent);
 	--color-amber-12: color-mix(in srgb, var(--color-amber) 12%, transparent);

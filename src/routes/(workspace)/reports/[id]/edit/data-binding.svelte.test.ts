@@ -138,17 +138,48 @@ const DATA_SET = {
 	injectedAt: new Date('2026-06-12T07:00:00Z')
 };
 
-async function renderEditor(report: ReportProp) {
+async function renderEditor(report: ReportProp, aiEnabled = false) {
 	submitDrivers.clear();
 	const { default: ReportEditor } = await import('./ReportEditor.svelte');
 	return render(ReportEditor, {
 		report,
 		dataSets: [DATA_SET],
 		skeletons: [],
-		aiEnabled: false,
+		aiEnabled,
 		form: null
 	});
 }
+
+describe('AI fill', () => {
+	it('refuses edits while the content is being generated, then gives the editor back', async () => {
+		const { container, getByLabelText, getByRole } = await renderEditor(
+			sampleReport(staticTableDocument(), new Date('2026-06-12T09:30:00Z')),
+			true
+		);
+		const layout = () => container.querySelector('.editor-layout') as HTMLElement;
+
+		await getByLabelText('What should the report cover?').fill('Weekly operations');
+		await getByRole('button', { name: 'Request outline' }).click();
+		const outline = { title: 'Weekly', sections: [] };
+		await drive('?/generate-outline', {
+			type: 'success',
+			status: 200,
+			location: '/reports/01970000-0000-7000-8000-000000000001/edit',
+			data: { generate: { outline, outlineHash: 'hash' } }
+		});
+		await getByRole('button', { name: 'Approve outline & generate' }).click();
+		await expect.poll(() => layout().inert).toBe(true);
+
+		await drive('?/generate-fill', {
+			type: 'failure',
+			status: 502,
+			location: '/reports/01970000-0000-7000-8000-000000000001/edit',
+			data: { generate: { message: 'The model did not answer.' } }
+		});
+		await expect.poll(() => layout().inert).toBe(false);
+		await expect.element(getByRole('alert')).toHaveTextContent('The model did not answer.');
+	});
+});
 
 describe('Editor data binding - token reconciliation (Epic 10.5)', () => {
 	it('advances the concurrency token after a bind so the next save asserts the post-bind state', async () => {

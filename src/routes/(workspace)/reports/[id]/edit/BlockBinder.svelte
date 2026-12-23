@@ -3,6 +3,7 @@
 	import { enhanceForm } from '#lib/ui/enhance-form.ts';
 	import type { BindingSlot, DocumentV1 } from '#lib/schema/index.ts';
 	import Button from '#lib/ui/Button.svelte';
+	import { dataSetLabel } from './data-set-label.ts';
 	import type { BindActionResult, BindingGuard } from './editor-types';
 	import type { PageData } from './$types';
 
@@ -126,7 +127,7 @@
 					Data set
 					<select bind:value={dataSetId}>
 						{#each dataSets as set (set.id)}
-							<option value={set.id}>{set.filename}</option>
+							<option value={set.id}>{dataSetLabel(set)}</option>
 						{/each}
 					</select>
 				</label>
@@ -142,7 +143,7 @@
 									<td>{field.name}</td>
 									<td><span class="type">{field.type}</span></td>
 									<td>
-										<select bind:value={roles[field.name]}>
+										<select bind:value={roles[field.name]} aria-label={`Slot for ${field.name}`}>
 											<option value="">Unbound</option>
 											{#each roleOptions as option (option.value)}
 												<option value={option.value}>{option.label}</option>
@@ -169,7 +170,6 @@
 
 <style>
 	.binder {
-		max-width: 880px;
 		margin-top: var(--space-6);
 		padding: var(--space-4);
 		border: 1px solid var(--color-ink-12);

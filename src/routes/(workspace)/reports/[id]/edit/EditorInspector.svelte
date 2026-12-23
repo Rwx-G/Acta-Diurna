@@ -37,7 +37,7 @@
 		/** The editor's dirty/saving guard (Epic 10.5), for the inline remap. */
 		bindingGuard: BindingGuard;
 		/** Reports a successful inline remap UP so the editor reconciles the token (Epic 10.5). */
-		onRemapped: (savedAt: string, document: DocumentV1, blockId: string) => void;
+		onRemapped: (savedAt: string, document: DocumentV1, blockId: string, field: string) => void;
 		onEdit: () => void;
 		/** Moves an element elsewhere in the document (here: a block to another section). */
 		onMove: (element: EditorElementRef, target: DropTarget) => void;
@@ -131,14 +131,15 @@
 	// The inline remap (Epic 10.5): the SAME `?/remap` action and submit behavior the
 	// block card used to host, now driven from the inspector for the selected block. The
 	// dirty/saving guard and the onRemapped reconcile are preserved exactly.
-	const submitRemap: SubmitFunction = ({ cancel }) => {
+	const submitRemap: SubmitFunction = ({ formData, cancel }) => {
 		if (!bindingGuard(cancel)) return;
+		const field = String(formData.get('expectedField') ?? '');
 		return async ({ result }) => {
 			if (result.type === 'success') {
 				remapOpen = false;
 				const payload = result.data as Partial<RemapActionResult> | undefined;
 				if (payload?.remappedAt && payload.document && selectedBlock) {
-					onRemapped(payload.remappedAt, payload.document, selectedBlock.id);
+					onRemapped(payload.remappedAt, payload.document, selectedBlock.id, field);
 				}
 			}
 		};

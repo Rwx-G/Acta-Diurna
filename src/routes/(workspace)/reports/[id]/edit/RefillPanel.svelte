@@ -8,6 +8,8 @@
 	import BindingSummaryView from '#lib/ui/BindingSummary.svelte';
 	import DiagnosticPanel from '#lib/ui/DiagnosticPanel.svelte';
 	import RemapForm from './RemapForm.svelte';
+	import { dataSetLabel } from './data-set-label.ts';
+	import { withoutDrift } from './editor-state';
 	import type { BindingGuard, RebindActionResult, RemapActionResult } from './editor-types';
 	import type { PageData } from './$types';
 
@@ -32,7 +34,7 @@
 			diagnostics: BlockDiagnostic[],
 			dataSetId: string
 		) => void;
-		onRemapped: (savedAt: string, document: DocumentV1, blockId: string) => void;
+		onRemapped: (savedAt: string, document: DocumentV1, blockId: string, field: string) => void;
 		/**
 		 * The editor's dirty/saving guard (Epic 10.5): a rebind / remap reseeds the
 		 * working copy from the server document, so it must not run while unsaved edits
@@ -96,18 +98,22 @@
 		// Block the remap while the editor has unsaved edits in flight (the DATA-LOSS
 		// guard): a remap reseed would overwrite them. Let the autosave land, then retry.
 		if (!bindingGuard(cancel)) return;
-		const remappedBlockId = String(formData.get('blockId') ?? '');
+		const blockId = String(formData.get('blockId') ?? '');
+		const field = String(formData.get('expectedField') ?? '');
 		return async ({ result }) => {
 			if (result.type === 'success') {
-				message = 'Field remapped and re-resolved.';
+				// The panel holds its own diagnostics; the editor updates the block-level ones.
+				diagnostics = withoutDrift(diagnostics, blockId, field);
+				const missing = diagnostics.find((d) => d.blockId === blockId)?.drifts.length ?? 0;
+				message =
+					missing > 0
+						? `Field remapped. ${missing} more to remap before the block refills.`
+						: 'Field remapped and block refilled.';
 				messageVariant = 'ok';
-				openBlockId = null;
-				// Drop the now-green block from the panel's local diagnostics too, so its
-				// amber chip clears here (the editor clears the block-level one via onRemapped).
-				diagnostics = diagnostics.filter((d) => d.blockId !== remappedBlockId);
+				if (missing === 0) openBlockId = null;
 				const payload = result.data as Partial<RemapActionResult> | undefined;
 				if (payload?.remappedAt && payload.document) {
-					onRemapped(payload.remappedAt, payload.document, remappedBlockId);
+					onRemapped(payload.remappedAt, payload.document, blockId, field);
 				}
 			} else if (result.type === 'failure') {
 				const payload = result.data as { message?: string } | undefined;
@@ -141,7 +147,7 @@
 					Fresh data set
 					<select bind:value={dataSetId}>
 						{#each dataSets as set (set.id)}
-							<option value={set.id}>{set.filename}</option>
+							<option value={set.id}>{dataSetLabel(set)}</option>
 						{/each}
 					</select>
 				</label>
@@ -198,7 +204,6 @@
 
 <style>
 	.refill {
-		max-width: 880px;
 		margin-top: var(--space-6);
 		padding: var(--space-4);
 		border: 1px solid var(--color-ink-12);

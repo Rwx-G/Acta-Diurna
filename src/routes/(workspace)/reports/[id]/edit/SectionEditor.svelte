@@ -316,9 +316,10 @@
 	/* The drag handle, and the persistent hint that the card reorders. Pointer only
 	   (aria-hidden): the move buttons are the keyboard path (NFR15). */
 	.gutter-hint {
+		order: 1;
 		display: inline-flex;
 		align-items: center;
-		color: var(--color-ink-25);
+		color: var(--color-ink-65);
 		font-size: 18px;
 		cursor: grab;
 	}

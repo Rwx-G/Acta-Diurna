@@ -2,6 +2,7 @@
 	import type { SubmitFunction } from '$app/forms';
 	import { enhanceForm } from '#lib/ui/enhance-form.ts';
 	import Button from '#lib/ui/Button.svelte';
+	import { dataSetLabel } from './data-set-label.ts';
 	import type { Outline } from '#lib/server/ai/generate.ts';
 	import type { PageData } from './$types';
 
@@ -21,10 +22,19 @@
 		bindingGuard: (cancel: () => void) => boolean;
 		/** Called once the filled document is stored: the editor must reload it. */
 		onFilled: () => Promise<void>;
+		/** True while a fill runs, so the editor can refuse edits that would be lost. */
+		filling?: boolean;
 	}
 
-	let { skeletons, dataSets, disabled, expectedUpdatedAt, bindingGuard, onFilled }: Props =
-		$props();
+	let {
+		skeletons,
+		dataSets,
+		disabled,
+		expectedUpdatedAt,
+		bindingGuard,
+		onFilled,
+		filling = $bindable(false)
+	}: Props = $props();
 
 	let intent = $state('');
 	let skeletonId = $state('');
@@ -37,7 +47,6 @@
 	let outline = $state<Outline | null>(null);
 	let outlineHash = $state('');
 	let requesting = $state(false);
-	let filling = $state(false);
 	let message = $state<string | null>(null);
 	let stage = $state<'request' | 'review' | 'done'>('request');
 
@@ -108,9 +117,9 @@
 		filling = true;
 		message = null;
 		return async ({ result }) => {
+			if (result.type === 'success') await onFilled();
 			filling = false;
 			if (result.type === 'success') {
-				await onFilled();
 				stage = 'done';
 				message = 'Report generated. The editor now shows the filled draft.';
 			} else if (result.type === 'failure') {
@@ -162,7 +171,7 @@
 				<select name="dataSetId" bind:value={dataSetId}>
 					<option value="">No data set</option>
 					{#each dataSets as dataSet (dataSet.id)}
-						<option value={dataSet.id}>{dataSet.filename}</option>
+						<option value={dataSet.id}>{dataSetLabel(dataSet)}</option>
 					{/each}
 				</select>
 			</label>
@@ -233,6 +242,12 @@
 		<Button variant="secondary" onclick={reset}>Generate again</Button>
 	{/if}
 
+	{#if filling}
+		<p class="note" role="status">
+			The report cannot be edited until the content arrives. This can take a minute.
+		</p>
+	{/if}
+
 	{#if message && stage !== 'done'}
 		<p class="problem" role="alert">{message}</p>
 	{/if}
@@ -240,7 +255,6 @@
 
 <style>
 	.generate {
-		max-width: 880px;
 		margin-top: var(--space-6);
 		padding: var(--space-4);
 		border: 1px solid var(--color-ink-12);
@@ -268,6 +282,7 @@
 	textarea,
 	select,
 	input {
+		box-sizing: border-box;
 		width: 100%;
 		padding: var(--space-2) var(--space-3);
 		font: inherit;

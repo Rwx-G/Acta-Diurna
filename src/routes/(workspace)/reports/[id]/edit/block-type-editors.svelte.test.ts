@@ -307,7 +307,7 @@ describe('TableBlockEditor changes since the previous issue', () => {
 			}
 		});
 		const { getByLabelText } = render(TableBlockEditor, { block, onEdit: vi.fn() });
-		const rowKey = getByLabelText('Match rows with the previous issue by');
+		const rowKey = getByLabelText('Recognize each row by');
 		await expect.element(rowKey).not.toBeInTheDocument();
 
 		await getByLabelText('Column 2 shows changes').click();
@@ -319,5 +319,44 @@ describe('TableBlockEditor changes since the previous issue', () => {
 		await getByLabelText('Column 1 key').fill('area');
 		expect(block.rowKey).toBe('area');
 		expect(block.binding?.fields[0].slot?.key).toBe('area');
+	});
+
+	it('asks which column names the rows when it cannot tell', async () => {
+		const block: TableBlock = $state({
+			type: 'table',
+			id: 'scores',
+			columns: [
+				{ key: 'team', label: 'Team' },
+				{ key: 'person', label: 'Person' },
+				{ key: 'score', label: 'Score', showChange: true }
+			],
+			rows: [{ team: 'Core', person: 'Bob', score: 5 }]
+		});
+		const { getByLabelText, getByText } = render(TableBlockEditor, { block, onEdit: vi.fn() });
+		await expect.element(getByText(/No single column names the rows/)).toBeVisible();
+
+		await getByLabelText('Recognize each row by').selectOptions('person');
+		expect(block.rowKey).toBe('person');
+		await expect.element(getByText(/No single column names the rows/)).not.toBeInTheDocument();
+	});
+
+	it('unmaps a removed column, so a refill does not bring it back', async () => {
+		const block: TableBlock = $state({
+			type: 'table',
+			id: 'metrics',
+			columns: [
+				{ key: 'region', label: 'Region' },
+				{ key: 'value', label: 'Value' }
+			],
+			binding: {
+				fields: [
+					{ name: 'region', type: 'string', slot: { role: 'column' } },
+					{ name: 'amount', type: 'number', slot: { role: 'column', key: 'value' } }
+				]
+			}
+		});
+		const { getByRole } = render(TableBlockEditor, { block, onEdit: vi.fn() });
+		await getByRole('button', { name: 'Remove column 2' }).click();
+		expect(block.binding?.fields.map((field) => field.slot?.role)).toEqual(['column', undefined]);
 	});
 });

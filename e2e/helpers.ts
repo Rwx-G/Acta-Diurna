@@ -4,7 +4,7 @@
  * factory are identical across the editor specs, so they live here and are
  * imported from one source rather than copied per file.
  */
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { E2E_BASE_URL } from './fixtures.ts';
 
 /** Origin + form content-type for a Playwright request-context POST to a SvelteKit action. */
@@ -28,6 +28,12 @@ export async function createDraft(page: Page): Promise<string> {
 	const reportId = body.location?.match(/^\/reports\/([0-9a-f-]+)\/edit$/)?.[1];
 	expect(reportId).toBeTruthy();
 	return reportId!;
+}
+
+/** Picks the newest data set with this file name: the lists show the upload date after it. */
+export async function selectDataSet(select: Locator, filename: string): Promise<void> {
+	const option = select.locator('option', { hasText: filename }).first();
+	await select.selectOption((await option.getAttribute('value')) ?? '');
 }
 
 /**

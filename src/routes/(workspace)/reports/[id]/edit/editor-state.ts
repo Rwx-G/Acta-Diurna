@@ -26,6 +26,7 @@ import {
 // out of the reader-shared render chunk.
 import { formatIssuePath } from '#lib/schema/issue-path.ts';
 import { moveItem, type EditorIssue } from '#lib/editor/index.ts';
+import type { BlockDiagnostic } from '#lib/server/ingestion/index.ts';
 
 export {
 	groupErrorsByLocation,
@@ -34,6 +35,22 @@ export {
 	type EditorIssue,
 	type ErrorsByKey
 } from '#lib/editor/index.ts';
+
+/**
+ * The diagnostics once one drifted field has been remapped. The block leaves the list
+ * with its last drift; before that it is only waiting for the other fields.
+ */
+export function withoutDrift(
+	diagnostics: BlockDiagnostic[],
+	blockId: string,
+	field: string
+): BlockDiagnostic[] {
+	return diagnostics.flatMap((diagnostic) => {
+		if (diagnostic.blockId !== blockId) return [diagnostic];
+		const drifts = diagnostic.drifts.filter((drift) => drift.expected !== field);
+		return drifts.length === 0 ? [] : [{ ...diagnostic, state: 'drifted' as const, drifts }];
+	});
+}
 
 /**
  * Optimistic client-side validation for the WYSIWYG editor (Epic 10.1): parses
