@@ -53,7 +53,7 @@ export interface Brick {
 
 // Section/block ids only need to satisfy the schema slug rule (lowercase
 // alphanumerics + single hyphens); a lowercase UUID matches it. crypto.randomUUID
-// exists in both the browser and Node 22 - the same id source the 1.5 editor uses
+// exists in both the browser and Node - the same id source the 1.5 editor uses
 // for document-internal anchors (never a database key).
 function newId(): string {
 	return crypto.randomUUID();

@@ -102,7 +102,7 @@ export interface MatrixBlockOption {
 // anchors, not database keys. The UUIDv7 rule applies only to the report row id,
 // which the server assigns on create; a crypto.randomUUID() here is a
 // convenient slug-valid unique value and is never persisted as a row primary
-// key. crypto.randomUUID() exists in both the browser and Node 22.
+// key. crypto.randomUUID() exists in both the browser and Node.
 function newId(): string {
 	return crypto.randomUUID();
 }
