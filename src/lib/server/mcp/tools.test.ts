@@ -6,6 +6,7 @@ vi.mock('#lib/server/documents/reports.ts', () => ({
 	getReport: vi.fn(),
 	createReport: vi.fn(),
 	createReportWithDocument: vi.fn(),
+	duplicateReport: vi.fn(),
 	updateReportDocument: vi.fn(),
 	updateReportTitle: vi.fn(),
 	publishReport: vi.fn(),
@@ -14,6 +15,8 @@ vi.mock('#lib/server/documents/reports.ts', () => ({
 }));
 
 vi.mock('#lib/server/skeletons/skeletons.ts', () => ({
+	getSkeleton: vi.fn(),
+	instantiateReport: vi.fn(),
 	listSkeletons: vi.fn()
 }));
 
@@ -38,6 +41,8 @@ vi.mock('#lib/server/ai/generate.ts', async (importActual) => {
 		generateOutline: vi.fn(),
 		fillFromOutline: vi.fn(),
 		hashOutline: vi.fn(),
+		approveOutline: actual.approveOutline,
+		invalidOutline: actual.invalidOutline,
 		parseOutlineInput: actual.parseOutlineInput
 	};
 });
@@ -53,6 +58,7 @@ import {
 	createReport,
 	createReportWithDocument,
 	deleteDraft,
+	duplicateReport,
 	getReport,
 	listReports,
 	publishReport,
@@ -62,22 +68,35 @@ import {
 	type Report
 } from '#lib/server/documents/reports.ts';
 import { AppError } from '#lib/server/problem.ts';
-import { listSkeletons } from '#lib/server/skeletons/skeletons.ts';
+import {
+	getSkeleton,
+	instantiateReport,
+	listSkeletons,
+	type Skeleton
+} from '#lib/server/skeletons/skeletons.ts';
 import {
 	ingestBytes,
 	MAX_UPLOAD_BYTES,
 	rebindReport,
 	type DataSet
 } from '#lib/server/ingestion/index.ts';
-import { fillFromOutline, generateOutline, hashOutline } from '#lib/server/ai/generate.ts';
+import {
+	fillFromOutline,
+	generateOutline,
+	hashOutline,
+	type Outline
+} from '#lib/server/ai/generate.ts';
 import { aiGenerationLimiter } from '#lib/server/auth/rate-limit.ts';
 import {
+	approveOutlineTool,
 	createReportTool,
 	deleteReportTool,
+	duplicateReportTool,
 	fillOutlineTool,
 	generateOutlineTool,
 	getReportTool,
 	getSchemaTool,
+	getSkeletonTool,
 	listReportsTool,
 	listSkeletonsTool,
 	publishReportTool,
@@ -143,6 +162,46 @@ describe('get_schema tool', () => {
 		const body = payload(result) as { schema: unknown };
 		const committed: unknown = JSON.parse(readFileSync('static/schema/v1.json', 'utf8'));
 		expect(body.schema).toEqual(committed);
+	});
+});
+
+describe('recurring-report tools', () => {
+	const SKELETON_ID = '01970000-0000-7000-8000-0000000000e1';
+
+	it('create_report instantiates a skeleton when one is named', async () => {
+		vi.mocked(instantiateReport).mockResolvedValue(REPORT);
+		const result = await createReportTool({ skeletonId: SKELETON_ID }, TEST_SCOPE);
+
+		expect(instantiateReport).toHaveBeenCalledExactlyOnceWith(SKELETON_ID, TEST_SCOPE);
+		expect(createReportMock).not.toHaveBeenCalled();
+		expect(payload(result)).toMatchObject({ id: REPORT.id });
+	});
+
+	it('duplicate_report and get_skeleton pass the caller scope to their service', async () => {
+		vi.mocked(duplicateReport).mockResolvedValue(REPORT);
+		vi.mocked(getSkeleton).mockResolvedValue({ id: SKELETON_ID } as Skeleton);
+
+		await duplicateReportTool(REPORT.id, TEST_SCOPE);
+		await getSkeletonTool(SKELETON_ID, TEST_SCOPE);
+
+		expect(duplicateReport).toHaveBeenCalledExactlyOnceWith(REPORT.id, TEST_SCOPE);
+		expect(getSkeleton).toHaveBeenCalledExactlyOnceWith(SKELETON_ID, TEST_SCOPE);
+	});
+
+	it('approve_outline gives an edited outline the hash the fill will recompute', async () => {
+		const { hashOutline: realHash } = await vi.importActual<
+			typeof import('#lib/server/ai/generate.ts')
+		>('#lib/server/ai/generate.ts');
+		const outline: Outline = {
+			title: 'Edited',
+			sections: [{ title: 'S', intent: '', blocks: [{ type: 'text', intent: 'x' }] }]
+		};
+
+		const approved = payload(await approveOutlineTool({ outline })) as { outlineHash: string };
+		expect(approved.outlineHash).toBe(realHash(outline));
+
+		const refused = await approveOutlineTool({ outline: { title: 'No sections' } });
+		expect(refused.isError).toBe(true);
 	});
 });
 

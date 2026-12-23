@@ -347,9 +347,10 @@ export function buildOpenApiDocument(): Record<string, unknown> {
 				CreateReportRequest: {
 					type: 'object',
 					description:
-						'Either an initial `document` (instantiated as-is) or an optional `title` for a blank starter draft.',
+						'An initial `document` (instantiated as-is), a `skeletonId` to start from a saved skeleton, or an optional `title` for a blank starter draft; the first one present wins, in that order.',
 					properties: {
 						title: { type: 'string' },
+						skeletonId: { type: 'string', format: 'uuid' },
 						document: { $ref: '#/components/schemas/Document' }
 					}
 				},
@@ -441,6 +442,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
 						'201': reportResponse('The created draft report.'),
 						'400': problemResponse('Malformed request body.'),
 						'401': UNAUTHORIZED,
+						'404': problemResponse('The skeleton was not found.'),
 						'422': VALIDATION
 					}
 				}
@@ -549,7 +551,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
 					summary: 'Propose a report outline (outline-first generation, stage 1)',
 					operationId: 'generateOutline',
 					description:
-						'From an `intent` (optionally grounded on a skeleton and/or data set) the configured LLM proposes a bounded, reviewable outline (FR32). Returns the outline plus its content hash; approve the outline, then post it back with the hash to `/reports/generate/outline` -> `/reports/generate/fill`. Both AI gates apply: a disabled instance returns 503 and makes NO outbound call. The flow is owner-scoped to the calling token. Writes nothing.',
+						'From an `intent` (optionally grounded on a skeleton and/or data set) the configured LLM proposes a bounded, reviewable outline (FR32). Returns the outline plus its content hash; post both back to `/reports/generate/fill`, or, after editing the outline, get its new hash from `/reports/generate/approve`. Both AI gates apply: a disabled instance returns 503 and makes NO outbound call. The flow is owner-scoped to the calling token. Writes nothing.',
 					requestBody: {
 						required: true,
 						content: {
@@ -572,6 +574,104 @@ export function buildOpenApiDocument(): Record<string, unknown> {
 						'429': RATE_LIMITED,
 						'502': AI_FAILED,
 						'503': AI_DISABLED
+					}
+				}
+			},
+			'/reports/generate/approve': {
+				post: {
+					summary: 'Approve an edited outline',
+					operationId: 'approveOutline',
+					description:
+						'Checks an outline the caller edited and returns it with its hash, ready for `/reports/generate/fill`. An unedited outline already has its hash. Makes no model call and writes nothing.',
+					requestBody: {
+						required: true,
+						content: {
+							'application/json': {
+								schema: {
+									type: 'object',
+									required: ['outline'],
+									properties: { outline: { $ref: '#/components/schemas/Outline' } }
+								}
+							}
+						}
+					},
+					responses: {
+						'200': {
+							description: 'The outline and its approval hash.',
+							content: {
+								'application/json': {
+									schema: { $ref: '#/components/schemas/GenerateOutlineResponse' }
+								}
+							}
+						},
+						'400': problemResponse('Malformed request body or misshapen outline.'),
+						'401': UNAUTHORIZED
+					}
+				}
+			},
+			'/skeletons': {
+				get: {
+					summary: 'List skeletons',
+					operationId: 'listSkeletons',
+					responses: {
+						'200': {
+							description: 'The skeleton library, most recently updated first.',
+							content: {
+								'application/json': {
+									schema: {
+										type: 'object',
+										required: ['items'],
+										properties: {
+											items: {
+												type: 'array',
+												items: {
+													type: 'object',
+													required: ['id', 'name', 'updatedAt'],
+													properties: {
+														id: { type: 'string', format: 'uuid' },
+														name: { type: 'string' },
+														updatedAt: { type: 'string', format: 'date-time' }
+													}
+												}
+											}
+										}
+									}
+								}
+							}
+						},
+						'401': UNAUTHORIZED
+					}
+				}
+			},
+			'/skeletons/{id}': {
+				parameters: [
+					{ name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }
+				],
+				get: {
+					summary: 'Get a skeleton',
+					operationId: 'getSkeleton',
+					responses: {
+						'200': {
+							description: 'The skeleton with its document.',
+							content: {
+								'application/json': {
+									schema: {
+										type: 'object',
+										required: ['id', 'name', 'schemaVersion', 'document', 'createdAt', 'updatedAt'],
+										properties: {
+											id: { type: 'string', format: 'uuid' },
+											name: { type: 'string' },
+											schemaVersion: { type: 'integer' },
+											document: { $ref: '#/components/schemas/Document' },
+											createdAt: { type: 'string', format: 'date-time' },
+											updatedAt: { type: 'string', format: 'date-time' }
+										}
+									}
+								}
+							}
+						},
+						'401': UNAUTHORIZED,
+						'404': problemResponse('Skeleton not found.')
 					}
 				}
 			},

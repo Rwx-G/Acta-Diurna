@@ -12,7 +12,7 @@
  */
 import { AppError } from '#lib/server/problem.ts';
 import type { Outline } from '#lib/server/ai/generate.ts';
-import { readExpectedUpdatedAt, readJsonObject } from '../body';
+import { readExpectedUpdatedAt, readJsonObject, readOptionalId } from '../body';
 
 function malformedBody(detail: string): AppError {
 	return new AppError({
@@ -28,14 +28,6 @@ function readIntent(body: Record<string, unknown>): string {
 	const raw = body['intent'];
 	if (raw === undefined || raw === null) return '';
 	if (typeof raw !== 'string') throw malformedBody('`intent` must be a string.');
-	return raw;
-}
-
-/** Reads an optional id field (skeleton / data set / report); a non-string is a 400, absent is null. */
-function readOptionalId(body: Record<string, unknown>, key: string): string | null {
-	const raw = body[key];
-	if (raw === undefined || raw === null) return null;
-	if (typeof raw !== 'string') throw malformedBody(`\`${key}\` must be a string.`);
 	return raw;
 }
 

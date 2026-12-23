@@ -1,8 +1,6 @@
 /**
  * The Acta Diurna MCP server (story 5.1, FR31) - the FOURTH entry surface over
  * the SAME service layer (reader cookie / author cookie / REST PAT / MCP PAT).
- * Read-only in 5.1; the write tools (5.2) register on this same instance and
- * transport.
  *
  * Capabilities are exposed as TOOLS (the most agent-portable MCP primitive): an
  * agent that can call tools can drive the whole surface without resource-template
@@ -11,14 +9,18 @@
  */
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
+import { version as productVersion } from '../../../../package.json';
 import type { AuthorScope } from '#lib/server/authors/index.ts';
 import {
+	approveOutlineTool,
 	createReportTool,
 	deleteReportTool,
+	duplicateReportTool,
 	fillOutlineTool,
 	generateOutlineTool,
 	getReportTool,
 	getSchemaTool,
+	getSkeletonTool,
 	listReportsTool,
 	listSkeletonsTool,
 	publishReportTool,
@@ -47,7 +49,7 @@ const expectedUpdatedAtArg = z
 	.describe('Optimistic-concurrency token: the ISO 8601 updatedAt you last saw.');
 
 export const MCP_SERVER_NAME = 'acta-diurna';
-export const MCP_SERVER_VERSION = '0.8.0';
+export const MCP_SERVER_VERSION = productVersion;
 
 // A permissive outline shape: the generation service re-bounds the outline when it
 // assembles the document and `validateDocument` is the final gate, so the tool
@@ -56,7 +58,7 @@ export const MCP_SERVER_VERSION = '0.8.0';
 // for the fill.
 const outlineArg = z
 	.record(z.string(), z.unknown())
-	.describe('The approved outline object as returned by generate_outline.');
+	.describe('The outline object, as returned by generate_outline or edited since.');
 
 /**
  * Builds a fresh `McpServer` with the discovery (read) + authoring (write) tool
@@ -75,11 +77,14 @@ export function buildMcpServer(scope: AuthorScope): McpServer {
 				'to orient, then author with create_report / update_report / publish_report / ' +
 				'unpublish_report / delete_report. Push CSV or JSON data onto a draft report and ' +
 				'auto-rebind its blocks with push_data_set. Store a picture with upload_image and put the ' +
-				'returned id in an image block. To author with AI, call generate_outline ' +
-				'to get a proposed outline plus its hash, review and (if needed) edit it, then call ' +
-				'generate_report with the approved outline and that hash to fill a schema-valid draft ' +
-				'(AI generation must be configured and enabled on the instance). The same service ' +
-				'layer, validation, and problem-details errors apply as the REST API.'
+				'returned id in an image block. For a recurring report, start the next issue with ' +
+				'duplicate_report (it keeps the link to the previous issue, so readers can see what ' +
+				'changed) or from a skeleton with create_report, then push the new data. To author ' +
+				'with AI, call generate_outline to get a proposed outline plus its hash and review it; ' +
+				'if you edit it, call approve_outline to get the hash of the edited version. Then call ' +
+				'generate_report with the outline and its hash to fill a schema-valid draft (AI ' +
+				'generation must be configured and enabled on the instance). The same service layer, ' +
+				'validation, and problem-details errors apply as the REST API.'
 		}
 	);
 
@@ -103,6 +108,44 @@ export function buildMcpServer(scope: AuthorScope): McpServer {
 			annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false }
 		},
 		() => listSkeletonsTool(scope)
+	);
+
+	server.registerTool(
+		'get_skeleton',
+		{
+			title: 'Get skeleton',
+			description:
+				'Returns one skeleton with its full document. An unknown id is a not-found error result.',
+			inputSchema: { id: z.string().uuid().describe('The skeleton id (UUID).') },
+			annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false }
+		},
+		({ id }) => getSkeletonTool(id, scope)
+	);
+
+	server.registerTool(
+		'duplicate_report',
+		{
+			title: 'Duplicate report',
+			description:
+				'Creates a new draft from a copy of a report, published or not, and records the source ' +
+				'as its previous issue. Returns the new draft.',
+			inputSchema: { id: reportIdArg },
+			annotations: { readOnlyHint: false, idempotentHint: false, openWorldHint: false }
+		},
+		({ id }) => duplicateReportTool(id, scope)
+	);
+
+	server.registerTool(
+		'approve_outline',
+		{
+			title: 'Approve an edited outline',
+			description:
+				'Checks an outline you edited and returns { outline, outlineHash } for generate_report. ' +
+				'Not needed for an unedited outline. Makes no model call and writes nothing.',
+			inputSchema: { outline: outlineArg },
+			annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false }
+		},
+		(input) => approveOutlineTool(input)
 	);
 
 	server.registerTool(
@@ -150,10 +193,17 @@ export function buildMcpServer(scope: AuthorScope): McpServer {
 		{
 			title: 'Create report',
 			description:
-				'Creates a draft report. With a `document` it instantiates that document; without ' +
-				'one it seeds a blank starter with an optional `title`. Returns the created report. ' +
+				'Creates a draft report from a `document`, from a saved skeleton (`skeletonId`), or as ' +
+				'a blank starter with an optional `title`. Returns the created report. ' +
 				'An invalid document is a validation error result carrying the actionable errors[].',
 			inputSchema: {
+				skeletonId: z
+					.string()
+					.uuid()
+					.optional()
+					.describe(
+						'Skeleton to start from (UUID, see list_skeletons); ignored if document given.'
+					),
 				title: z
 					.string()
 					.optional()
