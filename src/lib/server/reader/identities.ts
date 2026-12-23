@@ -64,3 +64,12 @@ export async function getIdentityByEmail(
 		.limit(1);
 	return rows[0] ?? null;
 }
+
+export async function getIdentityEmail(id: string): Promise<string | null> {
+	const [row] = await getDb()
+		.select({ email: readerIdentities.email })
+		.from(readerIdentities)
+		.where(eq(readerIdentities.id, id))
+		.limit(1);
+	return row?.email ?? null;
+}
