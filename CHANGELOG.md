@@ -120,6 +120,9 @@ All notable changes to Acta Diurna are documented here. The format follows [Keep
 
 ### Fixed
 
+- **Data sets still in use are no longer purged.** A file uploaded in the workspace and bound from the editor was deleted after 30 days because only pushes that name a report were counted as in use. The sweep now looks for the data set in every draft, published report and skeleton. (Romain G.)
+- **Saving a skeleton under a name already taken says so** instead of failing with an internal error. (Romain G.)
+- **An upload that cannot be recorded leaves no file behind**, and spent author sign-in links are purged like reader ones. (Romain G.)
 - **The Docker quick start boots.** The shipped `.env.example` prefilled `SMTP_TLS_MODE`, which the app read as a half-configured relay and refused to start. The TLS mode and the sender name no longer count as configuring SMTP, and the password hash can be generated from the image, without Node on the host. (Romain G.)
 - **Compose passes every setting to the app.** The AI endpoint, the retention windows, the purge interval, the pool size and the mail sender name were documented but never reached the container, so setting them in `.env` did nothing. A test now compares the validated variables with the compose file and the template. (Romain G.)
 - **`smtp-test` runs inside the container.** The documented command failed because the image did not ship the script. (Romain G.)
@@ -147,6 +150,12 @@ All notable changes to Acta Diurna are documented here. The format follows [Keep
 
 ### Security
 
+- **Removing a recipient ends their access at once.** A reader who had already verified kept reading a restricted share after being removed from its list, or after an open share was restricted. The list is now checked on every read. (Romain G.)
+- **A small CSV can no longer exhaust the server.** Parsing stops at 10,000 rows or one million cells, for uploads and API pushes alike; the memory used by parsed data sets is bounded too. (Romain G.)
+- **Share tokens and document contents stay out of the logs.** The access log recorded the reader URL, which grants access by itself, and a failed query logged its parameters. (Romain G.)
+- **Unmapped data-set columns stay private.** The names of columns an author did not use were sent to readers with the page data. (Romain G.)
+- **Rate limits are harder to work around.** IPv6 clients are counted per /64, opening forged sign-in links no longer uses up the sign-in allowance, and AI calls share one budget per author on every surface, the connection test included. (Romain G.)
+- **The 1 MB document limit applies to every write**, creation through MCP and skeletons included, and images are streamed from disk instead of held in memory. (Romain G.)
 - **The app port is published on loopback only by default.** With the bundled proxy it was also reachable directly, where a client could forge its address and bypass the per-IP rate limits. Set `BIND_ADDRESS` if a proxy on another host forwards to this one. (Romain G.)
 - **SvelteKit 3.** The framework moves from 2.70 to 3.5 with adapter-node 6, which closes the four advisories fixed only in the 3.x line. Deployment is unchanged: `ORIGIN`, `ADDRESS_HEADER` and `BODY_SIZE_LIMIT` keep working. SvelteKit 3 refuses any write that has neither a `Content-Type` nor a matching `Origin`; body-less API calls (`publish`, `unpublish`, `duplicate`, `DELETE`) from scripts are still accepted, while cross-site browser requests stay refused. An application error that escapes a page load now returns its own status instead of a 500. (Romain G.)
 - **The production image no longer ships npm, and its base moves to Node 22.24.0.** The server only needs `node`; the npm bundled in the base image brought its own vulnerable dependencies. The Trivy scan is now clean of fixable HIGH and CRITICAL findings with no waiver. (Romain G.)

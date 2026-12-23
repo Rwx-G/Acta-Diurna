@@ -1,7 +1,7 @@
 import type { RequestHandler } from './$types';
 import { resolveApiAuthorScope } from '#lib/server/authors/index.ts';
 import { generateOutline, hashOutline } from '#lib/server/ai/generate.ts';
-import { aiGenerationLimiter } from '#lib/server/auth/rate-limit.ts';
+import { aiGenerationKey, aiGenerationLimiter } from '#lib/server/auth/rate-limit.ts';
 import { rateLimited } from '#lib/server/problem.ts';
 import { runApi } from '#lib/server/api.ts';
 import { readOutlineRequest } from '../body';
@@ -36,13 +36,13 @@ import { readOutlineRequest } from '../body';
 export const POST: RequestHandler = ({ request, locals }) =>
 	runApi(async () => {
 		const identity = locals.apiIdentity!;
-		const decision = aiGenerationLimiter.consume(`${identity.tokenId}:/api/generate`);
+		const scope = await resolveApiAuthorScope(identity);
+		const decision = aiGenerationLimiter.consume(aiGenerationKey(scope));
 		if (!decision.allowed) {
 			throw rateLimited(decision.retryAfterSeconds);
 		}
 
 		const { intent, skeletonId, dataSetId } = await readOutlineRequest(request);
-		const scope = await resolveApiAuthorScope(identity);
 		const outline = await generateOutline(
 			{ intent, skeletonId, dataSetId, requestId: locals.requestId },
 			scope

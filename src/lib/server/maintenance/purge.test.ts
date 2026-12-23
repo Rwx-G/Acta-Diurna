@@ -137,13 +137,17 @@ describe('purgeAccessRecords', () => {
 describe('purgeVerificationTokens', () => {
 	it('returns the number of rows the delete removed', async () => {
 		const { db, whereCalls } = fakeDb({
-			verification_tokens: [{ id: 't1' }, { id: 't2' }, { id: 't3' }]
+			verification_tokens: [{ id: 't1' }, { id: 't2' }],
+			author_verification_tokens: [{ id: 't3' }]
 		});
 
 		const removed = await purgeVerificationTokens(db, new Date());
 
 		expect(removed).toBe(3);
-		expect(whereCalls).toEqual([{ table: 'verification_tokens' }]);
+		expect(whereCalls).toEqual([
+			{ table: 'verification_tokens' },
+			{ table: 'author_verification_tokens' }
+		]);
 	});
 
 	it('returns 0 when nothing matched', async () => {
@@ -241,6 +245,7 @@ describe('runPurgeSweep (access-record retention gate)', () => {
 		expect(whereCalls.map((call) => call.table)).not.toContain('access_records');
 		expect(whereCalls.map((call) => call.table)).toEqual([
 			'verification_tokens',
+			'author_verification_tokens',
 			'data_sets',
 			'assets'
 		]);

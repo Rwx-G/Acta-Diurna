@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, type SQL } from 'drizzle-orm';
 import {
+	type Block,
 	diffSnapshots,
 	validateDocument,
 	validateStoredDocument,
@@ -94,7 +95,7 @@ function publishedConflict(detail: string): AppError {
 	});
 }
 
-function documentTooLarge(): AppError {
+export function documentTooLarge(): AppError {
 	return new AppError({
 		status: 413,
 		title: 'Document too large',
@@ -305,6 +306,9 @@ async function createSeries(executor: DbExecutor, scope: AuthorScope): Promise<s
 function validateOrThrow(input: unknown): DocumentV1 {
 	const result = validateDocument(input);
 	if (!result.ok) throw validationFailed(result.errors);
+	// Checked on every write, whatever the surface and whether it creates or updates:
+	// a stored document is parsed, validated and rendered again for each reader.
+	if (JSON.stringify(result.document).length > MAX_DOCUMENT_BYTES) throw documentTooLarge();
 	return result.document;
 }
 
@@ -318,16 +322,25 @@ function validateOrThrow(input: unknown): DocumentV1 {
  * field; this guarantees the raw document a reader route serializes carries none
  * either. The draft and the stored snapshot keep their notes untouched.
  */
-function stripSpeakerNotes(document: DocumentV1): DocumentV1 {
+function stripAuthorOnlyData(document: DocumentV1): DocumentV1 {
 	return {
 		...document,
 		sections: document.sections.map((section) => {
-			if (section.notes === undefined) return section;
-			const stripped = { ...section };
+			const stripped = { ...section, blocks: section.blocks.map(stripUnmappedFields) };
 			delete stripped.notes;
 			return stripped;
 		})
 	};
+}
+
+/**
+ * A binding records every column of its data set, mapped or not, so the editor can
+ * offer them. The names of the unmapped ones are none of a reader's business.
+ */
+function stripUnmappedFields(block: Block): Block {
+	if (!('binding' in block) || block.binding === undefined) return block;
+	const fields = block.binding.fields.filter((field) => field.slot !== undefined);
+	return { ...block, binding: { ...block.binding, fields } };
 }
 
 /**
@@ -710,13 +723,6 @@ async function writeDocument(
 		throw publishedConflict('Published reports are read-only.');
 	}
 	const document = validateOrThrow(documentInput);
-	// Size budget enforced at the single write chokepoint, so EVERY writer (save,
-	// title update, bind) is bounded - not just the save action's pre-parse
-	// guard. A bind that resolves a large data set into the document is rejected
-	// here before it reaches JSONB (DoS budget).
-	if (JSON.stringify(document).length > MAX_DOCUMENT_BYTES) {
-		throw documentTooLarge();
-	}
 	const updatedAt = new Date();
 	const where =
 		expectedUpdatedAt === undefined
@@ -969,7 +975,7 @@ export async function getPublishedDocument(
 	const result = validateStoredDocument(row.publishedDocument, migrations);
 	if (!result.ok) throw validationFailed(result.errors);
 	// Author-only speaker notes never leave the server on a reader path (Story 6.2).
-	return stripSpeakerNotes(result.document);
+	return stripAuthorOnlyData(result.document);
 }
 
 /**

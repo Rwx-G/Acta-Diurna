@@ -1,3 +1,5 @@
+import type { AuthorScope } from '#lib/server/authors/index.ts';
+
 /**
  * In-memory token-bucket rate limiter (AR12 / D6): single process, bounded
  * scale, no Redis. Buckets are keyed by the caller (ip + route); state is
@@ -212,6 +214,12 @@ const AUTHOR_VERIFICATION_FAILURE_CAPACITY = 30;
 /** One global author sign-in allowance earned back every 10 seconds once drained. */
 const AUTHOR_VERIFICATION_FAILURE_REFILL_TOKENS_PER_SECOND = 1 / 10;
 
+/**
+ * The landing's own global key: opening links with made-up tokens must not use up
+ * the allowance that lets authors request a sign-in link.
+ */
+export const GLOBAL_AUTHOR_LANDING_KEY = 'global:/login/verify';
+
 /** Single global key for the author sign-in brake (mirrors GLOBAL_LOGIN_FAILURE_KEY). */
 export const GLOBAL_AUTHOR_VERIFICATION_KEY = 'global:/login/author-verify';
 
@@ -283,9 +291,7 @@ const AI_GENERATION_BUCKET_CAPACITY = 10;
 const AI_GENERATION_REFILL_TOKENS_PER_SECOND = 1 / 30;
 
 /**
- * Per-AUTHOR-SESSION limiter for the FR32 generation actions
- * (`generate-outline` / `generate-fill`). Keyed by the authenticated author's
- * session id (the workspace guard guarantees a live session reaches the action),
+ * Per-author limiter for every metered LLM call, keyed by {@link aiGenerationKey},
  * so one author's burst never starves another's. Consumed at the top of each
  * generate action BEFORE any chatComplete call; on deny the action returns the
  * same 429 problem the login limiter uses and makes no LLM call.
@@ -296,16 +302,11 @@ export const aiGenerationLimiter: TokenBucketLimiter = new TokenBucketLimiter(
 );
 
 /**
- * The `aiGenerationLimiter` key for the MCP generation tools. MCP delegates under
- * an `AuthorScope` (no token id reaches the tool), so it is keyed by the author:
- * one author's MCP generation burst is capped across all their PATs - arguably
- * tighter than the REST per-token key, and one author never starves another. The
- * `:/api/generate` suffix mirrors the REST key so both surfaces share one bucket
- * shape; a single logical call still costs exactly one token on whichever surface
- * issued it (no double-charge across surfaces).
+ * One bucket per author across the workspace, REST and MCP. A key per session or per
+ * access token would hand out a fresh burst of metered calls for each one created.
  */
-export function mcpGenerationRateKey(authorId: string): string {
-	return `${authorId}:/api/generate`;
+export function aiGenerationKey(scope: AuthorScope): string {
+	return `${scope.authorId}:/generate`;
 }
 
 /** Test-send burst before the limiter engages (story 3.1 QA): a small batch so

@@ -16,9 +16,16 @@
  */
 import { unlink } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
-import { and, isNull, lt, or, isNotNull, sql } from 'drizzle-orm';
+import { and, isNull, lt, or, isNotNull, sql, type SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { accessRecords, assets, dataSets, verificationTokens } from '#lib/server/db/schema.ts';
+import type { PgColumn } from 'drizzle-orm/pg-core';
+import {
+	accessRecords,
+	assets,
+	authorVerificationTokens,
+	dataSets,
+	verificationTokens
+} from '#lib/server/db/schema.ts';
 import type * as schema from '#lib/server/db/schema.ts';
 import { serverEnv } from '#lib/server/env.ts';
 import { logger } from '#lib/server/logger.ts';
@@ -39,7 +46,7 @@ export function orphanCutoff(now: Date, retentionDays: number): Date {
 }
 
 /**
- * Deletes spent or expired verification tokens: `consumed_at` set (single-use
+ * Deletes spent or expired verification tokens, reader and author alike: `consumed_at` set (single-use
  * already burned) OR `expires_at` in the past. These are dead in-flight tokens
  * with no audit value. Returns the number of rows removed.
  */
@@ -47,21 +54,46 @@ export async function purgeVerificationTokens(db: Db, now: Date): Promise<number
 	// No RETURNING: the sweep only needs the count, so `rowCount` gives it without
 	// transferring every deleted id back. (purgeOrphanDataSets DOES need RETURNING,
 	// for the storage paths to unlink.)
-	const result = await db
+	const readers = await db
 		.delete(verificationTokens)
 		.where(or(isNotNull(verificationTokens.consumedAt), lt(verificationTokens.expiresAt, now)));
-	return result.rowCount ?? 0;
+	const authors = await db
+		.delete(authorVerificationTokens)
+		.where(
+			or(
+				isNotNull(authorVerificationTokens.consumedAt),
+				lt(authorVerificationTokens.expiresAt, now)
+			)
+		);
+	return (readers.rowCount ?? 0) + (authors.rowCount ?? 0);
 }
 
 /**
- * Deletes data sets that are truly abandoned - `report_id IS NULL` AND injected
- * before `now - retentionDays` - and unlinks each one's stored file from the
- * uploads volume.
+ * True for a row whose id appears at `path` in no draft, published snapshot or
+ * skeleton. Documents hold ids inside JSONB; NOT EXISTS lets PostgreSQL collect them
+ * once and anti-join, where NOT IN can rescan every document for each candidate.
+ */
+function unreferenced(id: PgColumn, path: string): SQL {
+	return sql`not exists (
+		select 1
+		from (
+			select document as doc from reports
+			union all select published_document from reports where published_document is not null
+			union all select document from skeletons
+		) as documents, jsonb_path_query(doc, ${path}::jsonpath) as ref
+		where lower(ref #>> '{}') = ${id}::text
+	)`;
+}
+
+/**
+ * Deletes data sets that are truly abandoned - `report_id IS NULL`, named by no
+ * block binding, AND injected before `now - retentionDays` - and unlinks each one's
+ * stored file from the uploads volume.
  *
- * `report_id IS NULL` alone is a LEGITIMATE state (a data set can precede or
- * outlive a report, per the schema), so it is the GRACE WINDOW that distinguishes
- * a freshly-uploaded-but-unbound set from an orphan: only an unbound set older
- * than the window is collected. A missing file is tolerated (ENOENT): the row is
+ * `report_id` is set only by a push that targets a report: a set uploaded in the
+ * workspace and bound from the editor is known through the documents alone, so
+ * those are searched. The GRACE WINDOW then separates a fresh upload from an
+ * orphan. A missing file is tolerated (ENOENT): the row is
  * still removed so a half-cleaned state self-heals. Returns the number of rows
  * removed.
  *
@@ -79,7 +111,13 @@ export async function purgeOrphanDataSets(
 	const cutoff = orphanCutoff(now, retentionDays);
 	const deleted = await db
 		.delete(dataSets)
-		.where(and(isNull(dataSets.reportId), lt(dataSets.injectedAt, cutoff)))
+		.where(
+			and(
+				isNull(dataSets.reportId),
+				lt(dataSets.injectedAt, cutoff),
+				unreferenced(dataSets.id, '$.sections[*].blocks[*].binding.dataSetId')
+			)
+		)
 		.returning({ storagePath: dataSets.storagePath });
 
 	// Unlink in parallel (E6): the rows are already deleted (the authoritative
@@ -120,8 +158,7 @@ async function unlinkOrphanFile(storagePath: string): Promise<void> {
 
 /**
  * Deletes images older than the grace window that no document references: neither
- * a draft, a published snapshot, nor a skeleton. Documents hold the ids inside
- * JSONB, so every reference is collected once and compared as a set.
+ * a draft, a published snapshot, nor a skeleton.
  */
 export async function purgeOrphanAssets(db: Db, now: Date, retentionDays: number): Promise<number> {
 	const deleted = await db
@@ -129,15 +166,7 @@ export async function purgeOrphanAssets(db: Db, now: Date, retentionDays: number
 		.where(
 			and(
 				lt(assets.createdAt, orphanCutoff(now, retentionDays)),
-				sql`${assets.id}::text not in (
-					select lower(ref #>> '{}')
-					from (
-						select document as doc from reports
-						union all select published_document from reports where published_document is not null
-						union all select document from skeletons
-					) as documents, jsonb_path_query(doc, '$.sections[*].blocks[*].assetId') as ref
-					where ref #>> '{}' is not null
-				)`
+				unreferenced(assets.id, '$.sections[*].blocks[*].assetId')
 			)
 		)
 		.returning({ storagePath: assets.storagePath });

@@ -6,8 +6,9 @@
  * first record is the header row; remaining records become objects keyed by
  * the header names. Returns `{ columns, rows }` for the inspector and resolver.
  */
-import { tokenizeDelimited } from '../../delimited.ts';
+import { TooManyRecordsError, tokenizeDelimited } from '../../delimited.ts';
 import { ParseError } from './errors.ts';
+import { assertTableSize, MAX_DATA_SET_ROWS, tooManyRows } from './limits.ts';
 
 export interface CsvTable {
 	/** Header names, in file order. */
@@ -16,9 +17,19 @@ export interface CsvTable {
 	rows: Record<string, string>[];
 }
 
+function tokenize(text: string): string[][] | null {
+	try {
+		// One more than the rows: the header.
+		return tokenizeDelimited(text, ',', MAX_DATA_SET_ROWS + 1);
+	} catch (error) {
+		if (error instanceof TooManyRecordsError) throw tooManyRows();
+		throw error;
+	}
+}
+
 /** Parses CSV text into a header + keyed rows table. */
 export function parseCsv(text: string): CsvTable {
-	const records = tokenizeDelimited(text, ',');
+	const records = tokenize(text);
 	if (records === null) {
 		throw new ParseError('Malformed CSV: an opening quote is never closed.', 'format');
 	}
@@ -37,6 +48,7 @@ export function parseCsv(text: string): CsvTable {
 		seen.add(name);
 	}
 
+	assertTableSize(columns.length, records.length - 1);
 	const rows: Record<string, string>[] = [];
 	for (let r = 1; r < records.length; r++) {
 		const cells = records[r];

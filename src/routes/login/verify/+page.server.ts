@@ -2,10 +2,11 @@ import { redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
 import { completeAuthorSignIn, peekAuthorSignIn } from '#lib/server/auth/author-gate.ts';
 import { setAuthorCookie } from '#lib/server/auth/cookies.ts';
+import { clientKey } from '#lib/server/auth/client-key.ts';
 import {
 	authorVerificationFailureLimiter,
 	authorVerificationRateLimiter,
-	GLOBAL_AUTHOR_VERIFICATION_KEY
+	GLOBAL_AUTHOR_LANDING_KEY
 } from '#lib/server/auth/rate-limit.ts';
 import { isMultiAuthor } from '#lib/server/mode.ts';
 
@@ -79,10 +80,10 @@ export const load: PageServerLoad = async ({
  * probe is bounded per-IP but cannot drain the shared brake.
  */
 function withinAuthorVerificationLimit(clientAddress: string, tokenAttempt: boolean): boolean {
-	const perIp = authorVerificationRateLimiter.consume(`${clientAddress}:/login`);
+	const perIp = authorVerificationRateLimiter.consume(`${clientKey(clientAddress)}:/login`);
 	if (!perIp.allowed) return false;
 	if (!tokenAttempt) return true;
-	return authorVerificationFailureLimiter.consume(GLOBAL_AUTHOR_VERIFICATION_KEY).allowed;
+	return authorVerificationFailureLimiter.consume(GLOBAL_AUTHOR_LANDING_KEY).allowed;
 }
 
 export const actions: Actions = {

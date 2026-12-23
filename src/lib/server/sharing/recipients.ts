@@ -48,8 +48,8 @@ function shareNotFound(): AppError {
  * normalized (the shared boundary helper) and de-duplicated; a malformed shape
  * is dropped silently (the management UI validates shape, this is the storage
  * guard). The replace is a delete-then-insert so the list always reflects
- * exactly what the author submitted - removing an email revokes its future
- * authorization (already-verified sessions are swept on revoke in 3.5).
+ * exactly what the author submitted. Removing an email also ends an access already
+ * granted, because `mayReadShare` checks the list on every read.
  *
  * Open shares can carry a list too (it is simply ignored while the mode is
  * `open`), so switching back to restricted restores a previously-set list; the

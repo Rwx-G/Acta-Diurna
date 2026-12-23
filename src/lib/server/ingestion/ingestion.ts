@@ -10,15 +10,13 @@
  * data-boundary rule, architecture). Parse failures surface as problem-details
  * AppError; nothing fails silently.
  */
-import { mkdir, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { ownerForInsert, type AuthorScope } from '#lib/server/authors/index.ts';
 import { getDb } from '#lib/server/db/client.ts';
 import { uuidv7 } from '#lib/server/db/ids.ts';
 import { dataSets, type DataSetField, type DataSetRow } from '#lib/server/db/schema.ts';
 import { getReport } from '#lib/server/documents/reports.ts';
-import { serverEnv } from '#lib/server/env.ts';
 import { AppError } from '#lib/server/problem.ts';
+import { storeUpload } from '#lib/server/uploads.ts';
 import { parseCsv } from './csv.ts';
 import { excelNotEnabled, ParseError, tooLarge, unparseable, unsupportedFormat } from './errors.ts';
 import { inspectFields } from './inspect.ts';
@@ -213,24 +211,19 @@ export async function ingestFile(input: IngestInput): Promise<DataSet> {
 	const fields = inspectFields(table.columns, table.rows);
 
 	const id = uuidv7();
-	const uploadsDir = serverEnv().UPLOADS_DIR;
-	const storedName = `${id}.${format}`;
-	const storagePath = join(uploadsDir, storedName);
-	await mkdir(uploadsDir, { recursive: true });
-	await writeFile(storagePath, bytes);
-
-	const now = new Date();
-	const row: DataSetRow = {
+	const row = {
 		id,
 		reportId,
 		filename: file.name,
 		sourceFormat: format,
 		fields,
-		injectedAt: now,
+		injectedAt: new Date(),
 		dataAsOf,
-		storagePath,
 		ownerId: ownerForInsert(scope)
 	};
-	await getDb().insert(dataSets).values(row);
-	return toDataSet(row);
+	return storeUpload(`${id}.${format}`, bytes, async (storagePath) => {
+		const stored: DataSetRow = { ...row, storagePath };
+		await getDb().insert(dataSets).values(stored);
+		return toDataSet(stored);
+	});
 }

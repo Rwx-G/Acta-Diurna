@@ -200,3 +200,46 @@ test('an off-whitelist reader email is refused: no mail, neutral confirmation', 
 		await readerContext.close();
 	}
 });
+
+test('removing a recipient ends the access already granted', async ({ browser }) => {
+	const reader = 'heidi@reader.example.com';
+	const owner = await actorContext(browser, { storageState: MULTI_AUTHORS.owner.state });
+	const readerContext = await actorContext(browser);
+	try {
+		const post = async (action: string, form: Record<string, string>): Promise<string> => {
+			const response = await owner.request.post(
+				`${E2E_MULTI_BASE_URL}/reports/${FIXTURE_REPORT_ID}/share?/${action}`,
+				{ headers: { origin: E2E_MULTI_BASE_URL }, form }
+			);
+			const result = (await response.json()) as { type?: string; data?: string };
+			expect(result.type, action).toBe('success');
+			return result.data ?? '';
+		};
+		const created = await post('create-share', { mode: 'restricted', recipients: reader });
+		const shareUrl = created.match(/https?:\/\/[^\s"\\]+\/r\/[A-Za-z0-9_-]{43}/)![0];
+		const ownerPage = await owner.newPage();
+		await ownerPage.goto(`${E2E_MULTI_BASE_URL}/reports/${FIXTURE_REPORT_ID}/share`);
+		// Newest first.
+		const share = ownerPage.locator('.share-list li').first();
+		await expect(share.getByLabel('Share link')).toHaveValue(shareUrl);
+		const shareId = await share.locator('input[name="shareId"]').first().inputValue();
+		await clearMailbox();
+		const page = await readerContext.newPage();
+		await page.goto(shareUrl);
+		await page.getByRole('textbox', { name: 'Your email' }).fill(reader);
+		await page.getByRole('button', { name: 'Send my link' }).click();
+		await page.goto(await getLatestMagicLink(reader));
+		await page.getByRole('button', { name: 'Confirm and view report' }).click();
+		await expect(page.getByRole('application')).toBeVisible();
+
+		await post('set-recipients', { shareId, recipients: 'someone-else@reader.example.com' });
+		await page.goto(shareUrl);
+		await expect(
+			page.getByRole('heading', { name: /enter your email to read this report/i })
+		).toBeVisible();
+		await expect(page.getByRole('application')).toHaveCount(0);
+	} finally {
+		await readerContext.close();
+		await owner.close();
+	}
+});

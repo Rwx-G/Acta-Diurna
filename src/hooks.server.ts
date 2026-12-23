@@ -10,6 +10,7 @@ import {
 import { building } from '$app/env';
 import { authenticateApiToken } from '#lib/server/auth/api-tokens.ts';
 import { deleteAuthorCookie, readAuthorCookie } from '#lib/server/auth/cookies.ts';
+import { clientKey } from '#lib/server/auth/client-key.ts';
 import {
 	apiAuthFailureLimiter,
 	apiAuthRateLimiter,
@@ -27,7 +28,7 @@ import {
 import { getDb } from '#lib/server/db/client.ts';
 import { runMigrations } from '#lib/server/db/migrate.ts';
 import { serverEnv, trustsInboundForwardedHeader } from '#lib/server/env.ts';
-import { logger } from '#lib/server/logger.ts';
+import { loggablePath, logger } from '#lib/server/logger.ts';
 import { runPurgeSweep } from '#lib/server/maintenance/purge.ts';
 import { AppError, errorPageShape, problemResponse, rateLimited } from '#lib/server/problem.ts';
 
@@ -161,7 +162,7 @@ const accessLog: Handle = async ({ event, resolve }) => {
 		{
 			requestId: event.locals.requestId,
 			method: event.request.method,
-			path: event.url.pathname,
+			path: loggablePath(event.url.pathname),
 			status: response.status,
 			durationMs: Math.round(performance.now() - start),
 			...(session ? { realm: 'author', sessionId: session.id } : {})
@@ -176,10 +177,14 @@ const accessLog: Handle = async ({ event, resolve }) => {
 // sensitive routes opt in with their own keys as they land.
 const loginRateLimit: Handle = async ({ event, resolve }) => {
 	if (event.url.pathname === '/login' && event.request.method === 'POST') {
-		const decision = loginRateLimiter.consume(`${event.getClientAddress()}:/login`);
+		const decision = loginRateLimiter.consume(`${clientKey(event.getClientAddress())}:/login`);
 		if (!decision.allowed) {
 			logger.warn(
-				{ requestId: event.locals.requestId, path: event.url.pathname, limiter: 'ip' },
+				{
+					requestId: event.locals.requestId,
+					path: loggablePath(event.url.pathname),
+					limiter: 'ip'
+				},
 				'rate limit engaged'
 			);
 			return problemResponse(rateLimited(decision.retryAfterSeconds));
@@ -191,7 +196,11 @@ const loginRateLimit: Handle = async ({ event, resolve }) => {
 		const globalDecision = loginFailureLimiter.check(GLOBAL_LOGIN_FAILURE_KEY);
 		if (!globalDecision.allowed) {
 			logger.warn(
-				{ requestId: event.locals.requestId, path: event.url.pathname, limiter: 'global' },
+				{
+					requestId: event.locals.requestId,
+					path: loggablePath(event.url.pathname),
+					limiter: 'global'
+				},
 				'rate limit engaged'
 			);
 			return problemResponse(rateLimited(globalDecision.retryAfterSeconds));
@@ -301,10 +310,14 @@ export const apiAuth: Handle = async ({ event, resolve }) => {
 	if (!identity) {
 		// A failed auth attempt is the rate-limited event. Consume per-IP first,
 		// then the global brake; either tripping returns the same 429.
-		const perIp = apiAuthRateLimiter.consume(`${event.getClientAddress()}:/api`);
+		const perIp = apiAuthRateLimiter.consume(`${clientKey(event.getClientAddress())}:/api`);
 		if (!perIp.allowed) {
 			logger.warn(
-				{ requestId: event.locals.requestId, path: event.url.pathname, limiter: 'ip' },
+				{
+					requestId: event.locals.requestId,
+					path: loggablePath(event.url.pathname),
+					limiter: 'ip'
+				},
 				'api auth rate limit engaged'
 			);
 			return problemResponse(rateLimited(perIp.retryAfterSeconds));
@@ -312,7 +325,11 @@ export const apiAuth: Handle = async ({ event, resolve }) => {
 		const global = apiAuthFailureLimiter.consume(GLOBAL_API_AUTH_FAILURE_KEY);
 		if (!global.allowed) {
 			logger.warn(
-				{ requestId: event.locals.requestId, path: event.url.pathname, limiter: 'global' },
+				{
+					requestId: event.locals.requestId,
+					path: loggablePath(event.url.pathname),
+					limiter: 'global'
+				},
 				'api auth rate limit engaged'
 			);
 			return problemResponse(rateLimited(global.retryAfterSeconds));
@@ -353,7 +370,7 @@ export const apiErrorBoundary: Handle = async ({ event, resolve }) => {
 			{
 				requestId: event.locals.requestId,
 				method: event.request.method,
-				path: event.url.pathname,
+				path: loggablePath(event.url.pathname),
 				err: thrown
 			},
 			'unhandled error in /api boundary'
@@ -433,7 +450,7 @@ export const handleError: HandleServerError = ({ kind, error, event }) => {
 		{
 			requestId: event.locals.requestId,
 			method: event.request.method,
-			path: event.url.pathname,
+			path: loggablePath(event.url.pathname),
 			status,
 			err: error
 		},

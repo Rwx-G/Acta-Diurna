@@ -1258,6 +1258,66 @@ describe('getPublishedDocument', () => {
 		);
 	});
 
+	it('hides the names of data-set columns the author did not map', async () => {
+		const bound = validateDocument({
+			version: 1,
+			title: 'Bound',
+			sections: [
+				{
+					id: 'data',
+					title: 'Data',
+					blocks: [
+						{
+							type: 'table',
+							id: 'team',
+							columns: [{ key: 'name', label: 'Name' }],
+							rows: [{ name: 'Ada' }],
+							binding: {
+								fields: [
+									{ name: 'name', type: 'string', slot: { role: 'column' } },
+									{ name: 'salary', type: 'number' }
+								]
+							}
+						}
+					]
+				}
+			]
+		});
+		if (!bound.ok) throw new Error(JSON.stringify(bound.errors));
+		const row = seedReport({
+			status: 'published',
+			publishedDocument: bound.document,
+			publishedAt: new Date('2026-06-12T09:00:00Z')
+		});
+
+		const served = JSON.stringify(await getPublishedDocument(row.id));
+
+		expect(served).not.toContain('salary');
+		expect(served).toContain('"role":"column"');
+	});
+
+	it('refuses to create a report over the document size budget', async () => {
+		const paragraph = [{ text: 'x'.repeat(4_000) }];
+		const oversized = {
+			version: 1,
+			title: 'Too big',
+			sections: [
+				{
+					id: 's',
+					title: 'S',
+					blocks: Array.from({ length: 30 }, (_, i) => ({
+						type: 'text',
+						id: `t${i}`,
+						paragraphs: Array.from({ length: 10 }, () => paragraph)
+					}))
+				}
+			]
+		};
+		await expect(createReportWithDocument(oversized, TEST_SCOPE)).rejects.toMatchObject({
+			status: 413
+		});
+	});
+
 	it('migrates a v(N-1) published snapshot forward before serving it (FR7 reader path)', async () => {
 		// A snapshot frozen under an earlier schema version: the synthetic v0 shape
 		// (version 0, `name` instead of `title`). This is the Epic 3 reader entry

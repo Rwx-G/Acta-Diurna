@@ -27,7 +27,7 @@ vi.mock('#lib/server/auth/author-gate.ts', () => ({
 }));
 vi.mock('#lib/server/auth/cookies.ts', () => ({ setAuthorCookie: mocks.setAuthorCookie }));
 vi.mock('#lib/server/auth/rate-limit.ts', () => ({
-	GLOBAL_AUTHOR_VERIFICATION_KEY: 'global',
+	GLOBAL_AUTHOR_LANDING_KEY: 'global',
 	authorVerificationRateLimiter: { consume: mocks.perIpConsume },
 	authorVerificationFailureLimiter: { consume: mocks.globalConsume }
 }));

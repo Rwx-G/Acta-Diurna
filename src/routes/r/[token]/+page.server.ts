@@ -1,5 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
+import { clientKey } from '#lib/server/auth/client-key.ts';
 import {
 	GLOBAL_VERIFICATION_KEY,
 	verificationFailureLimiter,
@@ -153,7 +154,7 @@ async function requestVerificationAction(event: RequestEvent) {
 	// or absent email is a form-shape error, not a real consume attempt, so it must
 	// not drain the shared brakes and let one party lock out verification for the
 	// whole share (or, via the global brake, the whole instance).
-	if (!verificationRateLimiter.consume(`${getClientAddress()}:${share.id}`).allowed) {
+	if (!verificationRateLimiter.consume(`${clientKey(getClientAddress())}:${share.id}`).allowed) {
 		// A throttled reader gets a generic retry signal, not an enumeration hint.
 		return fail(429, { state: 'throttled' as const });
 	}

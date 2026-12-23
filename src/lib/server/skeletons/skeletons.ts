@@ -10,14 +10,19 @@
  * reports `createReportWithDocument` path so a report from a skeleton goes
  * through the same write contract as a blank report - only the seed differs.
  */
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, DrizzleQueryError, eq } from 'drizzle-orm';
+import { MAX_DOCUMENT_BYTES } from '#lib/editor/index.ts';
 import { validateDocument, type DocumentV1 } from '#lib/schema/index.ts';
 import { ownerFilter, ownerForInsert, type AuthorScope } from '#lib/server/authors/index.ts';
 import { getDb } from '#lib/server/db/client.ts';
 import { applyOwnerScopedFilters } from '#lib/server/db/cursor.ts';
 import { UUID_PATTERN, uuidv7 } from '#lib/server/db/ids.ts';
 import { skeletons, type SkeletonRow } from '#lib/server/db/schema.ts';
-import { createReportWithDocument, type Report } from '#lib/server/documents/reports.ts';
+import {
+	createReportWithDocument,
+	documentTooLarge,
+	type Report
+} from '#lib/server/documents/reports.ts';
 import { AppError } from '#lib/server/problem.ts';
 
 /** A persisted skeleton. The document title doubles as the unique library name. */
@@ -69,12 +74,9 @@ function nameTaken(name: string): AppError {
 }
 
 function isUniqueViolation(error: unknown): boolean {
-	return (
-		typeof error === 'object' &&
-		error !== null &&
-		'code' in error &&
-		(error as { code: unknown }).code === UNIQUE_VIOLATION
-	);
+	// Drizzle wraps the driver error, which carries the code, as the cause.
+	const cause = error instanceof DrizzleQueryError ? error.cause : error;
+	return cause instanceof Error && 'code' in cause && cause.code === UNIQUE_VIOLATION;
 }
 
 /**
@@ -101,6 +103,7 @@ export async function saveSkeleton(structureInput: unknown, scope: AuthorScope):
 	}
 
 	const document = result.document;
+	if (JSON.stringify(document).length > MAX_DOCUMENT_BYTES) throw documentTooLarge();
 	const now = new Date();
 	const row: SkeletonRow = {
 		id: uuidv7(),
@@ -125,9 +128,11 @@ export async function saveSkeleton(structureInput: unknown, scope: AuthorScope):
  *  in multi mode another author's skeletons are invisible. */
 export async function listSkeletons(scope: AuthorScope): Promise<SkeletonSummary[]> {
 	const owner = ownerFilter(scope, skeletons.ownerId);
-	const query = applyOwnerScopedFilters(getDb().select().from(skeletons).$dynamic(), [owner]);
-	const rows = await query.orderBy(desc(skeletons.updatedAt));
-	return rows.map((row) => ({ id: row.id, name: row.name, updatedAt: row.updatedAt }));
+	const summary = { id: skeletons.id, name: skeletons.name, updatedAt: skeletons.updatedAt };
+	const query = applyOwnerScopedFilters(getDb().select(summary).from(skeletons).$dynamic(), [
+		owner
+	]);
+	return query.orderBy(desc(skeletons.updatedAt));
 }
 
 /**
