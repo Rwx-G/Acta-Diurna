@@ -193,6 +193,8 @@ export type { BlockIdIssue } from './block-ids.ts';
 export { computeBindingDelta } from './binding-delta.ts';
 export type { ComparableValue } from './binding-delta.ts';
 
+export { cellNumber, matchRows, priorTableValues, rowKeyColumn } from './table-rows.ts';
+
 export { buildChangeSummaryEntries } from './change-summary.ts';
 export type { SummarySourceDocument } from './change-summary.ts';
 

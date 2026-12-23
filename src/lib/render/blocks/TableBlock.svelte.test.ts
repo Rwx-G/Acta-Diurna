@@ -192,3 +192,24 @@ describe('TableBlock row internal links (Epic 11)', () => {
 		expect(withoutLinks).not.toContain('row-link');
 	});
 });
+
+describe('TableBlock changes since the previous issue', () => {
+	it('shows the change under the figure it belongs to, and nothing elsewhere', () => {
+		const block = plainTable({
+			columns: [
+				{ key: 'name', label: 'Name' },
+				{ key: 'open', label: 'Open', showChange: true }
+			],
+			rows: [
+				{ name: 'Core', open: '5' },
+				{ name: 'Data', open: 7 }
+			],
+			priorValues: [{ open: 10 }, null]
+		});
+		const { container } = render(TableBlock, { block });
+		const cells = Array.from(container.querySelectorAll('tbody td:last-child'));
+		expect(cells[0].querySelector('.cell-change.down')?.textContent).toContain('-5 (-50%)');
+		expect(cells[1].querySelector('.cell-change')).toBeNull();
+		expect(container.textContent).toContain('Changes are against the previous issue.');
+	});
+});

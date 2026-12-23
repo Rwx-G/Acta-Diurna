@@ -131,6 +131,11 @@ describe('bakeBindingDeltas', () => {
 		expect(bakedDelta(baked)).toBeUndefined();
 	});
 
+	it('compares figures that a CSV brought in as text', () => {
+		const baked = bakeBindingDeltas(kpiDocument('90'), kpiDocument('120'));
+		expect(bakedDelta(baked)).toMatchObject({ direction: 'down', priorValue: 120, absolute: -30 });
+	});
+
 	it('omits the delta when the current value is non-numeric (a string status KPI)', () => {
 		const baked = bakeBindingDeltas(kpiDocument('On track'), kpiDocument(100));
 		expect(bakedDelta(baked)).toBeUndefined();

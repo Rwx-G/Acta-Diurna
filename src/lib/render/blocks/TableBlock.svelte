@@ -1,8 +1,9 @@
 <script lang="ts">
 	import type { Scale, Scales, TableBlock, TableCell } from '#lib/schema/index.ts';
-	import { resolveScaleRef } from '#lib/schema/index.ts';
+	import { cellNumber, computeBindingDelta, resolveScaleRef } from '#lib/schema/index.ts';
 	import Badge from './Badge.svelte';
 	import BlockPlaceholder from './BlockPlaceholder.svelte';
+	import CellChange from './CellChange.svelte';
 	import DataAsOf from './DataAsOf.svelte';
 
 	// `scales`/`theme` are threaded for conditional column formatting (Epic 7,
@@ -29,6 +30,13 @@
 	function rowLink(rowIndex: number): string | undefined {
 		const linkTo = block.rowLinks?.[rowIndex];
 		return typeof linkTo === 'string' ? linkTo : undefined;
+	}
+
+	// The previous issue's number was stamped on the snapshot at publish; a cell without
+	// one shows no change at all.
+	function cellDelta(cell: TableCell | undefined, rowIndex: number, key: string) {
+		const prior = block.priorValues?.[rowIndex]?.[key];
+		return computeBindingDelta(cellNumber(cell), prior);
 	}
 
 	function display(cell: TableCell | undefined): string {
@@ -89,8 +97,10 @@
 										</a>
 									</td>
 								{:else}
+									{const delta = $derived(cellDelta(row[column.key], rowIndex, column.key))}
 									<td class={{ numeric: isNumeric(row[column.key]) }}>
 										{display(row[column.key])}
+										{#if delta}<CellChange {delta} />{/if}
 									</td>
 								{/if}
 							{/each}
@@ -99,6 +109,9 @@
 				</tbody>
 			</table>
 		</div>
+		{#if block.priorValues}
+			<p class="change-note">Changes are against the previous issue.</p>
+		{/if}
 		<DataAsOf dataAsOf={block.binding?.dataAsOf} />
 	</div>
 {/if}
@@ -142,6 +155,13 @@
 
 	td.numeric {
 		text-align: right;
+	}
+
+	.change-note {
+		margin: var(--space-2) 0 0;
+		font-family: var(--font-sans);
+		font-size: var(--text-xs);
+		color: var(--report-text-muted);
 	}
 
 	.row-link {

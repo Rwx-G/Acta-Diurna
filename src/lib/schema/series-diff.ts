@@ -294,7 +294,8 @@ function contentView(block: DiffBlock): Record<string, unknown> {
 	const fields = fieldsOf(block);
 	const view: Record<string, unknown> = {};
 	for (const key of Object.keys(fields)) {
-		if (key === 'id' || key === 'type' || key === dataKey) continue;
+		// `priorValues` is computed from the previous issue: it is not something that changed.
+		if (key === 'id' || key === 'type' || key === dataKey || key === 'priorValues') continue;
 		view[key] = fields[key];
 	}
 	return view;

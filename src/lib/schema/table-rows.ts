@@ -1,0 +1,102 @@
+/**
+ * Row identity across two versions of a table. A refill or a new issue can add, drop
+ * and reorder rows, so a row is never matched by its position: it is matched by the
+ * value of one column, and only when that value names a single row on both sides.
+ * Anything else has no match, which the callers turn into an omission, never a guess.
+ */
+import type { TableBlock, TableCell } from './blocks/table.ts';
+
+type Row = Readonly<Record<string, TableCell>>;
+type TableRows = Pick<TableBlock, 'columns' | 'rows' | 'rowKey'>;
+
+const PLAIN_NUMBER = /^[+-]?\d+(\.\d+)?$/;
+
+/**
+ * The number a cell stands for. CSV cells and cells typed in the editor are text, kept
+ * as written so "1.50" is displayed as such; they still compare as numbers.
+ */
+export function cellNumber(cell: TableCell | undefined): number | undefined {
+	if (typeof cell === 'number') return cell;
+	if (typeof cell !== 'string' || !PLAIN_NUMBER.test(cell.trim())) return undefined;
+	const value = Number(cell);
+	return Number.isFinite(value) ? value : undefined;
+}
+
+/**
+ * The column whose value identifies a row: the author's choice, otherwise the first
+ * column that holds only words. A number is never picked on its own, because a rank or
+ * a count would pair unrelated rows.
+ */
+export function rowKeyColumn(table: TableRows): string | undefined {
+	if (table.rowKey !== undefined) return table.rowKey;
+	const rows = table.rows ?? [];
+	if (rows.length === 0) return undefined;
+	return table.columns.find((column) =>
+		rows.every((row) => {
+			const cell = row[column.key];
+			return typeof cell === 'string' && cell !== '' && cellNumber(cell) === undefined;
+		})
+	)?.key;
+}
+
+function identity(row: Row, keyColumn: string): string | undefined {
+	const cell = row[keyColumn];
+	return cell === undefined || cell === null || cell === '' ? undefined : String(cell);
+}
+
+/** Row index by identity; an identity shared by several rows is left out. */
+function indexRows(rows: readonly Row[], keyColumn: string): Map<string, number> {
+	const indexes = new Map<string, number>();
+	const repeated = new Set<string>();
+	rows.forEach((row, index) => {
+		const id = identity(row, keyColumn);
+		if (id === undefined) return;
+		if (indexes.has(id)) repeated.add(id);
+		indexes.set(id, index);
+	});
+	for (const id of repeated) indexes.delete(id);
+	return indexes;
+}
+
+/** For each current row, the index of the same row in `previous`, or undefined. */
+export function matchRows(
+	current: readonly Row[],
+	previous: readonly Row[],
+	keyColumn: string
+): (number | undefined)[] {
+	const now = indexRows(current, keyColumn);
+	const before = indexRows(previous, keyColumn);
+	return current.map((row, index) => {
+		const id = identity(row, keyColumn);
+		return id !== undefined && now.get(id) === index ? before.get(id) : undefined;
+	});
+}
+
+/**
+ * The previous issue's number behind each cell of the columns that show a change,
+ * parallel to the current rows. Undefined when no cell is comparable.
+ */
+export function priorTableValues(
+	current: TableRows,
+	previous: Pick<TableBlock, 'rows'>
+): NonNullable<TableBlock['priorValues']> | undefined {
+	const columns = current.columns.filter((column) => column.showChange).map((column) => column.key);
+	const keyColumn = rowKeyColumn(current);
+	if (columns.length === 0 || keyColumn === undefined) return undefined;
+
+	const rows = current.rows ?? [];
+	const previousRows = previous.rows ?? [];
+	let comparable = false;
+	const values = matchRows(rows, previousRows, keyColumn).map((match, index) => {
+		if (match === undefined) return null;
+		const prior: Record<string, number> = {};
+		for (const key of columns) {
+			const before = cellNumber(previousRows[match][key]);
+			if (before !== undefined && cellNumber(rows[index][key]) !== undefined) prior[key] = before;
+		}
+		if (Object.keys(prior).length === 0) return null;
+		comparable = true;
+		return prior;
+	});
+	return comparable ? values : undefined;
+}
