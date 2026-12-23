@@ -4,10 +4,13 @@ All notable changes to Acta Diurna are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-23
+
 ### Changed
 
 - **Charts keep a readable size on wide screens.** A chart used to grow with the page until it was taller than the screen, with oversized labels. It now stops growing and stays centred. (Romain G.)
 - **The image runs on Node 24.** Node 22 stops receiving security fixes in April 2027. Nothing to do if you use Docker; running from source now needs Node 24. (Romain G.)
+- **Updated dependencies**, among them the mail library, which refuses a malformed address instead of guessing the intended one. PostgreSQL and Caddy move to their latest minor versions. (Romain G.)
 
 ### Fixed
 
