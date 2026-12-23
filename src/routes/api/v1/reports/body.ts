@@ -67,6 +67,14 @@ export async function readJsonObject(request: Request): Promise<Record<string, u
 	return parsed as Record<string, unknown>;
 }
 
+/** Reads an optional id field; a non-string is a 400, absent is null. */
+export function readOptionalId(body: Record<string, unknown>, key: string): string | null {
+	const raw = body[key];
+	if (raw === undefined || raw === null) return null;
+	if (typeof raw !== 'string') throw malformedBody(`\`${key}\` must be a string.`);
+	return raw;
+}
+
 /**
  * Reads the optimistic-concurrency token from the body (backlog Epic 4 decision:
  * a body field, not `If-Unmodified-Since`, to match the service signature - the

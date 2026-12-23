@@ -56,6 +56,13 @@
 	<p class="problem" role="alert">{form.message}</p>
 {/if}
 
+{#if form && 'savedSkeleton' in form && form.savedSkeleton}
+	<p class="saved" role="status">
+		Saved “{form.savedSkeleton}” as a skeleton.
+		<a href={resolve('/(workspace)/skeletons')}>Open skeletons</a>
+	</p>
+{/if}
+
 {#if data.reports.length === 0}
 	<EmptyState
 		title="No reports yet - create your first"
@@ -77,6 +84,10 @@
 				<form method="POST" action="?/duplicate" {@attach enhanceForm()}>
 					<input type="hidden" name="id" value={report.id} />
 					<Button variant="secondary" type="submit">Duplicate</Button>
+				</form>
+				<form method="POST" action="?/save-skeleton" {@attach enhanceForm()}>
+					<input type="hidden" name="id" value={report.id} />
+					<Button variant="secondary" type="submit">Save as skeleton</Button>
 				</form>
 				{#if report.status === 'published'}
 					<a
@@ -105,6 +116,13 @@
 			</li>
 		{/each}
 	</ul>
+
+	{#if data.nextCursor}
+		<form method="GET" class="load-older">
+			<input type="hidden" name="cursor" value={data.nextCursor} />
+			<Button type="submit">Load older</Button>
+		</form>
+	{/if}
 {/if}
 
 <style>
@@ -114,6 +132,14 @@
 		padding: var(--space-3) var(--space-4);
 		color: var(--color-danger);
 		background: var(--color-danger-08);
+		border-radius: var(--radius-sm);
+	}
+
+	.saved {
+		max-width: var(--content-width);
+		margin: 0 auto var(--space-4);
+		padding: var(--space-3) var(--space-4);
+		border: 1px solid var(--color-ink-12);
 		border-radius: var(--radius-sm);
 	}
 
@@ -169,5 +195,10 @@
 	.action-link:hover {
 		border-color: var(--color-purple);
 		color: var(--color-purple);
+	}
+	.load-older {
+		display: block;
+		max-width: var(--content-width);
+		margin: var(--space-4) auto 0;
 	}
 </style>

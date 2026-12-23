@@ -17,7 +17,7 @@
 	// a SECTION ID (a validated slug, never an arbitrary URL), so the anchor href is
 	// `#` + that id, escaped by Svelte attribute interpolation - no scriptable URL
 	// can enter. No target/rel: it is an in-page anchor, the reveal/back/focus
-	// navigation lands in Story 11.3.
+	// navigation is the Report's.
 	let { paragraph }: { paragraph: Paragraph } = $props();
 </script>
 

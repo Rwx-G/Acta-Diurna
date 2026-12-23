@@ -6,6 +6,9 @@ All notable changes to Acta Diurna are documented here. The format follows [Keep
 
 ### Added
 
+- - **Save a report as a skeleton.** The new skeleton keeps the structure, the wording and the column mappings, and drops the figures, so the next report fills from its own data. (Romain G.)
+- - **"Show changes to readers" is a switch in the editor.** The summary of what changed since the previous issue could only be turned on through the API. (Romain G.)
+- - **The API and the MCP server can run a recurring report.** Skeletons can be listed, read and instantiated over both, and MCP agents can duplicate a report to start its next issue. (Romain G.)
 - **Detail pages and internal links are authored in the editor.** Detail pages could be read but only written through the API. The editor now has an "Add detail page" button and a Placement setting on each section (main flow, annex or detail page), and every text run, table row and matrix finding can open another section. A detail page that no link opens is flagged, and a link whose section was deleted shows as missing so it can be cleared. (Romain G.)
 - **Drag and drop in the editor.** Blocks and sections reorder by dragging their handle, and a block can be dropped into another section. The move buttons and a Section picker in the inspector do the same from the keyboard. (Romain G.)
 - **Paste findings into a comparison matrix.** A grid copied from a spreadsheet, or a CSV, becomes findings in one step. Severities, statuses and source states are matched by label or key; any problem is listed with its row and nothing is added until the grid is clean. (Romain G.)
@@ -120,6 +123,14 @@ All notable changes to Acta Diurna are documented here. The format follows [Keep
 
 ### Fixed
 
+- - **The access history shows every visit.** Only the first email verification was recorded, so a regular reader appeared once. A visit within the hour of the previous one counts as the same. (Romain G.)
+- - **A mistyped recipient address is reported.** It was dropped silently, and that reader waited for a link that never came. (Romain G.)
+- - **Skeleton blocks fill from uploaded data.** Tables, charts and KPIs built from the block library had no column mapping, so a data set never reached them. (Romain G.)
+- - **Lists go past the first hundred entries.** Older reports and data sets were unreachable from the workspace. (Romain G.)
+- - **"Reload latest" loads the latest version**, and a report filled by AI appears in the editor at once. Both kept the old text on screen, and the next save was refused or overwrote the new content. An AI fill also no longer replaces edits made elsewhere in the meantime. (Romain G.)
+- - **Large tables no longer freeze the editor.** Rows are shown fifty at a time. (Romain G.)
+- - **An outline you edit can be approved.** Changing a proposed AI outline used to leave no way to use it: the only option was to ask for a new one. The editor, the API and the MCP server now approve the edited version without another model call. (Romain G.)
+- - **"Sign out" works on every workspace page.** On the skeleton and sharing pages, among others, it answered "not found". (Romain G.)
 - **Data sets still in use are no longer purged.** A file uploaded in the workspace and bound from the editor was deleted after 30 days because only pushes that name a report were counted as in use. The sweep now looks for the data set in every draft, published report and skeleton. (Romain G.)
 - **Saving a skeleton under a name already taken says so** instead of failing with an internal error. (Romain G.)
 - **An upload that cannot be recorded leaves no file behind**, and spent author sign-in links are purged like reader ones. (Romain G.)

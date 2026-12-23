@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -43,22 +43,14 @@ describe('buildOpenApiDocument (D8)', () => {
 		expect(JSON.parse(serialized)).toEqual(doc);
 	});
 
-	it('describes every 4.1/4.2/4.3 path plus the generation paths', () => {
-		expect(Object.keys(doc.paths).sort()).toEqual(
-			[
-				'/reports',
-				'/reports/{id}',
-				'/reports/{id}/publish',
-				'/reports/{id}/unpublish',
-				'/reports/{id}/duplicate',
-				'/reports/generate/outline',
-				'/reports/generate/fill',
-				'/whoami',
-				'/assets',
-				'/data-sets',
-				'/schema'
-			].sort()
-		);
+	it('describes exactly the routes that exist, itself excepted', () => {
+		const routes = readdirSync(API_V1_ROUTES, { recursive: true, encoding: 'utf8' })
+			.map((file) => file.replaceAll('\\', '/'))
+			.filter((file) => file.endsWith('/+server.ts') && !file.startsWith('openapi.json/'))
+			.map((file) => `/${file.replace('/+server.ts', '').replace(/\[(.+?)\]/g, '{$1}')}`);
+
+		expect(routes.length).toBeGreaterThan(0);
+		expect(Object.keys(doc.paths).sort()).toEqual(routes.sort());
 	});
 
 	it('covers the outline-first generation operations', () => {

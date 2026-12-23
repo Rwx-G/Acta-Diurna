@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { signIn } from './auth.ts';
 import { E2E_BASE_URL } from './fixtures.ts';
 import { createDraft, FORM_HEADERS, seedDocument } from './helpers.ts';
 
@@ -134,8 +135,35 @@ test('a stale-token save surfaces the conflict and preserves the in-memory edits
 	await undo.click();
 	await expect(titleInput).toHaveValue('Conflict Baseline');
 
-	// The conflict banner's reload path is available to reconcile.
-	await expect(page.getByRole('button', { name: 'Reload latest' })).toBeVisible();
+	// Reloading replaces the working copy with the concurrent version, and the next
+	// save goes through because it carries the fresh token.
+	await page.getByRole('button', { name: 'Reload latest' }).click();
+	await expect(titleInput).toHaveValue('Concurrent Writer');
+	await expect(conflictBanner).toHaveCount(0);
+
+	await titleInput.fill('Edited After Reload');
+	await expect
+		.poll(async () => {
+			const response = await page.request.get(`${E2E_BASE_URL}/reports`);
+			return (await response.text()).includes('Edited After Reload');
+		})
+		.toBe(true);
+	await expect(conflictBanner).toHaveCount(0);
+});
+
+test('signing out works from a page that has no form actions of its own', async ({
+	browser
+}, testInfo) => {
+	test.skip(testInfo.project.name === 'mobile', 'workspace is desktop-only');
+
+	// A session of its own: signing out must not end the one the other tests share.
+	const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+	const page = await context.newPage();
+	await signIn(page);
+	await page.goto('/skeletons');
+	await page.getByRole('button', { name: 'Sign out' }).click();
+	await expect(page).toHaveURL(/\/login$/);
+	await context.close();
 });
 
 test('publish from the editor flips it read-only and removes the undo affordance', async ({

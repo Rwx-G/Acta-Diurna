@@ -354,6 +354,27 @@ export function hashOutline(outline: Outline): string {
 	return createHash('sha256').update(JSON.stringify(canonical)).digest('hex');
 }
 
+/**
+ * Approves an outline the caller edited: checks its shape and returns it with the
+ * hash that lets {@link fillFromOutline} accept it. Makes no model call.
+ */
+export function approveOutline(value: unknown): { outline: Outline; outlineHash: string } {
+	const outline = parseOutlineInput(value);
+	if (outline === null) throw invalidOutline();
+	return { outline, outlineHash: hashOutline(outline) };
+}
+
+export function invalidOutline(): AppError {
+	return new AppError({
+		status: 400,
+		title: 'Invalid Outline',
+		type: '/problems/invalid-outline',
+		detail:
+			'The outline does not match the expected shape: a title and at least one section, each ' +
+			'with a title and at least one block of a known type.'
+	});
+}
+
 function staleApproval(): AppError {
 	return new AppError({
 		status: 409,

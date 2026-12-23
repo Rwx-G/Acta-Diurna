@@ -5,7 +5,7 @@
  * already normalized (boundary concern, `email.ts`), so the unique email index
  * is the canonical identity key.
  */
-import { eq } from 'drizzle-orm';
+import { and, eq, gt } from 'drizzle-orm';
 import { getDb } from '#lib/server/db/client.ts';
 import { uuidv7 } from '#lib/server/db/ids.ts';
 import { accessRecords, readerIdentities, type ReaderIdentityRow } from '#lib/server/db/schema.ts';
@@ -51,6 +51,33 @@ export async function recordAccess(
 		reportId,
 		accessedAt: new Date()
 	});
+}
+
+/** A reader who reloads or comes back within this window is still on the same visit. */
+const VISIT_WINDOW_MS = 60 * 60 * 1000;
+
+/**
+ * Records a visit unless one is already on record for the current window. Reader
+ * sessions have no expiry by default, so counting verifications alone would show a
+ * regular reader once, on the first day.
+ */
+export async function recordVisit(
+	readerIdentityId: string,
+	shareId: string,
+	reportId: string
+): Promise<void> {
+	const [recent] = await getDb()
+		.select({ id: accessRecords.id })
+		.from(accessRecords)
+		.where(
+			and(
+				eq(accessRecords.readerIdentityId, readerIdentityId),
+				eq(accessRecords.shareId, shareId),
+				gt(accessRecords.accessedAt, new Date(Date.now() - VISIT_WINDOW_MS))
+			)
+		)
+		.limit(1);
+	if (!recent) await recordAccess(readerIdentityId, shareId, reportId);
 }
 
 /** Reads an identity by normalized email (audit/admin seam); null when unknown. */

@@ -90,11 +90,19 @@ const rebindReportMock = vi.mocked(rebindReport);
 
 const REPORT = { id: VALID_REPORT_ID, title: 'Q2', status: 'draft' } as Report;
 
-const READ_TOOLS = ['get_schema', 'list_skeletons', 'list_reports', 'get_report'];
+const READ_TOOLS = [
+	'get_schema',
+	'list_skeletons',
+	'get_skeleton',
+	'list_reports',
+	'get_report',
+	'approve_outline'
+];
 // Story 5.2 + the data-push follow-up: the authoring (write) tools registered on
 // the same server.
 const WRITE_TOOLS = [
 	'create_report',
+	'duplicate_report',
 	'update_report',
 	'publish_report',
 	'unpublish_report',

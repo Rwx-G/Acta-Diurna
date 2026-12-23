@@ -18,12 +18,20 @@ import {
  * images both decide through here, so the two can never disagree.
  */
 export async function mayReadShare(share: ResolvedShare, cookies: Cookies): Promise<boolean> {
-	if (servesConsultation(share)) return true;
-	if (!isMultiAuthor()) return false;
+	return servesConsultation(share) || (await verifiedReader(share, cookies)) !== null;
+}
+
+/** The identity of the verified reader behind this request, null when there is none. */
+export async function verifiedReader(
+	share: ResolvedShare,
+	cookies: Cookies
+): Promise<string | null> {
+	if (!isMultiAuthor()) return null;
 	const token = readReaderCookie(cookies);
 	const session = token === null ? null : await validateReaderSession(token, share.id);
-	if (session === null) return false;
-	if (share.mode === 'open') return true;
+	if (session === null) return null;
+	if (share.mode === 'open') return session.readerIdentityId;
 	const email = await getIdentityEmail(session.readerIdentityId);
-	return email !== null && (await isAuthorizedReader(share, email));
+	const authorized = email !== null && (await isAuthorizedReader(share, email));
+	return authorized ? session.readerIdentityId : null;
 }

@@ -72,8 +72,7 @@
 					<span class="identity-email">{data.authorEmail}</span>
 				</p>
 			{/if}
-			<!-- Relative ?/logout: every workspace page exposes the shared logout action. -->
-			<form method="POST" action="?/logout" class="signout">
+			<form method="POST" action={resolve('/(workspace)/logout')} class="signout">
 				<button type="submit">Sign out</button>
 			</form>
 		</div>

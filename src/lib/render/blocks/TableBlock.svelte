@@ -25,7 +25,7 @@
 	// drill-down anchor renders in the row's first cell as `#<section-id>`, escaped
 	// by Svelte attribute interpolation - no scriptable URL can enter. A row with no
 	// link (absent slot, or `null`) renders byte-identically to before. The
-	// reveal/back/focus navigation lands in Story 11.3.
+	// reveal/back/focus navigation is the Report's.
 	function rowLink(rowIndex: number): string | undefined {
 		const linkTo = block.rowLinks?.[rowIndex];
 		return typeof linkTo === 'string' ? linkTo : undefined;

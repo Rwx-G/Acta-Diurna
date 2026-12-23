@@ -73,6 +73,13 @@
 		onEdit();
 	}
 
+	// Absent is the canonical "off". The entries are computed at publish, never here.
+	function onChangeSummaryToggle(enabled: boolean): void {
+		if (enabled) doc.changeSummary = { enabled: true };
+		else delete doc.changeSummary;
+		onEdit();
+	}
+
 	// Reader max content width (document-level): a number caps the reader column on
 	// /view and the published reader; undefined restores full-bleed. Absent rather than
 	// a stored null is the canonical "full" state, so the toggle deletes the field.
@@ -688,6 +695,13 @@
 		return true;
 	}
 
+	// The working copy is a fork of the loaded report, so refreshing the page data
+	// alone changes nothing on screen: the fork must be reseeded from it.
+	async function reloadLatest(): Promise<void> {
+		await refreshAll();
+		reconcileBinding(report.updatedAt.toISOString(), report.document);
+	}
+
 	// Binding-action concurrency reconciliation (Epic 10.5, the key correctness
 	// point). A bind / rebind / remap is a server action that MUTATES the report
 	// through the same validate-on-write path a save uses, so it advances the row's
@@ -973,6 +987,18 @@
 		<!-- Document-level presentation controls at the trailing edge of the strip:
 		     the reader-width control (full-bleed vs a fixed max width) and the theme. -->
 		<div class="trailing-tools">
+			<label class="theme-field">
+				<input
+					type="checkbox"
+					checked={doc.changeSummary?.enabled ?? false}
+					disabled={!editable}
+					onchange={(event) => onChangeSummaryToggle(event.currentTarget.checked)}
+				/>
+				<span class="theme-label" title="From the second issue on, readers see what changed">
+					Show changes to readers
+				</span>
+			</label>
+
 			<ReaderWidthControl value={doc.width} {editable} onChange={onReaderWidthChange} />
 
 			<label class="theme-field">
@@ -1001,7 +1027,7 @@
 	{#if !editable}
 		<p class="published-note">
 			This report is published and read-only. Readers see the snapshot taken at publish. Unpublish
-			above to edit or delete it.
+			above to edit or delete it: its share links stop working until you publish it again.
 		</p>
 	{/if}
 </div>
@@ -1029,9 +1055,7 @@
 			     last-writer-wins overwrite. -->
 				<div class="conflict" role="alert">
 					<p class="conflict-message">{saveMessage}</p>
-					<Button type="button" variant="secondary" onclick={() => refreshAll()}>
-						Reload latest
-					</Button>
+					<Button type="button" variant="secondary" onclick={reloadLatest}>Reload latest</Button>
 				</div>
 			{:else if failureMessage}
 				<p class="problem" role="alert">{failureMessage}</p>
@@ -1107,7 +1131,14 @@
      connector is configured + opted-in; a disabled instance hides it entirely so
      the workspace never offers a capability that 503s. -->
 {#if aiEnabled}
-	<GeneratePanel {skeletons} {dataSets} disabled={!editable} />
+	<GeneratePanel
+		{skeletons}
+		{dataSets}
+		disabled={!editable}
+		{expectedUpdatedAt}
+		{bindingGuard}
+		onFilled={reloadLatest}
+	/>
 {/if}
 
 <style>

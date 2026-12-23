@@ -8,7 +8,8 @@ import {
 import { AppError } from '#lib/server/problem.ts';
 import { DEFAULT_REPORT_TITLE } from '#lib/server/documents/defaults.ts';
 import { runApi } from '#lib/server/api.ts';
-import { readJsonObject } from './body';
+import { instantiateReport } from '#lib/server/skeletons/skeletons.ts';
+import { readJsonObject, readOptionalId } from './body';
 
 /**
  * `GET /api/v1/reports` - lists a page of reports (newest first), the SAME
@@ -33,9 +34,9 @@ export const GET: RequestHandler = ({ locals, url }) =>
 
 /**
  * `POST /api/v1/reports` - creates a draft report (201). With a `document` in the
- * body it instantiates that document (`createReportWithDocument`, the skeleton
- * path); without one it seeds the blank starter (`createReport`) with an optional
- * `title`. Both go through validate-on-write IN the service, so an invalid
+ * body it instantiates that document (`createReportWithDocument`); with a
+ * `skeletonId`, that saved skeleton (`instantiateReport`); otherwise it seeds the
+ * blank starter (`createReport`) with an optional `title`. All go through validate-on-write IN the service, so an invalid
  * document throws the FR2 422 problem+json (block path/field/hint) the workspace
  * produces - the route adds no validation of its own (workspace parity).
  */
@@ -47,6 +48,11 @@ export const POST: RequestHandler = ({ request, locals }) =>
 		if (body['document'] !== undefined) {
 			const report = await createReportWithDocument(body['document'], scope);
 			return Response.json(report, { status: 201 });
+		}
+
+		const skeletonId = readOptionalId(body, 'skeletonId');
+		if (skeletonId !== null) {
+			return Response.json(await instantiateReport(skeletonId, scope), { status: 201 });
 		}
 
 		const rawTitle = body['title'];

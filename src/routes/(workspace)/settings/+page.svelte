@@ -121,8 +121,10 @@
 		<p class="hint">
 			Set <code>SMTP_HOST</code>, <code>SMTP_PORT</code> and <code>SMTP_FROM</code> (plus
 			<code>SMTP_USER</code> / <code>SMTP_PASSWORD</code> for an authenticated relay and
-			<code>SMTP_TLS_MODE</code>) in your environment, then restart. Magic links for readers cannot
-			be delivered until the relay is configured.
+			<code>SMTP_TLS_MODE</code>) in your environment, together with
+			<code>AUTHOR_EMAIL_DOMAIN</code>
+			and <code>INITIAL_OWNER_EMAIL</code>, then restart. This switches the instance to multi-author
+			mode: authors sign in by email link and the password no longer works.
 		</p>
 	{/if}
 </section>

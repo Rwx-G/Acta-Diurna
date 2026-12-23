@@ -1,5 +1,5 @@
 /**
- * MCP read-only tool handlers (story 5.1, FR31 read surface). Each handler is a
+ * MCP tool handlers. Each handler is a
  * THIN function over the EXACT service the REST API and workspace call - the AR5
  * "one service layer, four surfaces" contract (reader cookie / author cookie /
  * REST PAT / MCP PAT). No validation, no ownership check, no Drizzle here: a
@@ -23,6 +23,7 @@ import {
 	createReport,
 	createReportWithDocument,
 	deleteDraft,
+	duplicateReport,
 	getReport,
 	listReports,
 	publishReport,
@@ -41,15 +42,17 @@ import {
 	type SourceFormat
 } from '#lib/server/ingestion/index.ts';
 import {
+	approveOutline,
 	fillFromOutline,
 	generateOutline,
 	hashOutline,
+	invalidOutline,
 	parseOutlineInput
 } from '#lib/server/ai/generate.ts';
 import { AppError, rateLimited } from '#lib/server/problem.ts';
 import { aiGenerationLimiter, aiGenerationKey } from '#lib/server/auth/rate-limit.ts';
 import { getPublishedSchema } from '#lib/server/schema/published.ts';
-import { listSkeletons } from '#lib/server/skeletons/skeletons.ts';
+import { getSkeleton, instantiateReport, listSkeletons } from '#lib/server/skeletons/skeletons.ts';
 
 export interface McpToolResult {
 	content: { type: 'text'; text: string }[];
@@ -104,6 +107,21 @@ export function listSkeletonsTool(scope: AuthorScope): Promise<McpToolResult> {
 	return withProblemMapping(async () => jsonResult({ items: await listSkeletons(scope) }));
 }
 
+/** `get_skeleton` -> one skeleton with its document (`getSkeleton`). */
+export function getSkeletonTool(id: string, scope: AuthorScope): Promise<McpToolResult> {
+	return withProblemMapping(async () => jsonResult(await getSkeleton(id, scope)));
+}
+
+/** `duplicate_report` -> the next issue as a fresh draft (same as `POST /reports/{id}/duplicate`). */
+export function duplicateReportTool(id: string, scope: AuthorScope): Promise<McpToolResult> {
+	return withProblemMapping(async () => jsonResult(await duplicateReport(id, scope)));
+}
+
+/** `approve_outline` -> the hash of an edited outline (same as `POST /reports/generate/approve`). */
+export function approveOutlineTool(input: { outline: unknown }): Promise<McpToolResult> {
+	return withProblemMapping(async () => jsonResult(approveOutline(input.outline)));
+}
+
 /**
  * `list_reports` -> a page of the OWNER-scoped report summaries (`listReports`,
  * id/title/status/updatedAt). Keyset-paginated like the REST list: an optional
@@ -145,19 +163,24 @@ function toExpectedDate(expectedUpdatedAt: string | undefined): Date | undefined
 
 /**
  * `create_report` -> `createReportWithDocument(document)` when a document is
- * given (the skeleton/instantiation path), else `createReport(title)` with the
- * blank starter (mirroring `POST /api/v1/reports`). Returns the created report.
+ * given, `instantiateReport(skeletonId)` for a saved skeleton, else
+ * `createReport(title)` with the blank starter (mirroring `POST /api/v1/reports`).
+ * Returns the created report.
  */
 export function createReportTool(
 	input: {
 		title?: string;
 		document?: unknown;
+		skeletonId?: string;
 	},
 	scope: AuthorScope
 ): Promise<McpToolResult> {
 	return withProblemMapping(async () => {
 		if (input.document !== undefined) {
 			return jsonResult(await createReportWithDocument(input.document, scope));
+		}
+		if (input.skeletonId !== undefined) {
+			return jsonResult(await instantiateReport(input.skeletonId, scope));
 		}
 		return jsonResult(await createReport(input.title ?? DEFAULT_REPORT_TITLE, scope));
 	});
@@ -363,15 +386,7 @@ export function fillOutlineTool(
 	return withProblemMapping(async () => {
 		const outline = parseOutlineInput(input.outline);
 		if (!outline) {
-			throw new AppError({
-				status: 400,
-				title: 'Invalid Outline',
-				type: '/problems/invalid-outline',
-				detail:
-					'The outline does not match the expected shape (a title and at least one section, ' +
-					'each with at least one block of a known type). Generate the outline with ' +
-					'generate_outline and post it back unchanged.'
-			});
+			throw invalidOutline();
 		}
 		const decision = aiGenerationLimiter.consume(aiGenerationKey(scope));
 		if (!decision.allowed) {

@@ -156,7 +156,7 @@
 								     in-page anchor to its detail section. `linkTo` is a validated section
 								     id (never a URL), so the href is `#` + that id, escaped by Svelte
 								     attribute interpolation - no scriptable URL can enter. The
-								     reveal/back/focus navigation lands in Story 11.3. -->
+								     reveal/back/focus navigation is the Report's. -->
 								<a
 									href={`#${finding.linkTo}`}
 									class="finding-link"

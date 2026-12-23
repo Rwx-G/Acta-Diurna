@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
 	readReaderCookie: vi.fn(),
 	validateReaderSession: vi.fn(),
 	getPublishedDocument: vi.fn(),
+	recordVisit: vi.fn(),
 	requestVerification: vi.fn(),
 	verificationConsume: vi.fn(),
 	shareConsume: vi.fn(),
@@ -27,6 +28,10 @@ vi.mock('#lib/server/mode.ts', () => ({ isMultiAuthor: mocks.isMultiAuthor }));
 vi.mock('#lib/server/auth/cookies.ts', () => ({ readReaderCookie: mocks.readReaderCookie }));
 vi.mock('#lib/server/auth/sessions.ts', () => ({
 	validateReaderSession: mocks.validateReaderSession
+}));
+vi.mock('#lib/server/reader/identities.ts', () => ({
+	getIdentityEmail: vi.fn(),
+	recordVisit: mocks.recordVisit
 }));
 vi.mock('#lib/server/documents/reports.ts', () => ({
 	getPublishedDocument: mocks.getPublishedDocument
@@ -155,13 +160,14 @@ describe('load (the gate)', () => {
 	it('FR23: a valid reader session for THIS share serves the report, no re-verify', async () => {
 		mocks.getShareByToken.mockResolvedValue(ACTIVE_SHARE);
 		mocks.readReaderCookie.mockReturnValue('reader-token');
-		mocks.validateReaderSession.mockResolvedValue({ id: 's', shareId: 'share-1' });
+		mocks.validateReaderSession.mockResolvedValue({ id: 's', readerIdentityId: 'reader-1' });
 		mocks.getPublishedDocument.mockResolvedValue({ version: 1, title: 'Doc', sections: [] });
 
 		const result = await load(loadEvent().event);
 
 		expect(mocks.validateReaderSession).toHaveBeenCalledWith('reader-token', 'share-1');
 		expect(result).toMatchObject({ state: 'verified', renderError: null });
+		expect(mocks.recordVisit).toHaveBeenCalledExactlyOnceWith('reader-1', 'share-1', 'report-1');
 	});
 
 	it('serves the neutral 404 (not a 409) when the report was unpublished after the share went live', async () => {

@@ -1,6 +1,6 @@
 import { isRedirect, type ActionFailure } from '@sveltejs/kit';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { performLogout } from '#lib/server/auth/logout.ts';
+import { saveReportAsSkeleton, type Skeleton } from '#lib/server/skeletons/skeletons.ts';
 import {
 	deleteDraft,
 	duplicateReport,
@@ -16,14 +16,14 @@ const TEST_SCOPE = { authorId: '01970000-0000-7000-8000-0000000000aa' };
 vi.mock('#lib/server/authors/index.ts', () => ({
 	resolveAuthorScope: () => Promise.resolve({ authorId: '01970000-0000-7000-8000-0000000000aa' })
 }));
-vi.mock('#lib/server/auth/logout.ts', () => ({ performLogout: vi.fn() }));
+vi.mock('#lib/server/skeletons/skeletons.ts', () => ({ saveReportAsSkeleton: vi.fn() }));
 vi.mock('#lib/server/documents/reports.ts', () => ({
 	deleteDraft: vi.fn(),
 	duplicateReport: vi.fn(),
 	listReports: vi.fn()
 }));
 
-const logoutMock = vi.mocked(performLogout);
+const saveReportAsSkeletonMock = vi.mocked(saveReportAsSkeleton);
 const deleteDraftMock = vi.mocked(deleteDraft);
 const duplicateReportMock = vi.mocked(duplicateReport);
 const listReportsMock = vi.mocked(listReports);
@@ -60,14 +60,15 @@ describe('load', () => {
 				updatedAt: new Date('2026-06-12T09:00:00Z')
 			}
 		];
-		listReportsMock.mockResolvedValue({ items: summaries, nextCursor: null });
+		listReportsMock.mockResolvedValue({ items: summaries, nextCursor: 'next' });
 
 		const result = await load({
-			locals: { authorSession: null }
+			locals: { authorSession: null },
+			url: new URL('http://localhost/reports?cursor=here')
 		} as Parameters<typeof load>[0]);
 
-		// The load unwraps the page to the items the list view renders.
-		expect(result).toEqual({ reports: summaries });
+		expect(listReportsMock).toHaveBeenCalledExactlyOnceWith(TEST_SCOPE, { cursor: 'here' });
+		expect(result).toEqual({ reports: summaries, nextCursor: 'next' });
 	});
 });
 
@@ -168,16 +169,15 @@ describe('duplicate action', () => {
 	});
 });
 
-describe('logout action', () => {
-	it('performs the shared logout and redirects to /login', async () => {
-		try {
-			await actions.logout({ cookies: {} } as Parameters<typeof actions.logout>[0]);
-			expect.unreachable('logout must redirect');
-		} catch (thrown) {
-			expect(isRedirect(thrown) && thrown.status === 303 && thrown.location === '/login').toBe(
-				true
-			);
-		}
-		expect(logoutMock).toHaveBeenCalledExactlyOnceWith({});
+describe('save-skeleton action', () => {
+	it('saves the posted report and returns the skeleton name', async () => {
+		saveReportAsSkeletonMock.mockResolvedValue({ name: 'Weekly Ops' } as Skeleton);
+		const data = new FormData();
+		data.set('id', 'report-1');
+
+		const result = await actions['save-skeleton'](duplicateEvent(data) as never);
+
+		expect(saveReportAsSkeletonMock).toHaveBeenCalledExactlyOnceWith('report-1', TEST_SCOPE);
+		expect(result).toEqual({ savedSkeleton: 'Weekly Ops' });
 	});
 });

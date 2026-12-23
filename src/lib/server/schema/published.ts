@@ -16,7 +16,7 @@ export interface PublishedSchema {
 	schema: Record<string, unknown>;
 	/**
 	 * The shipped example documents an agent reads to discover the shape. `minimal`
-	 * is the smallest valid document, `full` exercises every block type, and
+	 * is the smallest valid document, `full` combines the core data blocks, and
 	 * `drilldown` shows the Epic 11 in-report drill-down: a detail page reached
 	 * through an internal `linkTo` (Story 11.5, AC3).
 	 */

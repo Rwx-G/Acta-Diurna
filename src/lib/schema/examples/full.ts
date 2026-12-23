@@ -1,7 +1,7 @@
 import type { DocumentV1Input } from '../versions/v1.ts';
 
 /**
- * Exercises every schema v1 feature: the five block types, audience tags on
+ * A full report on the core blocks (text, KPI, table, chart, image): audience tags on
  * sections and blocks, an annex section, static data, data bindings (with and
  * without `dataSetId`), a block carrying both static data and a binding, and
  * document-level categorical scales (Epic 7): a severity scale (ordinal, mixed

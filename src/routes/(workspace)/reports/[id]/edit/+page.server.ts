@@ -1,7 +1,6 @@
-import { fail, redirect } from '@sveltejs/kit';
+import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { resolveAuthorScope } from '#lib/server/authors/index.ts';
-import { performLogout } from '#lib/server/auth/logout.ts';
 import {
 	getReport,
 	publishReport,
@@ -18,6 +17,7 @@ import {
 import { listSkeletons } from '#lib/server/skeletons/skeletons.ts';
 import { isAiEnabled } from '#lib/server/ai/connector.ts';
 import {
+	approveOutline,
 	fillFromOutline,
 	generateOutline,
 	hashOutline,
@@ -42,6 +42,14 @@ function parseExpectedUpdatedAt(value: FormDataEntryValue | null): Date | undefi
 	if (typeof value !== 'string' || value.length === 0) return undefined;
 	const parsed = new Date(value);
 	return Number.isNaN(parsed.getTime()) ? undefined : parsed;
+}
+
+function parseJson(raw: string): unknown {
+	try {
+		return JSON.parse(raw);
+	} catch {
+		return null;
+	}
 }
 
 export const load: PageServerLoad = async ({ params, locals }) => {
@@ -256,6 +264,15 @@ export const actions: Actions = {
 			(problem) => ({ generate: { message: problem.message } })
 		);
 	},
+	// Mints the hash of an outline the author edited. No model call: approving is the
+	// author's act, the hash only ties the fill to this exact content.
+	'approve-outline': async ({ request }) => {
+		const raw = String((await request.formData()).get('outline') ?? '');
+		return runAction(
+			async () => ({ generate: { stage: 'approved' as const, ...approveOutline(parseJson(raw)) } }),
+			(problem) => ({ generate: { message: problem.message } })
+		);
+	},
 	// FR32 stage 2: fill the APPROVED outline into the draft. The approved outline
 	// + its approval hash are posted back; fillFromOutline re-checks the hash (a
 	// since-edited outline is a 409 before any LLM call), assembles a DocumentV1
@@ -276,6 +293,7 @@ export const actions: Actions = {
 		const approvedHash = String(data.get('outlineHash') ?? '');
 		const skeletonId = String(data.get('skeletonId') ?? '').trim() || null;
 		const dataSetId = String(data.get('dataSetId') ?? '').trim() || null;
+		const expectedUpdatedAt = parseExpectedUpdatedAt(data.get('expectedUpdatedAt'));
 		if (rawOutline.length > MAX_DOCUMENT_BYTES) {
 			return fail(413, { generate: { message: 'Outline payload is too large.' } });
 		}
@@ -300,7 +318,8 @@ export const actions: Actions = {
 						requestId: locals.requestId
 					},
 					scope,
-					params.id
+					params.id,
+					expectedUpdatedAt
 				);
 				return {
 					generate: { stage: 'filled' as const, savedAt: report.updatedAt.toISOString() }
@@ -339,9 +358,5 @@ export const actions: Actions = {
 			},
 			(problem) => ({ message: problem.message, errors: problem.errors })
 		);
-	},
-	logout: async ({ cookies }) => {
-		await performLogout(cookies);
-		redirect(303, '/login');
 	}
 };

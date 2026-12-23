@@ -12,7 +12,7 @@
  */
 import { and, desc, DrizzleQueryError, eq } from 'drizzle-orm';
 import { MAX_DOCUMENT_BYTES } from '#lib/editor/index.ts';
-import { validateDocument, type DocumentV1 } from '#lib/schema/index.ts';
+import { isBindable, validateDocument, type Block, type DocumentV1 } from '#lib/schema/index.ts';
 import { ownerFilter, ownerForInsert, type AuthorScope } from '#lib/server/authors/index.ts';
 import { getDb } from '#lib/server/db/client.ts';
 import { applyOwnerScopedFilters } from '#lib/server/db/cursor.ts';
@@ -21,6 +21,7 @@ import { skeletons, type SkeletonRow } from '#lib/server/db/schema.ts';
 import {
 	createReportWithDocument,
 	documentTooLarge,
+	getReport,
 	type Report
 } from '#lib/server/documents/reports.ts';
 import { AppError } from '#lib/server/problem.ts';
@@ -169,4 +170,39 @@ export async function deleteSkeleton(id: string, scope: AuthorScope): Promise<vo
 export async function instantiateReport(skeletonId: string, scope: AuthorScope): Promise<Report> {
 	const skeleton = await getSkeleton(skeletonId, scope);
 	return createReportWithDocument(skeleton.document, scope);
+}
+
+/** The resolved data of each bindable block type, rebuilt from the binding on refill. */
+const RESOLVED_DATA_FIELDS = { table: ['rows', 'rowLinks'], chart: ['series'], kpi: ['items'] };
+
+/**
+ * Turns a report's current document into a reusable skeleton: structure, wording and
+ * column mappings stay, the data resolved from a data set goes, so an instance starts
+ * empty and fills from its own data. A block without a mapped binding is kept whole,
+ * because nothing could fill it again.
+ */
+export async function saveReportAsSkeleton(
+	reportId: string,
+	scope: AuthorScope
+): Promise<Skeleton> {
+	const { document } = await getReport(reportId, scope);
+	return saveSkeleton(
+		{
+			...document,
+			sections: document.sections.map((section) => ({
+				...section,
+				blocks: section.blocks.map(withoutResolvedData)
+			}))
+		},
+		scope
+	);
+}
+
+function withoutResolvedData(block: Block): unknown {
+	if (!isBindable(block) || !block.binding?.fields.some((field) => field.slot)) return block;
+	const dropped = new Set(RESOLVED_DATA_FIELDS[block.type]);
+	return {
+		...Object.fromEntries(Object.entries(block).filter(([key]) => !dropped.has(key))),
+		binding: { fields: block.binding.fields }
+	};
 }
