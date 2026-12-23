@@ -100,28 +100,23 @@ describe('CalloutBlockEditor body runs', () => {
 });
 
 describe('ParagraphsEditor run link guard (Epic 11 linkTo mutual exclusion)', () => {
-	it('disables the URL input on a run carrying an internal linkTo, and surfaces a note', async () => {
-		// A run links internally (`linkTo`) OR externally (`link.href`), never both - the
-		// schema refines them mutually exclusive. The editor preserves but does not surface
-		// `linkTo`, so the URL input must be disabled on such a run: otherwise typing a URL
-		// authors a 422 the editor cannot then clear.
+	it('disables the URL input while an internal link is set, until the author clears it', async () => {
+		// The schema refuses a run with both links, so the editor never lets the author
+		// build one.
 		const block: CalloutBlock = $state({
 			type: 'callout',
 			id: 'note',
 			tone: 'info',
 			body: [[{ text: 'See the appendix', linkTo: 'fixture' }]]
 		});
-		const { getByLabelText, getByText } = render(CalloutBlockEditor, { block, onEdit: vi.fn() });
+		const { getByLabelText } = render(CalloutBlockEditor, { block, onEdit: vi.fn() });
+		const urlInput = getByLabelText('Callout body paragraph 1, run 1 link URL');
 
-		const urlInput = getByLabelText(
-			'Callout body paragraph 1, run 1 link URL'
-		).element() as HTMLInputElement;
+		await expect.element(urlInput).toBeDisabled();
+		await getByLabelText('Callout body paragraph 1, run 1 internal link').selectOptions('');
 
-		expect(urlInput.disabled).toBe(true);
-		await expect.element(getByText('Internal link set')).toBeInTheDocument();
-		// The run keeps its linkTo and never gains a link (the document stays valid).
-		expect(block.body[0][0]).toEqual({ text: 'See the appendix', linkTo: 'fixture' });
-		expect(validateDocument(documentWith([block])).ok).toBe(true);
+		expect(block.body[0][0]).toEqual({ text: 'See the appendix' });
+		await expect.element(urlInput).toBeEnabled();
 	});
 
 	it('leaves the URL input enabled on a plain run (no linkTo)', () => {
@@ -262,8 +257,7 @@ describe('ComparisonMatrixBlockEditor', () => {
 					severity: 'high',
 					sources: {},
 					treatment: { before: 'a', after: 'b', status: 'action' },
-					// The Epic 11 internal-link twin: the editor never surfaces it, so it must
-					// survive every other edit untouched.
+					// An internal link must survive every other edit untouched.
 					linkTo: 'details'
 				},
 				{
@@ -276,6 +270,29 @@ describe('ComparisonMatrixBlockEditor', () => {
 			]
 		};
 	}
+
+	it('adds the findings pasted from a spreadsheet', async () => {
+		const block: ComparisonMatrixBlock = $state(matrixBlock());
+		const onEdit = vi.fn();
+		const { getByText, getByLabelText, getByRole } = render(ComparisonMatrixBlockEditor, {
+			block,
+			scales: SCALES,
+			onEdit
+		});
+
+		await getByText('Paste findings from a spreadsheet').click();
+		await getByLabelText('Findings to paste').fill('Category\tLabel\tSeverity\nAccess\tX\tUrgent');
+		await getByRole('button', { name: 'Add pasted findings' }).click();
+		await expect.element(getByRole('alert')).toHaveTextContent('unknown severity "Urgent"');
+		expect(block.findings).toHaveLength(2);
+		expect(onEdit).not.toHaveBeenCalled();
+
+		await getByLabelText('Findings to paste').fill('Category\tLabel\tSeverity\nAccess\tX\tHigh');
+		await getByRole('button', { name: 'Add pasted findings' }).click();
+		await expect.element(getByText('1 finding added.')).toBeVisible();
+		expect(block.findings[2]).toMatchObject({ category: 'Access', label: 'X', severity: 'high' });
+		expect(onEdit).toHaveBeenCalled();
+	});
 
 	it('picks the severity from the declared severity scale entries', async () => {
 		const block: ComparisonMatrixBlock = $state(matrixBlock());

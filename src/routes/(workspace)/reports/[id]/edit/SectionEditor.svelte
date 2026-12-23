@@ -6,7 +6,15 @@
 	import BlockEditor from './BlockEditor.svelte';
 	import BlockPalette from './BlockPalette.svelte';
 	import IssueList from './IssueList.svelte';
-	import { moveItem, newBlock, type ErrorsByKey, type MatrixBlockOption } from './editor-state';
+	import { reorderable } from './reorder';
+	import { getEditorContext } from './editor-context';
+	import {
+		moveItem,
+		newBlock,
+		sectionPlacement,
+		type ErrorsByKey,
+		type MatrixBlockOption
+	} from './editor-state';
 	import type { DiagnosticContext, EditorSelection } from './editor-types';
 
 	interface Props {
@@ -57,6 +65,14 @@
 			: null
 	);
 	const hasNotes = $derived((section.notes?.length ?? 0) > 0);
+	const placement = $derived(sectionPlacement(section));
+
+	const editor = getEditorContext();
+	const dropPosition = $derived(
+		editor.dropTarget?.kind === 'section' && editor.dropTarget.id === section.id
+			? editor.dropTarget.position
+			: undefined
+	);
 
 	// Structural-edit focus management (Story 10.2, NFR15). A structural change
 	// (add / move / delete a block) tears down and rebuilds the keyed `{#each}`, so
@@ -126,6 +142,8 @@
 	aria-label={`Section: ${section.title}`}
 	tabindex="-1"
 	data-section-id={section.id}
+	data-drop={dropPosition}
+	{@attach reorderable(editor, { kind: 'section', id: section.id })}
 >
 	<!-- The header is the section's selection target: clicking the title area or
 	     focusing into it selects the section, so the inspector shows its audience +
@@ -143,11 +161,13 @@
 			aria-label="Section title"
 		/>
 		<div class="section-meta" aria-hidden="true">
+			{#if placement === 'detail'}<span class="mini-tag">Detail page</span>{/if}
+			{#if placement === 'annex'}<span class="mini-tag">Annex</span>{/if}
 			{#if audienceLabel}<span class="mini-tag">{audienceLabel}</span>{/if}
 			{#if hasNotes}<span class="notes-dot" title="Has speaker notes">Notes</span>{/if}
 		</div>
 		<div class="gutter">
-			<span class="gutter-hint" aria-hidden="true"><UiIcon name="grip" /></span>
+			<span class="gutter-hint" aria-hidden="true" data-drag-handle><UiIcon name="grip" /></span>
 			<div class="controls">
 				<Button
 					class="row-control"
@@ -294,14 +314,14 @@
 		gap: var(--space-2);
 	}
 
-	/* Faint drag-grip glyph as the persistent reorder affordance (replacing the bare
-	   ellipsis). DECORATIVE (aria-hidden); the reorder itself is the revealed move
-	   buttons, kept in the tab order for the keyboard (NFR15). */
+	/* The drag handle, and the persistent hint that the card reorders. Pointer only
+	   (aria-hidden): the move buttons are the keyboard path (NFR15). */
 	.gutter-hint {
 		display: inline-flex;
 		align-items: center;
 		color: var(--color-ink-25);
 		font-size: 18px;
+		cursor: grab;
 	}
 
 	.controls {

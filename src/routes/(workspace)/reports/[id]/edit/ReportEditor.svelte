@@ -21,11 +21,16 @@
 	import ScalesEditor from './ScalesEditor.svelte';
 	import ReaderWidthControl from './ReaderWidthControl.svelte';
 	import LivePreview from '../preview/LivePreview.svelte';
+	import { setEditorContext } from './editor-context';
 	import {
+		applyDrop,
 		groupErrorsByLocation,
 		moveItem,
+		newDetailPage,
 		newSection,
 		optimisticDocumentIssues,
+		type DropTarget,
+		type EditorElementRef,
 		type EditorIssue,
 		type ErrorsByKey
 	} from './editor-state';
@@ -426,8 +431,58 @@
 			?.focus();
 	}
 
-	function insertSection(): void {
-		const section = newSection();
+	async function focusBlock(blockId: string): Promise<void> {
+		await tick();
+		sectionsElement
+			?.querySelector<HTMLElement>(`[data-block-id="${CSS.escape(blockId)}"]`)
+			?.focus();
+	}
+
+	// Off the settled snapshot like the other structural lists, so typing in one field
+	// does not rebuild every internal-link picker.
+	const linkTargets = $derived(
+		settledSnapshot.sections.map((section) => ({
+			id: section.id,
+			title: section.title,
+			detail: section.kind === 'detail'
+		}))
+	);
+	let dragged = $state<EditorElementRef | null>(null);
+	let dropTarget = $state<DropTarget | null>(null);
+
+	setEditorContext({
+		get linkTargets() {
+			return linkTargets;
+		},
+		get editable() {
+			return editable;
+		},
+		get dragged() {
+			return dragged;
+		},
+		set dragged(next) {
+			dragged = next;
+		},
+		get dropTarget() {
+			return dropTarget;
+		},
+		set dropTarget(next) {
+			dropTarget = next;
+		},
+		drop() {
+			if (dragged && dropTarget) moveElement(dragged, dropTarget);
+			dragged = null;
+			dropTarget = null;
+		}
+	});
+
+	function moveElement(element: EditorElementRef, target: DropTarget): void {
+		if (!editable || !applyDrop(doc.sections, element, target)) return;
+		onEdit();
+		void (element.kind === 'section' ? focusSection(element.id) : focusBlock(element.id));
+	}
+
+	function insertSection(section = newSection()): void {
 		doc.sections.push(section);
 		onEdit();
 		void focusSection(section.id);
@@ -992,7 +1047,10 @@
 			</div>
 
 			<div class="add-section">
-				<Button bind:ref={addSectionButton} onclick={insertSection}>Add section</Button>
+				<Button bind:ref={addSectionButton} onclick={() => insertSection()}>Add section</Button>
+				<Button variant="ghost" onclick={() => insertSection(newDetailPage())}>
+					Add detail page
+				</Button>
 			</div>
 		</fieldset>
 	</form>
@@ -1009,7 +1067,15 @@
 				<LivePreview document={previewSnapshot} />
 			</aside>
 		{:else}
-			<EditorInspector bind:doc {selected} {diagnostics} {bindingGuard} {onRemapped} {onEdit} />
+			<EditorInspector
+				bind:doc
+				{selected}
+				{diagnostics}
+				{bindingGuard}
+				{onRemapped}
+				{onEdit}
+				onMove={moveElement}
+			/>
 		{/if}
 	</div>
 </div>
@@ -1334,6 +1400,8 @@
 	}
 
 	.add-section {
+		display: flex;
+		gap: var(--space-3);
 		margin-top: var(--space-4);
 	}
 </style>

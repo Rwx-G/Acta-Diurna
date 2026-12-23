@@ -2,7 +2,15 @@
 	import type { Paragraph } from '$lib/schema';
 	import Button from '$lib/ui/Button.svelte';
 	import UiIcon from '$lib/ui/UiIcon.svelte';
-	import { moveItem, newRun, RUN_MARKS, setRunLink, toggleRunMark } from './editor-state';
+	import LinkTargetSelect from './LinkTargetSelect.svelte';
+	import {
+		moveItem,
+		newRun,
+		RUN_MARKS,
+		setRunLink,
+		setRunLinkTo,
+		toggleRunMark
+	} from './editor-state';
 
 	// Shared inline-run paragraph editor (Story 10.4). A run-bearing block edits its
 	// rich text as an ordered list of paragraphs, each an ordered list of RUNS; a run
@@ -15,9 +23,7 @@
 	// It writes ONLY those marks - there is no contenteditable and no HTML path - so
 	// arbitrary markup can never enter the document; the mark set is the vocabulary
 	// the renderer (`InlineRuns.svelte`) honours, so the live preview reflects every
-	// toggle. `linkTo` (the Epic 11 internal-link twin) is left untouched: editing a
-	// run's text/marks/link mutates the run in place and preserves any field this
-	// editor does not surface.
+	// toggle. A run can also open another section of the report (`linkTo`).
 	//
 	// The bound `paragraphs` array is always non-empty while present (`minParagraphs`
 	// floors the inner remove control); an OPTIONAL rich-text field (list description,
@@ -136,12 +142,8 @@
 							{MARK_LABELS[mark]}
 						</label>
 					{/each}
-					<!-- A run links internally (Epic 11 `linkTo`, a section id) OR externally
-					     (`link.href`), never both - the schema refines them mutually exclusive.
-					     This editor does not surface `linkTo` but preserves it; if a run already
-					     carries one, the URL input is DISABLED so the author cannot author the
-					     conflicting state (a 422 this editor could not then clear). `setRunLink`
-					     guards the same invariant as defence in depth. -->
+					<!-- A run links to a URL OR to a section, never both (the schema refuses the
+					     pair), so each control is disabled while the other is set. -->
 					<input
 						class="run-link"
 						type="url"
@@ -154,9 +156,15 @@
 						}}
 						aria-label={runField(paragraphIndex, runIndex, 'link URL')}
 					/>
-					{#if run.linkTo !== undefined}
-						<span class="link-note">Internal link set</span>
-					{/if}
+					<LinkTargetSelect
+						value={run.linkTo}
+						label={runField(paragraphIndex, runIndex, 'internal link')}
+						disabled={run.link !== undefined}
+						onChange={(sectionId) => {
+							setRunLinkTo(run, sectionId);
+							onEdit();
+						}}
+					/>
 				</div>
 			</div>
 		{/each}
@@ -257,11 +265,6 @@
 	.run-link {
 		flex: 1;
 		min-width: 140px;
-	}
-
-	.link-note {
-		font-size: var(--text-sm);
-		color: var(--color-ink-65);
 	}
 
 	.paragraph-controls {

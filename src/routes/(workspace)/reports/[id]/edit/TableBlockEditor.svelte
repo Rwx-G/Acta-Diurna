@@ -3,7 +3,8 @@
 	import Button from '$lib/ui/Button.svelte';
 	import UiIcon from '$lib/ui/UiIcon.svelte';
 	import BindingEditor from './BindingEditor.svelte';
-	import { moveItem } from './editor-state';
+	import LinkTargetSelect from './LinkTargetSelect.svelte';
+	import { moveItem, moveTableRow, removeTableRow, setTableRowLink } from './editor-state';
 
 	interface Props {
 		block: TableBlock;
@@ -174,11 +175,19 @@
 				aria-label={`Row ${rowIndex + 1}, ${column.label}`}
 			/>
 		{/each}
+		<LinkTargetSelect
+			value={block.rowLinks?.[rowIndex]}
+			label={`Row ${rowIndex + 1} internal link`}
+			onChange={(sectionId) => {
+				setTableRowLink(block, rowIndex, sectionId);
+				onEdit();
+			}}
+		/>
 		<Button
 			class="row-control"
 			variant="icon"
 			onclick={() => {
-				moveItem(block.rows!, rowIndex, -1);
+				moveTableRow(block, rowIndex, -1);
 				onEdit();
 			}}
 			disabled={rowIndex === 0}
@@ -190,7 +199,7 @@
 			class="row-control"
 			variant="icon"
 			onclick={() => {
-				moveItem(block.rows!, rowIndex, 1);
+				moveTableRow(block, rowIndex, 1);
 				onEdit();
 			}}
 			disabled={rowIndex === (block.rows?.length ?? 0) - 1}
@@ -202,8 +211,7 @@
 			class="row-control"
 			variant="icon-danger"
 			onclick={() => {
-				block.rows!.splice(rowIndex, 1);
-				if (block.rows!.length === 0) delete block.rows;
+				removeTableRow(block, rowIndex);
 				onEdit();
 			}}
 		>

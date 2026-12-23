@@ -83,3 +83,17 @@
  * outside the layout in a component test stays accessible; this rule only moves
  * the text off-screen.
  */
+
+/* Where a dragged card would land: a bar on the near edge, or a tint when a block
+   would be appended to a section. The selector outranks the selection ring. */
+.editor-form fieldset.editor [data-drop='before'] {
+	box-shadow: 0 -3px 0 0 var(--color-purple);
+}
+
+.editor-form fieldset.editor [data-drop='after'] {
+	box-shadow: 0 3px 0 0 var(--color-purple);
+}
+
+.editor-form fieldset.editor [data-drop='inside'] {
+	background: var(--color-purple-08);
+}
