@@ -16,7 +16,7 @@ Password hashing uses [`argon2`](https://www.npmjs.com/package/argon2), the
 right primitive for the job (Argon2id, memory-hard). It runs a native install
 script and ships prebuilt binaries, which is a deliberate, accepted trade-off:
 
-- The version is pinned exactly (`argon2` `0.44.0` in `package.json`), and CI
+- The version is pinned exactly in `package.json`, and CI
   installs with `pnpm install --frozen-lockfile`, so the resolved tree cannot
   drift under us.
 - The production image is scanned with Trivy in CI; HIGH/CRITICAL findings block
@@ -27,8 +27,8 @@ script and ships prebuilt binaries, which is a deliberate, accepted trade-off:
 
 ### `@modelcontextprotocol/sdk`
 
-The MCP SDK had three High-severity CVEs in roughly six months, all fixed at or
-before the pinned `1.29.0`. Treat its advisories as a standing watch item:
+The MCP SDK had several High-severity CVEs in a short period, all fixed in the
+version pinned in `package.json`. Its advisories are a standing watch item:
 review every `@modelcontextprotocol/sdk` advisory on release and bump promptly
 rather than waiting for a scheduled dependency sweep.
 
@@ -38,4 +38,6 @@ rather than waiting for a scheduled dependency sweep.
   re-check condition. A finding with a fix reachable in the running server is
   never waived; it is fixed.
 - Deployment hardening (reverse proxy, headers, cookies, environment) is
-  documented in [`docs/ops/deployment.md`](./docs/ops/deployment.md).
+  documented in [`docs/ops/deployment.md`](./docs/ops/deployment.md). What the
+  application protects, and what it does not, is in
+  [`docs/security.md`](./docs/security.md).
