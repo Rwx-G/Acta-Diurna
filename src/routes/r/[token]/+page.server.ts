@@ -16,8 +16,9 @@ import {
 	requestVerification,
 	serveNeutralClosed
 } from '#lib/server/reader/index.ts';
-import { mayReadShare } from '#lib/server/reader/access.ts';
-import { getShareByToken } from '#lib/server/sharing/index.ts';
+import { verifiedReader } from '#lib/server/reader/access.ts';
+import { recordVisit } from '#lib/server/reader/identities.ts';
+import { getShareByToken, servesConsultation } from '#lib/server/sharing/index.ts';
 import type { DocumentV1, ValidationErrorDetail } from '#lib/schema/index.ts';
 
 /**
@@ -67,7 +68,13 @@ export const load: PageServerLoad = async ({
 
 	// A consultation share (single mode) or a live session bound to THIS share
 	// (multi mode, FR23) serves the report directly.
-	if (await mayReadShare(share, cookies)) return serveReport(share.reportId, setHeaders);
+	if (servesConsultation(share)) return serveReport(share.reportId, setHeaders);
+	const reader = await verifiedReader(share, cookies);
+	if (reader !== null) {
+		const served = await serveReport(share.reportId, setHeaders);
+		await recordVisit(reader, share.id, share.reportId);
+		return served;
+	}
 
 	// A `restricted` share reached in single mode is a MULTI-era artifact whose
 	// recipient list cannot be enforced without email: the same byte-identical

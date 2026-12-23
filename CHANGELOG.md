@@ -123,6 +123,7 @@ All notable changes to Acta Diurna are documented here. The format follows [Keep
 
 ### Fixed
 
+- - **The access history shows every visit.** Only the first email verification was recorded, so a regular reader appeared once. A visit within the hour of the previous one counts as the same. (Romain G.)
 - - **A mistyped recipient address is reported.** It was dropped silently, and that reader waited for a link that never came. (Romain G.)
 - - **Skeleton blocks fill from uploaded data.** Tables, charts and KPIs built from the block library had no column mapping, so a data set never reached them. (Romain G.)
 - - **Lists go past the first hundred entries.** Older reports and data sets were unreachable from the workspace. (Romain G.)
