@@ -208,6 +208,13 @@
 			</li>
 		{/each}
 	</ul>
+
+	{#if data.nextCursor}
+		<form method="GET" class="load-older">
+			<input type="hidden" name="cursor" value={data.nextCursor} />
+			<Button type="submit">Load older</Button>
+		</form>
+	{/if}
 {/if}
 
 <style>
@@ -379,5 +386,10 @@
 		border-radius: var(--radius-sm);
 		background: var(--color-surface);
 		color: var(--color-ink-65);
+	}
+	.load-older {
+		display: block;
+		max-width: var(--content-width);
+		margin: var(--space-4) auto 0;
 	}
 </style>

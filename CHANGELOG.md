@@ -6,6 +6,7 @@ All notable changes to Acta Diurna are documented here. The format follows [Keep
 
 ### Added
 
+- - **Save a report as a skeleton.** The new skeleton keeps the structure, the wording and the column mappings, and drops the figures, so the next report fills from its own data. (Romain G.)
 - - **"Show changes to readers" is a switch in the editor.** The summary of what changed since the previous issue could only be turned on through the API. (Romain G.)
 - - **The API and the MCP server can run a recurring report.** Skeletons can be listed, read and instantiated over both, and MCP agents can duplicate a report to start its next issue. (Romain G.)
 - **Detail pages and internal links are authored in the editor.** Detail pages could be read but only written through the API. The editor now has an "Add detail page" button and a Placement setting on each section (main flow, annex or detail page), and every text run, table row and matrix finding can open another section. A detail page that no link opens is flagged, and a link whose section was deleted shows as missing so it can be cleared. (Romain G.)
@@ -122,6 +123,8 @@ All notable changes to Acta Diurna are documented here. The format follows [Keep
 
 ### Fixed
 
+- - **Skeleton blocks fill from uploaded data.** Tables, charts and KPIs built from the block library had no column mapping, so a data set never reached them. (Romain G.)
+- - **Lists go past the first hundred entries.** Older reports and data sets were unreachable from the workspace. (Romain G.)
 - - **"Reload latest" loads the latest version**, and a report filled by AI appears in the editor at once. Both kept the old text on screen, and the next save was refused or overwrote the new content. An AI fill also no longer replaces edits made elsewhere in the meantime. (Romain G.)
 - - **Large tables no longer freeze the editor.** Rows are shown fifty at a time. (Romain G.)
 - - **An outline you edit can be approved.** Changing a proposed AI outline used to leave no way to use it: the only option was to ask for a new one. The editor, the API and the MCP server now approve the edited version without another model call. (Romain G.)

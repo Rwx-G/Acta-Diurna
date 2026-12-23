@@ -1,7 +1,6 @@
-import { fail, redirect } from '@sveltejs/kit';
+import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { resolveAuthorScope } from '#lib/server/authors/index.ts';
-import { performLogout } from '#lib/server/auth/logout.ts';
 import {
 	ingestFile,
 	listDataSets,
@@ -11,9 +10,11 @@ import {
 import { tooLarge } from '#lib/server/ingestion/errors.ts';
 import { AppError } from '#lib/server/problem.ts';
 
-export const load: PageServerLoad = async ({ locals }) => {
-	const page = await listDataSets(await resolveAuthorScope(locals.authorSession?.authorId));
-	return { dataSets: page.items };
+export const load: PageServerLoad = async ({ locals, url }) => {
+	const page = await listDataSets(await resolveAuthorScope(locals.authorSession?.authorId), {
+		cursor: url.searchParams.get('cursor') ?? undefined
+	});
+	return { dataSets: page.items, nextCursor: page.nextCursor };
 };
 
 /**
@@ -72,9 +73,5 @@ export const actions: Actions = {
 			}
 			throw thrown;
 		}
-	},
-	logout: async ({ cookies }) => {
-		await performLogout(cookies);
-		redirect(303, '/login');
 	}
 };

@@ -100,11 +100,13 @@ function summaryBrick(): SkeletonSection {
 	};
 }
 
+// Every preset field carries its slot: a refill only considers mapped fields, so a
+// report made from these bricks fills by itself when the data uses the same names.
 const TABLE_BINDING: Binding = {
 	fields: [
-		{ name: 'item', type: 'string' },
-		{ name: 'status', type: 'string' },
-		{ name: 'count', type: 'number' }
+		{ name: 'item', type: 'string', slot: { role: 'column', key: 'item', order: 0 } },
+		{ name: 'status', type: 'string', slot: { role: 'column', key: 'status', order: 1 } },
+		{ name: 'count', type: 'number', slot: { role: 'column', key: 'count', order: 2 } }
 	]
 };
 
@@ -138,8 +140,8 @@ function dataTableBrick(): SkeletonSection {
 
 const CHART_BINDING: Binding = {
 	fields: [
-		{ name: 'period', type: 'string' },
-		{ name: 'value', type: 'number' }
+		{ name: 'period', type: 'string', slot: { role: 'x' } },
+		{ name: 'value', type: 'number', slot: { role: 'y' } }
 	]
 };
 
@@ -164,9 +166,8 @@ function chartSectionBrick(): SkeletonSection {
 
 const KPI_BINDING: Binding = {
 	fields: [
-		{ name: 'label', type: 'string' },
-		{ name: 'value', type: 'number' },
-		{ name: 'trend', type: 'string' }
+		{ name: 'label', type: 'string', slot: { role: 'label' } },
+		{ name: 'value', type: 'number', slot: { role: 'value' } }
 	]
 };
 
