@@ -8,16 +8,16 @@
  * references (`getPublishedAsset`), so a share never becomes a way to fetch
  * arbitrary files by id.
  */
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { open, type FileHandle } from 'node:fs/promises';
+import { Readable } from 'node:stream';
 import { and, eq, sql } from 'drizzle-orm';
 import { ownerFilter, ownerForInsert, type AuthorScope } from '#lib/server/authors/index.ts';
 import { getDb } from '#lib/server/db/client.ts';
 import { UUID_PATTERN, uuidv7 } from '#lib/server/db/ids.ts';
 import { assets, reports, type AssetRow } from '#lib/server/db/schema.ts';
-import { serverEnv } from '#lib/server/env.ts';
 import { readStreamToCap, tooLarge } from '#lib/server/ingestion/index.ts';
 import { AppError } from '#lib/server/problem.ts';
+import { storeUpload } from '#lib/server/uploads.ts';
 import { IMAGE_EXTENSIONS, sniffImageType } from './sniff.ts';
 
 export const MAX_ASSET_BYTES = 10_000_000;
@@ -68,22 +68,19 @@ export async function storeAsset({ bytes, filename, scope }: StoreAssetInput): P
 	}
 
 	const id = uuidv7();
-	const uploadsDir = serverEnv().UPLOADS_DIR;
-	const storagePath = join(uploadsDir, `${id}.${IMAGE_EXTENSIONS[mimeType]}`);
-	await mkdir(uploadsDir, { recursive: true });
-	await writeFile(storagePath, bytes);
-
-	const row: AssetRow = {
+	const row = {
 		id,
 		ownerId: ownerForInsert(scope),
 		filename,
 		mimeType,
 		byteSize: bytes.byteLength,
-		storagePath,
 		createdAt: new Date()
 	};
-	await getDb().insert(assets).values(row);
-	return toAsset(row);
+	return storeUpload(`${id}.${IMAGE_EXTENSIONS[mimeType]}`, bytes, async (storagePath) => {
+		const stored: AssetRow = { ...row, storagePath };
+		await getDb().insert(assets).values(stored);
+		return toAsset(stored);
+	});
 }
 
 /**
@@ -114,7 +111,12 @@ function readFilename(request: Request): string {
 	const raw = request.headers.get('x-filename')?.trim();
 	if (!raw) return 'image';
 	try {
-		return decodeURIComponent(raw).slice(0, 300);
+		// A control character is never part of a name, and PostgreSQL refuses NUL.
+		return (
+			decodeURIComponent(raw)
+				.replace(/\p{Cc}/gu, '')
+				.slice(0, 300) || 'image'
+		);
 	} catch {
 		return raw.slice(0, 300);
 	}
@@ -172,18 +174,21 @@ export async function assetResponse(row: AssetRow, request: Request): Promise<Re
 		return new Response(null, { status: 304, headers });
 	}
 
-	let bytes: Uint8Array;
+	// Streamed: a page of images requested by several readers would otherwise hold
+	// every file in memory at once.
+	let file: FileHandle;
 	try {
-		bytes = await readFile(row.storagePath);
+		file = await open(row.storagePath);
 	} catch (error) {
 		if ((error as NodeJS.ErrnoException).code === 'ENOENT') throw assetNotFound();
 		throw error;
 	}
-	return new Response(new Uint8Array(bytes), {
+	const { size } = await file.stat();
+	return new Response(Readable.toWeb(file.createReadStream()) as ReadableStream, {
 		headers: {
 			...headers,
 			'content-type': row.mimeType,
-			'content-length': String(bytes.byteLength)
+			'content-length': String(size)
 		}
 	});
 }

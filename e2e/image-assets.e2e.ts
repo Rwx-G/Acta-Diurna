@@ -1,9 +1,10 @@
+import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import argon2 from 'argon2';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
-import { purgeOrphanAssets } from '../src/lib/server/maintenance/purge.ts';
+import { purgeOrphanAssets, purgeOrphanDataSets } from '../src/lib/server/maintenance/purge.ts';
 import { DB_URL_FILE, E2E_BASE_URL } from './fixtures.ts';
 import { PIXEL_PNG } from './fixtures/image.ts';
 import { createDraft, FORM_HEADERS, seedDocument } from './helpers.ts';
@@ -131,6 +132,59 @@ test('the API stores an image and refuses an SVG', async ({ page }) => {
 	expect((await post(PIXEL_PNG, { 'content-type': 'image/png' })).status()).toBe(401);
 });
 
+/** The sweep resolves UPLOADS_DIR from the environment, which this process lacks. */
+async function sweepPool(): Promise<pg.Pool> {
+	const databaseUrl = readFileSync(DB_URL_FILE, 'utf8').trim();
+	Object.assign(process.env, {
+		DATABASE_URL: databaseUrl,
+		ORIGIN: E2E_BASE_URL,
+		SESSION_SECRET: 'e2e-session-secret-at-least-32-characters-long',
+		AUTHOR_PASSWORD_HASH: await argon2.hash('unused by the sweep')
+	});
+	return new pg.Pool({ connectionString: databaseUrl });
+}
+
+test('the purge keeps an aged data set a block is still bound to', async ({ page }) => {
+	const pool = await sweepPool();
+	const [boundId, orphanId] = [randomUUID(), randomUUID()];
+	try {
+		await pool.query(
+			`insert into data_sets (id, filename, source_format, fields, injected_at, storage_path)
+			 select id, 'aged.csv', 'csv', '[]', now() - interval '40 days', 'missing.csv'
+			 from unnest($1::uuid[]) as id`,
+			[[boundId, orphanId]]
+		);
+		const reportId = await createDraft(page);
+		await seedDocument(page, reportId, {
+			version: 1,
+			title: 'Bound',
+			sections: [
+				{
+					id: 'data',
+					title: 'Data',
+					blocks: [
+						{
+							type: 'table',
+							id: 'bound-table',
+							columns: [{ key: 'a', label: 'A' }],
+							binding: { dataSetId: boundId, fields: [{ name: 'a', type: 'string' }] }
+						}
+					]
+				}
+			]
+		});
+
+		await purgeOrphanDataSets(drizzle(pool), new Date(), 30);
+
+		const { rows } = await pool.query('select id from data_sets where id = any($1::uuid[])', [
+			[boundId, orphanId]
+		]);
+		expect(rows.map((row) => row.id)).toEqual([boundId]);
+	} finally {
+		await pool.end();
+	}
+});
+
 test('the purge removes aged images that no document references', async ({ page }) => {
 	const [usedId, orphanId, freshId] = [
 		await uploadAsset(page),
@@ -140,15 +194,7 @@ test('the purge removes aged images that no document references', async ({ page 
 	const reportId = await createDraft(page);
 	await seedDocument(page, reportId, imageDocument(usedId.toUpperCase()));
 
-	// The sweep resolves UPLOADS_DIR from the environment, which this process lacks.
-	const databaseUrl = readFileSync(DB_URL_FILE, 'utf8').trim();
-	Object.assign(process.env, {
-		DATABASE_URL: databaseUrl,
-		ORIGIN: E2E_BASE_URL,
-		SESSION_SECRET: 'e2e-session-secret-at-least-32-characters-long',
-		AUTHOR_PASSWORD_HASH: await argon2.hash('unused by the sweep')
-	});
-	const pool = new pg.Pool({ connectionString: databaseUrl });
+	const pool = await sweepPool();
 	try {
 		await pool.query(
 			"update assets set created_at = now() - interval '40 days' where id = any($1::uuid[])",

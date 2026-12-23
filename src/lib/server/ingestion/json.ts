@@ -6,6 +6,7 @@
  * rejected with a clear `ParseError`, never silently coerced.
  */
 import { ParseError } from './errors.ts';
+import { assertTableSize } from './limits.ts';
 
 export interface JsonTable {
 	columns: string[];
@@ -44,6 +45,7 @@ export function parseJson(text: string): JsonTable {
 		throw new ParseError('Empty JSON: the array of records is empty.', 'format');
 	}
 
+	assertTableSize(1, parsed.length);
 	const columns: string[] = [];
 	const seen = new Set<string>();
 	const rows: Record<string, unknown>[] = [];
@@ -68,5 +70,6 @@ export function parseJson(text: string): JsonTable {
 		rows.push(entry);
 	}
 
+	assertTableSize(columns.length, rows.length);
 	return { columns, rows };
 }

@@ -1,10 +1,18 @@
+export class TooManyRecordsError extends Error {}
+
 /**
  * Splits delimited text (CSV, or the tab-separated text a spreadsheet copies) into
  * records of string fields. A field is quoted iff it opens with `"`; inside a quoted
  * field a doubled `""` is a literal quote and delimiters and newlines are data.
- * Returns null when an opening quote is never closed.
+ * Returns null when an opening quote is never closed. Throws
+ * {@link TooManyRecordsError} as soon as `maxRecords` is passed, so a file made of
+ * line breaks cannot allocate millions of records before anyone counts them.
  */
-export function tokenizeDelimited(text: string, delimiter: ',' | ';' | '\t'): string[][] | null {
+export function tokenizeDelimited(
+	text: string,
+	delimiter: ',' | ';' | '\t',
+	maxRecords = Number.POSITIVE_INFINITY
+): string[][] | null {
 	// Strip a single leading UTF-8 BOM (U+FEFF). TextDecoder('utf-8', { fatal:
 	// true }) does NOT strip it, so a Windows/Excel UTF-8 export would otherwise
 	// glue the BOM onto the first header name (e.g. "item" becomes the BOM plus
@@ -25,6 +33,7 @@ export function tokenizeDelimited(text: string, delimiter: ',' | ';' | '\t'): st
 	};
 	const pushRecord = (): void => {
 		pushField();
+		if (records.length === maxRecords) throw new TooManyRecordsError();
 		records.push(record);
 		record = [];
 	};

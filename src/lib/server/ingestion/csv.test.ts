@@ -37,6 +37,22 @@ describe('parseCsv', () => {
 		expect(table.rows[0].quote).toBe('she said "hi"');
 	});
 
+	it('stops at the row limit instead of materializing a file of line breaks', () => {
+		const header = Array.from({ length: 20_000 }, (_, i) => `c${i}`).join(',');
+		const started = performance.now();
+		expect(() => parseCsv(`${header}\n${'\n'.repeat(2_000_000)}`)).toThrowError(/10000 rows/);
+		expect(performance.now() - started).toBeLessThan(2_000);
+	});
+
+	it('refuses more cells than the limit even with few rows', () => {
+		const header = Array.from({ length: 20_000 }, (_, i) => `c${i}`).join(',');
+		expect(() => parseCsv(`${header}\n${'\n'.repeat(100)}`)).toThrowError(/1000000 cells/);
+	});
+
+	it('accepts exactly the maximum number of rows', () => {
+		expect(parseCsv(`a\n${'1\n'.repeat(10_000)}`).rows).toHaveLength(10_000);
+	});
+
 	it('treats a trailing newline as no extra empty record', () => {
 		const table = parseCsv('a\n1\n2\n');
 		expect(table.rows).toHaveLength(2);

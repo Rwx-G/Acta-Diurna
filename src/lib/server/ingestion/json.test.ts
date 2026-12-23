@@ -38,4 +38,9 @@ describe('parseJson', () => {
 	it('rejects an array containing a non-object record', () => {
 		expect(() => parseJson('[{"a":1},5]')).toThrow(ParseError);
 	});
+
+	it('refuses more records than a data set may hold', () => {
+		const records = Array.from({ length: 10_001 }, () => ({ a: 1 }));
+		expect(() => parseJson(JSON.stringify(records))).toThrowError(/10000 rows/);
+	});
 });
