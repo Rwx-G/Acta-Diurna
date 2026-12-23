@@ -1,4 +1,4 @@
-import { Column, getTableName, Param, StringChunk, type SQL } from 'drizzle-orm';
+import { Column, DrizzleQueryError, getTableName, Param, StringChunk, type SQL } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getBrick, BRICKS, type Brick } from '#lib/bricks/index.ts';
 import { structurallyEqual } from '#lib/skeletons/structural-equality.ts';
@@ -23,6 +23,7 @@ import {
 const dbState = vi.hoisted(() => ({
 	skeletons: new Map<string, Record<string, unknown>>(),
 	reports: new Map<string, Record<string, unknown>>(),
+	projections: [] as (string[] | null)[],
 	orderBys: [] as { column: string; sql: string }[],
 	deletes: [] as { table: string; column: string; value: unknown }[]
 }));
@@ -50,10 +51,11 @@ function decodeOrderBy(order: unknown): { column: string; sql: string } {
 	return { column: column.name, sql };
 }
 
-function uniqueViolation(): Error & { code: string } {
-	return Object.assign(new Error('duplicate key value violates unique constraint'), {
+function uniqueViolation(): Error {
+	const driverError = Object.assign(new Error('duplicate key value violates unique constraint'), {
 		code: '23505'
 	});
+	return new DrizzleQueryError('insert into "skeletons"', [], driverError);
 }
 
 vi.mock('#lib/server/mode.ts', () => ({
@@ -84,8 +86,9 @@ vi.mock('#lib/server/db/client.ts', () => {
 				return Promise.resolve();
 			}
 		}),
-		select: () => ({
+		select: (projection?: Record<string, unknown>) => ({
 			from: (table: unknown) => {
+				dbState.projections.push(projection ? Object.keys(projection) : null);
 				const store = storeFor(getTableName(table as never));
 				// `$dynamic()` returns a query whose `where` is chainable (returns the
 				// same dynamic query) and whose `orderBy` is terminal, mirroring how the
@@ -258,7 +261,7 @@ describe('listSkeletons', () => {
 		const list = await listSkeletons(TEST_SCOPE);
 
 		expect(list).toHaveLength(2);
-		expect(Object.keys(list[0])).toEqual(['id', 'name', 'updatedAt']);
+		expect(dbState.projections.at(-1)).toEqual(['id', 'name', 'updatedAt']);
 		expect(list.map((entry) => entry.name).sort()).toEqual(['First', 'Second']);
 		expect(dbState.orderBys).toHaveLength(1);
 		expect(dbState.orderBys[0].column).toBe('updated_at');
