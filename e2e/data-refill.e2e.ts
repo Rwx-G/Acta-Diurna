@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { E2E_BASE_URL } from './fixtures.ts';
+import { selectDataSet } from './helpers.ts';
 
 // Story 2.5, UX Flow B "the refill": upload a fresh export onto an already-bound
 // report and watch the bindings resolve. The lean happy + recovery path:
@@ -147,7 +148,7 @@ test('refill: fresh data rebinds green, a drift diagnoses, a remap recovers', as
 	// counts) is now the matching set: rebind it and see the green chip + the "all
 	// green" header summary.
 	const refill = page.locator('section[aria-label="Refill data"]');
-	await refill.locator('select').selectOption({ label: 'drifted.csv' });
+	await selectDataSet(refill.locator('select'), 'drifted.csv');
 	await refill.getByRole('button', { name: 'Rebind from this data set' }).click();
 	// The header summary (a live region) shows "N bindings - all green".
 	await expect(refill.locator('p[role="status"][aria-live]').getByText('all green')).toBeVisible();
@@ -156,7 +157,7 @@ test('refill: fresh data rebinds green, a drift diagnoses, a remap recovers', as
 	// Drift through the UI: the original fresh.csv carries "count" (not "counts"),
 	// so rebinding it now drifts. The chip turns amber; open it to reveal the
 	// diagnostic naming the expected field and its closest match ("count").
-	await refill.locator('select').first().selectOption({ label: 'fresh.csv' });
+	await selectDataSet(refill.locator('select').first(), 'fresh.csv');
 	await refill.getByRole('button', { name: 'Rebind from this data set' }).click();
 	const amberChip = refill.locator('.chips').getByRole('button', { name: /Drifted/ });
 	await expect(amberChip).toBeVisible();

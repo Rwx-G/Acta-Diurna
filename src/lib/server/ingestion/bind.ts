@@ -10,6 +10,7 @@
  * bound (an unmapped field is carried in `binding.fields` without a slot, so
  * the author can refine it later). This is the contract 2.5 auto-rebind reuses.
  */
+import { isDeepStrictEqual } from 'node:util';
 import type {
 	Binding,
 	BindingField,
@@ -72,12 +73,16 @@ function bindTable(block: TableBlock, binding: Binding, resolved: ResolvedTable)
 		bound.rowKey = rowKey;
 	}
 
-	const keyColumn = rowKeyColumn(block);
-	if (rowLinks !== undefined && keyColumn !== undefined) {
-		const links = matchRows(resolved.rows, block.rows ?? [], keyColumn).map((previous) =>
-			previous === undefined ? null : (rowLinks[previous] ?? null)
-		);
-		if (links.some((link) => link !== null)) bound.rowLinks = links;
+	if (rowLinks !== undefined) {
+		const keyColumn = rowKeyColumn(block);
+		if (isDeepStrictEqual(resolved.rows, block.rows)) {
+			bound.rowLinks = rowLinks;
+		} else if (keyColumn !== undefined) {
+			const links = matchRows(resolved.rows, block.rows ?? [], keyColumn).map((previous) =>
+				previous === undefined ? null : (rowLinks[previous] ?? null)
+			);
+			if (links.some((link) => link !== null)) bound.rowLinks = links;
+		}
 	}
 	return bound;
 }

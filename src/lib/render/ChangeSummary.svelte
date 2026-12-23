@@ -144,17 +144,8 @@
 		font-size: var(--text-xs);
 	}
 
-	.movement-up .movement-glyph,
-	.movement-up .movement-figure {
-		color: var(--report-trend-up);
-	}
-
-	.movement-down .movement-glyph,
-	.movement-down .movement-figure {
-		color: var(--report-trend-down);
-	}
-
 	.movement-figure {
+		color: var(--report-text);
 		font-variant-numeric: tabular-nums;
 		font-weight: 600;
 	}

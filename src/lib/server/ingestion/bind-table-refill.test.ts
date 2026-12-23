@@ -46,6 +46,17 @@ describe('refilling a table', () => {
 		expect(refill(authored, [rows[0]]).rowLinks).toBeUndefined();
 	});
 
+	it('keeps every link when the data is unchanged, even without a column naming the rows', () => {
+		const { rowLinks } = authored;
+		const block = { ...authored, rowKey: undefined, rowLinks: undefined };
+		const rows = [
+			{ team: '', open: 4 },
+			{ team: 'Web', open: 9 }
+		];
+		const linked = { ...refill(block, rows), rowLinks };
+		expect(refill(linked, rows).rowLinks).toEqual(rowLinks);
+	});
+
 	it('forgets a row key whose column is gone, so the document stays valid', () => {
 		const block = { ...authored, rowKey: 'id', columns: [{ key: 'id', label: 'Id' }] };
 		expect(refill(block, [{ team: 'Core', open: 1 }])).not.toHaveProperty('rowKey');

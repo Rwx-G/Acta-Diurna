@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import PageHeader from '#lib/ui/PageHeader.svelte';
 	import EmptyState from '#lib/ui/EmptyState.svelte';
@@ -12,8 +11,6 @@
 	// or a neutral state. Desktop workspace surface (the mobile e2e project skips
 	// workspace specs).
 	let { data }: PageProps = $props();
-
-	const editPath = $derived(resolve('/(workspace)/reports/[id]/edit', { id: page.params.id! }));
 </script>
 
 <svelte:head>
@@ -21,38 +18,17 @@
 	<meta name="robots" content="noindex, nofollow" />
 </svelte:head>
 
-<div class="changes-page">
-	<PageHeader
-		title="What changed since the last issue"
-		lede="A block-by-block changelog of this published issue against its predecessor. It shows ids, titles, types, and change flags only - never your speaker notes or the previous issue's content."
-	>
-		{#snippet action()}
-			<a class="back" href={editPath}>Back to editor</a>
-		{/snippet}
-	</PageHeader>
+<PageHeader
+	reportId={page.params.id}
+	title="What changed since the last issue"
+	lede={`${data.title}, compared block by block with the issue before it. Only you see this page.`}
+/>
 
-	{#if data.state === 'not-published'}
-		<EmptyState
-			title="Publish to compare"
-			description={`The "what changed" view diffs two published editions. Publish ${data.title} first, then open this view to see how it differs from the previous issue.`}
-		/>
-	{:else}
-		<SeriesDiffView diff={data.diff} baseline={data.baseline} />
-	{/if}
-</div>
-
-<style>
-	.changes-page {
-		padding: var(--space-6) var(--space-5);
-	}
-
-	.back {
-		font-weight: 600;
-		color: var(--color-purple);
-		text-decoration: none;
-	}
-
-	.back:hover {
-		text-decoration: underline;
-	}
-</style>
+{#if data.state === 'not-published'}
+	<EmptyState
+		title="Publish to compare"
+		description={`The "what changed" view diffs two published editions. Publish ${data.title} first, then open this view to see how it differs from the previous issue.`}
+	/>
+{:else}
+	<SeriesDiffView diff={data.diff} baseline={data.baseline} />
+{/if}

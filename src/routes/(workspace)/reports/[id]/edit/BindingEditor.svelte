@@ -2,9 +2,8 @@
 	import type { Binding, BindingField } from '#lib/schema/index.ts';
 	import Button from '#lib/ui/Button.svelte';
 
-	// Data-bound blocks (table/chart/kpi) may declare the fields they expect
-	// from an upload. `dataSetId` resolution arrives with ingestion (Epic 2);
-	// here the binding is editable as named expected fields only.
+	// The fields a table, chart or KPI block expects from a data set. The author maps
+	// them to a data set under "Bind data"; here they are only named.
 	interface Props {
 		binding?: Binding;
 		onEdit: () => void;
@@ -27,7 +26,7 @@
 			checked={binding !== undefined}
 			onchange={(event) => toggleBinding(event.currentTarget.checked)}
 		/>
-		Data binding (expected fields, resolved by data injection in Epic 2)
+		Expect data for these fields (filled from a data set, under Bind data)
 	</label>
 
 	{#if binding}

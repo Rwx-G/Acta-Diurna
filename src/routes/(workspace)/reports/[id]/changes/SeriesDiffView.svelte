@@ -1,5 +1,6 @@
 <script lang="ts">
-	import type { SeriesDiff, BlockDiff, ChangeVerdict } from '#lib/schema/index.ts';
+	import type { SeriesDiff, BlockDiff, ChangeVerdict, SectionDiff } from '#lib/schema/index.ts';
+	import { blockTypeLabel } from '#lib/ui/block-type-label.ts';
 	import type { SeriesDiffBaseline } from '#lib/server/documents/reports.ts';
 	import { formatUtcDateTime } from '#lib/format.ts';
 	import EmptyState from '#lib/ui/EmptyState.svelte';
@@ -43,15 +44,25 @@
 	const DATA_CHANGED: VerdictTag = { label: 'Data changed', tone: 'changed' };
 	const CONTENT_CHANGED: VerdictTag = { label: 'Content changed', tone: 'changed' };
 
+	const UPDATED: VerdictTag = { label: 'Updated', tone: 'changed' };
+
 	// Every applicable verdict for a block, not just the first (AC2): a moved block
-	// whose data also changed shows both. A `kept`/`moved` block with no data or
-	// content change keeps its structural tag alone, so an unchanged block reads as
-	// "Unchanged" rather than vanishing.
+	// whose data also changed shows both. `kept` only says the block stayed in place, so
+	// it reads "Unchanged" when nothing else changed either.
 	function verdicts(block: BlockDiff): VerdictTag[] {
-		const tags: VerdictTag[] = [STRUCTURAL_VERDICT[block.change]];
+		const tags: VerdictTag[] = [];
 		if (block.dataChanged) tags.push(DATA_CHANGED);
 		if (block.contentChanged) tags.push(CONTENT_CHANGED);
-		return tags;
+		return block.change === 'kept' && tags.length > 0
+			? tags
+			: [STRUCTURAL_VERDICT[block.change], ...tags];
+	}
+
+	function sectionVerdict(section: SectionDiff): VerdictTag {
+		const untouched = section.blocks.every(
+			(block) => block.change === 'kept' && !block.dataChanged && !block.contentChanged
+		);
+		return section.change === 'kept' && !untouched ? UPDATED : STRUCTURAL_VERDICT[section.change];
 	}
 </script>
 
@@ -81,12 +92,11 @@
 		{/if}
 
 		{#each diff.sections as section (section.id)}
+			{const verdict = $derived(sectionVerdict(section))}
 			<article class="section" data-section-change={section.change}>
 				<header class="section-head">
 					<h2>{section.title}</h2>
-					<span class="tag {STRUCTURAL_VERDICT[section.change].tone}">
-						{STRUCTURAL_VERDICT[section.change].label}
-					</span>
+					<span class="tag {verdict.tone}">{verdict.label}</span>
 				</header>
 
 				{#if section.blocks.length === 0}
@@ -95,7 +105,7 @@
 					<ul class="blocks">
 						{#each section.blocks as block (block.id)}
 							<li class="block" data-block-change={block.change}>
-								<span class="block-type">{block.type}</span>
+								<span class="block-type">{blockTypeLabel(block.type)}</span>
 								<span class="block-id">{block.id}</span>
 								<span class="tags">
 									{#each verdicts(block) as tag (tag.label)}
@@ -167,7 +177,6 @@
 
 	.block-type {
 		font-weight: 600;
-		text-transform: capitalize;
 	}
 
 	.block-id {

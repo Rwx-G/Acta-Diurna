@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { E2E_BASE_URL } from './fixtures.ts';
-import { createDraft, seedDocument } from './helpers.ts';
+import { createDraft, seedDocument, selectDataSet } from './helpers.ts';
 
 // Story 10.5: data binding from the WYSIWYG editor. The author binds, rebinds and
 // remaps a bindable block to an uploaded data set from WITHIN the editor, reusing
@@ -72,7 +72,7 @@ test('binds a table from the editor, renders bound in the preview, then remaps a
 	// BIND from the editor: pick the block + the initial data set, map both columns to
 	// a column slot, and bind. The bind goes through the EXISTING `?/bind` action.
 	const binder = page.locator('section[aria-label="Bind data"]');
-	await binder.getByLabel('Data set').selectOption({ label: 'initial.csv' });
+	await selectDataSet(binder.getByLabel('Data set'), 'initial.csv');
 	await binder
 		.getByRole('row', { name: /severity/ })
 		.getByRole('combobox')
@@ -101,7 +101,7 @@ test('binds a table from the editor, renders bound in the preview, then remaps a
 	// REFILL with a DRIFTED data set (count -> counts): the rebind re-resolves and the
 	// per-block diagnostic chips turn amber. The refill goes through `?/rebind`.
 	const refill = page.locator('section[aria-label="Refill data"]');
-	await refill.locator('select').first().selectOption({ label: 'drifted.csv' });
+	await selectDataSet(refill.locator('select').first(), 'drifted.csv');
 	const rebindPosted = page.waitForResponse(
 		(r) => r.url().includes('/edit?/rebind') && r.request().method() === 'POST'
 	);
@@ -155,7 +155,7 @@ test('a save after a binding action does not 409 (concurrency token reconciled)'
 
 	await page.goto(`/reports/${reportId}/edit`);
 	const binder = page.locator('section[aria-label="Bind data"]');
-	await binder.getByLabel('Data set').selectOption({ label: 'initial.csv' });
+	await selectDataSet(binder.getByLabel('Data set'), 'initial.csv');
 	await binder
 		.getByRole('row', { name: /severity/ })
 		.getByRole('combobox')
@@ -202,7 +202,7 @@ test('the editor binding surface has no axe-core violations', async ({ page }, t
 	// Bind, then rebind with the drifted set so the per-block diagnostic chip + inline
 	// remap are MOUNTED for the scan (the new editor binding surface this story adds).
 	const binder = page.locator('section[aria-label="Bind data"]');
-	await binder.getByLabel('Data set').selectOption({ label: 'initial.csv' });
+	await selectDataSet(binder.getByLabel('Data set'), 'initial.csv');
 	await binder
 		.getByRole('row', { name: /severity/ })
 		.getByRole('combobox')
@@ -220,18 +220,17 @@ test('the editor binding surface has no axe-core violations', async ({ page }, t
 	await expect(inspector.getByText('Bound to data set')).toBeVisible();
 
 	const refill = page.locator('section[aria-label="Refill data"]');
-	await refill.locator('select').first().selectOption({ label: 'drifted.csv' });
+	await selectDataSet(refill.locator('select').first(), 'drifted.csv');
 	await refill.getByRole('button', { name: 'Rebind from this data set' }).click();
 	// The rebind reseeds the document; re-select the block, then open the drift chip.
 	await block.click();
 	await inspector.getByRole('button', { name: /Drifted/ }).click();
 	await expect(inspector.getByText('closest match')).toBeVisible();
 
-	// Scope the scan to the editor LAYOUT (the form stack AND the right-pane inspector),
-	// since the binding state + diagnostic + inline remap now live in the inspector. The
-	// embedded live preview is the 10.1 surface, axe-gated on its own reader routes.
+	// The binding and refill panels sit above the editor layout, so the scan covers all of
+	// `main`. The embedded preview is axe-gated on its own reader routes.
 	const results = await new AxeBuilder({ page })
-		.include('.editor-layout')
+		.include('main')
 		.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
 		.analyze();
 

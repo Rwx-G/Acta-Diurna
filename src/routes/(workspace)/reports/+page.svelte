@@ -196,6 +196,18 @@
 		border-color: var(--color-purple);
 		color: var(--color-purple);
 	}
+
+	@media (max-width: 760px) {
+		.report-list li {
+			flex-wrap: wrap;
+			gap: var(--space-3);
+		}
+
+		.title {
+			flex-basis: 100%;
+		}
+	}
+
 	.load-older {
 		display: block;
 		max-width: var(--content-width);

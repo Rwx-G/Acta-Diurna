@@ -44,7 +44,7 @@
 		/>
 		<input
 			value={item.unit ?? ''}
-			placeholder="Unit (optional)"
+			placeholder="Unit"
 			oninput={(event) => {
 				const value = event.currentTarget.value;
 				if (value === '') delete item.unit;
@@ -66,42 +66,44 @@
 				<option value={trend}>{trend}</option>
 			{/each}
 		</select>
-		<Button
-			class="row-control"
-			variant="icon"
-			onclick={() => {
-				moveItem(block.items!, itemIndex, -1);
-				onEdit();
-			}}
-			disabled={itemIndex === 0}
-		>
-			<span class="sr-only">{`Move KPI ${itemIndex + 1} up`}</span>
-			<UiIcon name="chevron-up" />
-		</Button>
-		<Button
-			class="row-control"
-			variant="icon"
-			onclick={() => {
-				moveItem(block.items!, itemIndex, 1);
-				onEdit();
-			}}
-			disabled={itemIndex === (block.items?.length ?? 0) - 1}
-		>
-			<span class="sr-only">{`Move KPI ${itemIndex + 1} down`}</span>
-			<UiIcon name="chevron-down" />
-		</Button>
-		<Button
-			class="row-control"
-			variant="icon-danger"
-			onclick={() => {
-				block.items!.splice(itemIndex, 1);
-				if (block.items!.length === 0) delete block.items;
-				onEdit();
-			}}
-		>
-			<span class="sr-only">{`Remove KPI ${itemIndex + 1}`}</span>
-			<UiIcon name="x" />
-		</Button>
+		<div class="row-controls">
+			<Button
+				class="row-control"
+				variant="icon"
+				onclick={() => {
+					moveItem(block.items!, itemIndex, -1);
+					onEdit();
+				}}
+				disabled={itemIndex === 0}
+			>
+				<span class="sr-only">{`Move KPI ${itemIndex + 1} up`}</span>
+				<UiIcon name="chevron-up" />
+			</Button>
+			<Button
+				class="row-control"
+				variant="icon"
+				onclick={() => {
+					moveItem(block.items!, itemIndex, 1);
+					onEdit();
+				}}
+				disabled={itemIndex === (block.items?.length ?? 0) - 1}
+			>
+				<span class="sr-only">{`Move KPI ${itemIndex + 1} down`}</span>
+				<UiIcon name="chevron-down" />
+			</Button>
+			<Button
+				class="row-control"
+				variant="icon-danger"
+				onclick={() => {
+					block.items!.splice(itemIndex, 1);
+					if (block.items!.length === 0) delete block.items;
+					onEdit();
+				}}
+			>
+				<span class="sr-only">{`Remove KPI ${itemIndex + 1}`}</span>
+				<UiIcon name="x" />
+			</Button>
+		</div>
 	</div>
 {/each}
 <Button
@@ -123,5 +125,11 @@
 		align-items: center;
 		gap: var(--space-2);
 		margin-bottom: var(--space-3);
+	}
+
+	/* Four short fields and the controls fit one line at the usual card width. */
+	div.field-row input,
+	div.field-row select {
+		flex-basis: 4.5rem;
 	}
 </style>

@@ -26,7 +26,8 @@ import {
 	setRunLink,
 	setSectionPlacement,
 	setTableRowLink,
-	toggleRunMark
+	toggleRunMark,
+	withoutDrift
 } from './editor-state';
 
 function documentWith(blocks: DocumentV1Input['sections'][number]['blocks']): DocumentV1Input {
@@ -36,6 +37,25 @@ function documentWith(blocks: DocumentV1Input['sections'][number]['blocks']): Do
 		sections: [{ id: 'fixture', title: 'Fixture', blocks }]
 	};
 }
+
+describe('withoutDrift', () => {
+	it('keeps the block flagged until its last drifted field is remapped', () => {
+		const drifted = {
+			blockId: 'open-items',
+			blockType: 'table' as const,
+			label: 'Items - table',
+			state: 'unresolved' as const,
+			drifts: [
+				{ expected: 'team', closest: 'teams' },
+				{ expected: 'open', closest: 'opened' }
+			]
+		};
+		const partial = withoutDrift([drifted], 'open-items', 'team');
+		expect(partial).toEqual([{ ...drifted, state: 'drifted', drifts: [drifted.drifts[1]] }]);
+		expect(withoutDrift(partial, 'open-items', 'open')).toEqual([]);
+		expect(withoutDrift([drifted], 'another', 'team')).toEqual([drifted]);
+	});
+});
 
 describe('newBlock', () => {
 	it.each(['text', 'table', 'chart'] as BlockType[])(

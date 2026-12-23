@@ -51,7 +51,13 @@ describe('saveReportAsSkeleton', () => {
 			document: document({
 				version: 1,
 				title: 'Weekly Ops',
-				sections: [{ id: 's', title: 'Items', blocks: [bound, handWritten] }]
+				sections: [
+					{
+						id: 's',
+						title: 'Items',
+						blocks: [{ ...bound, priorValues: [{ open: 777 }] }, handWritten]
+					}
+				]
 			})
 		} as Report);
 
@@ -60,6 +66,7 @@ describe('saveReportAsSkeleton', () => {
 		expect(skeleton.name).toBe('Weekly Ops');
 		const [table, kpi] = skeleton.document.sections[0].blocks;
 		expect(JSON.stringify(table)).not.toContain('Core');
+		expect(JSON.stringify(table)).not.toContain('777');
 		expect(table).not.toHaveProperty('rows');
 		if (table.type !== 'table') throw new Error('expected the table');
 		expect(table.binding).not.toHaveProperty('dataSetId');

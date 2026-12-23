@@ -43,3 +43,12 @@ test('resolves a deep-link fragment to the named section on load', async ({ page
 	const methodology = page.locator(`#${FIXTURE_SECTION_IDS[2]}`);
 	await expect(methodology).toBeInViewport();
 });
+
+test('the contents button does not cover the title of the section in view', async ({ page }) => {
+	await page.goto(`${VIEW_URL}#${FIXTURE_SECTION_IDS[1]}`);
+	const title = page.locator(`#${FIXTURE_SECTION_IDS[1]}`).getByRole('heading', { level: 2 });
+	await expect(title).toBeInViewport();
+	const button = await page.getByRole('button', { name: /Open contents/ }).boundingBox();
+	const heading = await title.boundingBox();
+	expect(heading!.y).toBeGreaterThanOrEqual(button!.y + button!.height);
+});

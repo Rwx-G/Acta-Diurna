@@ -25,6 +25,7 @@
 	import TextBlockEditor from './TextBlockEditor.svelte';
 	import TimelineBlockEditor from './TimelineBlockEditor.svelte';
 	import type { BlockType } from '#lib/schema/index.ts';
+	import { blockTypeLabel } from '#lib/ui/block-type-label.ts';
 	import type { EditorIssue, MatrixBlockOption } from './editor-state';
 
 	// Thin dispatcher: owns the calm block chrome (a quiet type chip, a compact
@@ -68,28 +69,6 @@
 		onRemove,
 		onMove
 	}: Props = $props();
-
-	// A human type chip label (UX redesign): a calm capitalized name rather than the
-	// raw schema key. Falls back to the key for a forward-version type the validator let
-	// through.
-	const TYPE_LABEL = {
-		text: 'Text',
-		table: 'Table',
-		chart: 'Chart',
-		kpi: 'KPI',
-		image: 'Image',
-		'comparison-matrix': 'Matrix',
-		'field-grid': 'Field grid',
-		legend: 'Legend',
-		'set-membership': 'Set membership',
-		'chip-cluster': 'Chips',
-		callout: 'Callout',
-		code: 'Code',
-		'card-grid': 'Card grid',
-		list: 'List',
-		timeline: 'Timeline'
-	} satisfies Record<BlockType, string>;
-	const typeLabel = $derived((TYPE_LABEL as Record<string, string>)[block.type] ?? block.type);
 
 	// Compact at-a-glance state, non-interactive (the controls live in the inspector):
 	// the audience tag only when the block is restricted to a subset of levels, a
@@ -158,7 +137,7 @@
 >
 	<header>
 		<div class="block-head">
-			<span class="type-chip">{typeLabel}</span>
+			<span class="type-chip">{blockTypeLabel(block.type)}</span>
 			<div class="state-tags" aria-hidden="true">
 				{#if blockIsBindable}
 					<span class={['mini-tag', { bound: isBound }]}>{isBound ? 'Bound' : 'Static'}</span>
@@ -335,9 +314,10 @@
 	/* The drag handle, and the persistent hint that the card reorders. Pointer only
 	   (aria-hidden): the move buttons are the keyboard path (NFR15). */
 	.gutter-hint {
+		order: 1;
 		display: inline-flex;
 		align-items: center;
-		color: var(--color-ink-25);
+		color: var(--color-ink-65);
 		font-size: 18px;
 		cursor: grab;
 	}

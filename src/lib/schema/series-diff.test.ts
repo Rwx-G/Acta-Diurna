@@ -215,6 +215,35 @@ describe('diffSnapshots', () => {
 			expect(block.contentChanged).toBe(false);
 		});
 
+		it('does not call a refill a content change, but does a new column mapping', () => {
+			const bound = (dataSetId: string, dataAsOf: string, name = 'metric') => ({
+				...tableBlock('t1', [{ metric: 10 }]),
+				binding: {
+					dataSetId,
+					dataAsOf,
+					fields: [
+						{ name, type: 'number', slot: { role: 'column', key: 'metric' } },
+						{ name: `unused-${dataSetId}`, type: 'string' }
+					]
+				}
+			});
+			const compare = (next: ReturnType<typeof bound>) =>
+				blockById(
+					asDiff(
+						diffSnapshots(
+							doc([section('s1', 'Metrics', [next])]),
+							doc([section('s1', 'Metrics', [bound('week-1', '2026-06-01T00:00:00.000Z')])])
+						)
+					),
+					't1'
+				);
+
+			expect(compare(bound('week-2', '2026-06-08T00:00:00.000Z')).contentChanged).toBe(false);
+			expect(compare(bound('week-1', '2026-06-01T00:00:00.000Z', 'other')).contentChanged).toBe(
+				true
+			);
+		});
+
 		it('flags a kpi whose value changed as a data change', () => {
 			const oldDoc = doc([section('s1', 'KPIs', [kpiBlock('k1', 100)])]);
 			const newDoc = doc([section('s1', 'KPIs', [kpiBlock('k1', 120)])]);

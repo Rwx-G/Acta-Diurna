@@ -295,6 +295,26 @@ describe('remapField (FR15)', () => {
 		expect(stored.document).toEqual(report.document);
 	});
 
+	it('keeps every column when several fields drifted and are remapped one by one', async () => {
+		await seedDataSet('level,counts\nCritical,4', [
+			{ name: 'level', type: 'string' },
+			{ name: 'counts', type: 'number' }
+		]);
+		const remap = (expected: string, available: string) =>
+			remapField(REPORT_ID, 'severity-table', DATA_SET_ID, expected, available, TEST_SCOPE);
+
+		const partial = (await remap('severity', 'level')).document.sections[0].blocks[0];
+		if (partial.type !== 'table') throw new Error('expected a table block');
+		expect(partial.columns.map((column) => column.key)).toEqual(['severity', 'count']);
+		expect(partial.rows).toEqual([{ severity: 'Critical', count: 1 }]);
+		expect(partial.binding?.fields.map((field) => field.name)).toEqual(['level', 'count']);
+
+		const complete = (await remap('count', 'counts')).document.sections[0].blocks[0];
+		if (complete.type !== 'table') throw new Error('expected a table block');
+		expect(complete.columns.map((column) => column.key)).toEqual(['severity', 'count']);
+		expect(complete.rows).toEqual([{ severity: 'Critical', count: '4' }]);
+	});
+
 	it('throws 404 when the expected field is not a bound field on the block', async () => {
 		await seedDataSet('severity,counts\nCritical,4', [
 			{ name: 'severity', type: 'string' },

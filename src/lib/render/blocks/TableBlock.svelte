@@ -45,9 +45,18 @@
 		return String(cell);
 	}
 
-	function isNumeric(cell: TableCell | undefined): boolean {
-		return typeof cell === 'number';
-	}
+	// Figures line up on the right under their header. A CSV brings them in as text, so a
+	// column counts as numeric by what its cells say, not by their type.
+	const numericColumns = $derived(
+		new Set(
+			block.columns
+				.filter(({ key }) => {
+					const cells = rows.map((row) => row[key]).filter((cell) => cell != null && cell !== '');
+					return cells.length > 0 && cells.every((cell) => cellNumber(cell) !== undefined);
+				})
+				.map((column) => column.key)
+		)
+	);
 
 	// A column renders as badges only when it declares a `scaleRef` AND that scale
 	// resolves. A dangling `scaleRef` is a validation error on the reader path; in
@@ -73,7 +82,12 @@
 				<thead>
 					<tr>
 						{#each block.columns as column (column.key)}
-							<th scope="col">{column.label}</th>
+							<th
+								scope="col"
+								class={{ numeric: numericColumns.has(column.key) && !columnScale(column.scaleRef) }}
+							>
+								{column.label}
+							</th>
 						{/each}
 					</tr>
 				</thead>
@@ -90,16 +104,16 @@
 											<Badge {scale} entryKey={key} {theme} />
 										{/if}
 									</td>
-								{:else if link && columnIndex === 0}
-									<td class={{ numeric: isNumeric(row[column.key]) }}>
-										<a href={`#${link}`} class="row-link" data-internal-link={link}>
-											{display(row[column.key])}
-										</a>
-									</td>
 								{:else}
 									{const delta = $derived(cellDelta(row[column.key], rowIndex, column.key))}
-									<td class={{ numeric: isNumeric(row[column.key]) }}>
-										{display(row[column.key])}
+									<td class={{ numeric: numericColumns.has(column.key) }}>
+										{#if link && columnIndex === 0}
+											<a href={`#${link}`} class="row-link" data-internal-link={link}>
+												{display(row[column.key])}
+											</a>
+										{:else}
+											{display(row[column.key])}
+										{/if}
 										{#if delta}<CellChange {delta} />{/if}
 									</td>
 								{/if}
@@ -153,6 +167,7 @@
 		border-bottom: 1px solid var(--report-rule);
 	}
 
+	th.numeric,
 	td.numeric {
 		text-align: right;
 	}

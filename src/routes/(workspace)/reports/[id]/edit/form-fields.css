@@ -53,6 +53,17 @@
 	flex: 1 1 8rem;
 }
 
+.block-card .field-row input[type='checkbox'] {
+	flex: none;
+}
+
+/* The move and remove buttons wrap as one group, against the row's trailing edge. */
+.block-card .row-controls {
+	display: flex;
+	flex: none;
+	margin-left: auto;
+}
+
 /*
  * Compact row controls (button polish). The per-item move / remove buttons and the
  * card-level / section-level gutter buttons share one quiet, square-ish icon

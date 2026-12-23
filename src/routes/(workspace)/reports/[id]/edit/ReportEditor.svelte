@@ -29,6 +29,7 @@
 		newDetailPage,
 		newSection,
 		optimisticDocumentIssues,
+		withoutDrift,
 		type DropTarget,
 		type EditorElementRef,
 		type EditorIssue,
@@ -54,6 +55,10 @@
 	let { report, dataSets, skeletons, aiEnabled, form }: Props = $props();
 
 	const editable = $derived(report.status === 'draft');
+
+	// An AI fill replaces the document when the model answers, which can take a minute:
+	// anything typed meanwhile would vanish, so the editor is held still until then.
+	let filling = $state(false);
 
 	// svelte-ignore state_referenced_locally
 	// WHY: a one-time deep copy of the loaded row at init - reading `report.document`
@@ -249,7 +254,7 @@
 	// actually available, and we preventDefault so the browser's page-level undo does
 	// not also fire.
 	function onKeydown(event: KeyboardEvent): void {
-		if (!editable) return;
+		if (!editable || filling) return;
 		const mod = event.ctrlKey || event.metaKey;
 		if (!mod) return;
 		const key = event.key.toLowerCase();
@@ -755,12 +760,14 @@
 		diagnosticDataSetId = dataSetId;
 	}
 
-	function onRemapped(savedAtIso: string, document: DocumentV1, blockId: string): void {
+	function onRemapped(
+		savedAtIso: string,
+		document: DocumentV1,
+		blockId: string,
+		field: string
+	): void {
 		reconcileBinding(savedAtIso, document);
-		// A remap re-resolved this block: drop its drift from the surfaced diagnostics
-		// so the now-green block stops showing the chip + the inline remap. A block that
-		// resolved cleanly carries no per-block diagnostic to surface.
-		bindingDiagnostics = bindingDiagnostics.filter((d) => d.blockId !== blockId);
+		bindingDiagnostics = withoutDrift(bindingDiagnostics, blockId, field);
 	}
 
 	// Per-block diagnostic index (Epic 10.5): the bindable block editors look up
@@ -831,7 +838,9 @@
 	onkeydown={onKeydown}
 />
 
-<div class="editor-chrome">
+<h1 class="page-name">Edit report</h1>
+
+<div class="editor-chrome" inert={filling}>
 	<div class="identity-row">
 		<input
 			class="report-title"
@@ -1036,9 +1045,9 @@
      PATCH). A full-width panel above the two-column layout, since scales are a document
      property, not a per-block or per-selection one (like the theme picker in the chrome,
      not the inspector). Read-only when the report is published. -->
-<ScalesEditor bind:doc {editable} {onEdit} />
+<ScalesEditor bind:doc editable={editable && !filling} {onEdit} />
 
-<div class="editor-layout">
+<div class="editor-layout" inert={filling}>
 	<form
 		id="report-save"
 		method="POST"
@@ -1123,15 +1132,22 @@
      of an refreshAll that would clobber in-flight edits and leave the token
      stale. The per-block diagnostics surface at the block too (threaded above). -->
 
-<BlockBinder blocks={bindableBlocks} {dataSets} disabled={!editable} {bindingGuard} {onBound} />
+<BlockBinder
+	blocks={bindableBlocks}
+	{dataSets}
+	disabled={!editable || filling}
+	{bindingGuard}
+	{onBound}
+/>
 
-<RefillPanel {dataSets} disabled={!editable} {bindingGuard} {onRebound} {onRemapped} />
+<RefillPanel {dataSets} disabled={!editable || filling} {bindingGuard} {onRebound} {onRemapped} />
 
 <!-- UX Flow D (FR32): the Generate-with-AI entry point appears only when the
      connector is configured + opted-in; a disabled instance hides it entirely so
      the workspace never offers a capability that 503s. -->
 {#if aiEnabled}
 	<GeneratePanel
+		bind:filling
 		{skeletons}
 		{dataSets}
 		disabled={!editable}
@@ -1146,8 +1162,23 @@
 	   grouped tool strip (View / Edit / Theme). The document identity and its one
 	   primary action read first; the situational tools cluster by family below,
 	   instead of one undifferentiated button run. */
+	/* The page title for assistive technology: on screen, the report's own title leads. */
+	.page-name {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
 	.editor-chrome {
 		margin-bottom: var(--space-5);
+	}
+
+	[inert] {
+		opacity: 0.6;
 	}
 
 	.identity-row {
@@ -1176,6 +1207,7 @@
 
 	.tool-group {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--space-2);
 	}

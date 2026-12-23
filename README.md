@@ -22,6 +22,11 @@ Acta Diurna replaces the slide deck for recurring reports. A report is one versi
 
 You write reports in the browser, through the REST API, or by letting an AI agent do it over MCP. All three go through the same validation. *Acta Diurna* were the daily public gazettes of ancient Rome.
 
+<p align="center">
+  <img src="docs/screenshots/reader-table.png" alt="A report section in the browser: a table with the change since the previous issue under each number, above a bar chart" width="100%"><br>
+  <em>A report, as its readers see it. <a href="docs/tour.md">More screenshots</a></em>
+</p>
+
 ## Features
 
 The full list is in [docs/features.md](docs/features.md).
@@ -62,6 +67,7 @@ This gives one author and a port open to this machine only. [Installation](docs/
 
 | Page | What it covers |
 |------|----------------|
+| [Tour in pictures](docs/tour.md) | The report, the editor, presenting and sharing, on screen |
 | [Installation](docs/installation.md) | First install, next steps, upgrades |
 | [Configuration](docs/configuration.md) | Single and multi-author modes, email, AI, sessions, retention |
 | [Deployment](docs/ops/deployment.md) | HTTPS and reverse proxy, body size, secrets, several replicas |

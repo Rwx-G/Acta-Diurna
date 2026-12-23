@@ -11,12 +11,12 @@ helper trusts `X-Forwarded-For` **only when `ADDRESS_HEADER` is set**; otherwise
 it returns the socket peer address. Per-IP rate limiting (login, reader
 verification, API auth) keys on this address.
 
-Two failure modes follow:
+Three cases follow:
 
-- **No proxy, or a proxy you do not configure for:** leave `ADDRESS_HEADER`
-  unset. The socket peer is the proxy, so every client shares one rate-limit
-  bucket. That is safe (it over-limits, never under-limits), but per-IP fairness
-  collapses to the shared global brake (see below).
+- **No proxy:** leave `ADDRESS_HEADER` unset. The socket peer is the client.
+- **A proxy, and `ADDRESS_HEADER` unset:** the socket peer is the proxy, so every
+  client shares one rate-limit bucket. That is safe (it over-limits, never
+  under-limits), but one client's failures can slow the others down.
 - **`ADDRESS_HEADER=x-forwarded-for` without an XFF-stripping proxy:** an
   attacker sets their own `X-Forwarded-For` header and gets a fresh rate-limit
   bucket on every request. The per-IP brake is then worthless. Only set
@@ -27,11 +27,11 @@ Rule: **terminate TLS at the proxy, strip inbound XFF, set the real client IP,
 then set `ADDRESS_HEADER=x-forwarded-for`.** If you cannot guarantee the strip,
 leave `ADDRESS_HEADER` unset and rely on the global brake.
 
-Second line of defense (always on, no configuration): a per-share sub-brake and
-an IP-independent global brake sit behind the per-IP limiter on the login,
-reader-verification, and API-auth paths. Even when per-IP keying degrades behind
-a proxy, one flood cannot mint unlimited buckets past the global ceiling, and one
-share's flood cannot starve verification on other shares.
+Second line of defense (always on, no configuration): an IP-independent global
+brake sits behind the per-IP limiter on the login, reader-verification, and
+API-auth paths, so one flood cannot mint unlimited buckets past the global
+ceiling. Reader verification also has a brake per share, so one share's flood
+cannot starve verification on other shares.
 
 ### Scaling and rate limiting
 
@@ -176,9 +176,14 @@ Under `NODE_ENV=production`, the app logs a single boot `warn` in that case:
 Rule: **for a remote database, append `sslmode=require`** (or stronger,
 `verify-full`) to `DATABASE_URL`, e.g.
 `postgresql://user:pass@db.example.com:5432/acta_diurna?sslmode=require`. A
-loopback host and any URL already declaring `sslmode=`/`ssl=true` are exempt and
-never warned about. The warning is informational, not a boot failure, precisely
-so the private-network compose path is never broken.
+loopback host and any URL already declaring `sslmode=`/`ssl=true` are exempt.
+
+The default stack logs this warning too, because its database host is `db`. You
+can ignore it there: that traffic stays on the private network.
+
+`docker-compose.yml` sets `DATABASE_URL` itself, for the bundled database, so a
+value in `.env` has no effect. To use a remote database, set it in a
+`docker-compose.override.yml`, which Compose reads on its own.
 
 ## Secrets posture
 

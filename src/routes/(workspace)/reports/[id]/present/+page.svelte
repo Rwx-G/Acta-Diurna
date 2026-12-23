@@ -141,6 +141,7 @@
 		</section>
 
 		<aside class="console" aria-label="Presenter console">
+			<h1>{data.title}</h1>
 			<div class="bar">
 				<span class="timer" aria-label="Elapsed time">{elapsed}</span>
 				<button type="button" class="ghost" onclick={resetTimer}>Reset</button>
@@ -213,6 +214,8 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(320px, 28rem);
 		height: 100dvh;
+		/* Fills the workspace column: its padding would push the controls off screen. */
+		margin: calc(-1 * var(--space-6)) calc(-1 * var(--space-5)) calc(-1 * var(--space-8));
 		background: var(--report-bg);
 		color: var(--report-text);
 	}
@@ -236,6 +239,13 @@
 		background: var(--report-surface, var(--color-surface));
 		color: var(--report-text);
 		font-family: var(--font-sans);
+	}
+
+	.console h1 {
+		margin: 0;
+		font-size: var(--text-base, 1rem);
+		font-weight: 600;
+		overflow-wrap: anywhere;
 	}
 
 	.bar {

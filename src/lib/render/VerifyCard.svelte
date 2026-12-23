@@ -24,7 +24,7 @@
 	let { state, theme = 'default', action = '?/request-verification' }: Props = $props();
 </script>
 
-<div class="gateway" data-theme={theme === 'default' ? undefined : theme}>
+<main class="gateway" data-theme={theme === 'default' ? undefined : theme}>
 	<div class="card" role="region" aria-label="Verify your email to read this report">
 		<p class="wordmark">ACTA DIURNA</p>
 
@@ -78,7 +78,7 @@
 			</form>
 		{/if}
 	</div>
-</div>
+</main>
 
 <style>
 	.gateway {

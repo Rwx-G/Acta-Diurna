@@ -153,7 +153,7 @@
 
 	@media (max-width: 768px) {
 		.section-inner {
-			padding: var(--space-6) var(--space-4) var(--space-6);
+			padding: var(--space-8) var(--space-4) var(--space-6);
 		}
 	}
 </style>

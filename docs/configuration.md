@@ -13,6 +13,12 @@ to generate them. Settings that only matter behind a proxy are in
 
 Apply a change with `docker compose up -d`: `restart` keeps the old values.
 
+- **Another port**: set `PORT`, and `ORIGIN` with the same port
+  (`ORIGIN=http://localhost:8080`), or forms are refused.
+- **Another password**: generate a new `AUTHOR_PASSWORD_HASH` with the command from
+  [Installation](installation.md).
+- **Is it working?** `GET /healthz` answers 200, or 503 when the database does not answer.
+
 ## Authentication modes (single vs multi-author)
 
 The instance runs in one of two authentication modes. The mode is chosen
@@ -44,7 +50,7 @@ These select and shape multi-author mode. All are read once at boot.
 | `SMTP_FROM` | with SMTP | Envelope-from address for sign-in mail |
 | `SMTP_FROM_NAME` | optional | Friendly sender display name (e.g. `Acta Diurna`); rendered as `Name <address>` so recipients see a name, not the bare address. Unset means the address alone. Line breaks are rejected |
 | `SMTP_USER` / `SMTP_PASSWORD` | optional | Relay credentials; omit both for an unauthenticated relay |
-| `SMTP_TLS_MODE` | optional | `starttls`, `tls`, or `none` (plaintext, internal relay only) |
+| `SMTP_TLS_MODE` | optional | `starttls` (the default), `tls`, or `none` (plaintext, internal relay only) |
 | `AUTHOR_EMAIL_DOMAIN` | for multi | Bare domain (e.g. `example.com`); author self-sign-up is restricted to emails within it |
 | `INITIAL_OWNER_EMAIL` | for multi | The author who inherits the password-era reports on the first multi boot; must be within `AUTHOR_EMAIL_DOMAIN` |
 | `READER_EMAIL_DOMAINS` | optional | Comma-separated reader destination allow-list (e.g. `*.example.com, example.org`); unset means any verified reader may read, subject to the per-share recipient list |
@@ -75,15 +81,17 @@ credentials accordingly. Plaintext (`none`) is for trusted internal relays only.
 
 ### Validate SMTP before relying on it
 
-A CLI helper runs `transporter.verify()` against the configured env and reports
-success or the exact, credential-redacted failure. It **never changes the
-operating mode** - the mode is env-only:
+A command connects to the relay with the configured settings. It reports success, the
+SMTP code the relay answered, or that the relay is unreachable, and never prints a
+credential. It does not change the operating mode:
 
 ```bash
 docker compose exec app node scripts/smtp-test.ts
 # from a source checkout:
 pnpm smtp:test
 ```
+
+Then **Send test email** in **Settings** checks that a message really arrives.
 
 ### Legacy-report inheritance (first multi boot)
 
@@ -123,9 +131,12 @@ Off by default. The app calls a model only when both conditions hold:
 2. `AI_GENERATION_ENABLED=true`.
 
 There is no default endpoint. An unreachable endpoint does not stop the boot; the
-error is shown when a generation is requested. Generating sends the author's intent,
-and when a data set is attached its field names and a few sample rows, to that
-endpoint.
+error is shown when a generation is requested. **Test connection** in **Settings** checks
+the endpoint. Generating sends it:
+
+- the author's intent, and the outline they approved;
+- the section titles and block types of the skeleton, when one is chosen;
+- the field names and up to 20 rows of the data set, when one is attached.
 
 ## Reader session lifetime
 

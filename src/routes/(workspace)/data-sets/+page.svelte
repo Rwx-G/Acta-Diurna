@@ -231,6 +231,7 @@
 		display: flex;
 		align-items: center;
 		gap: var(--space-3);
+		box-sizing: border-box;
 		width: 100%;
 		padding: var(--space-5);
 		color: var(--color-ink-65);

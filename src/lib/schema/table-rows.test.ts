@@ -17,8 +17,29 @@ function table(rows: TableBlock['rows'], overrides: Partial<TableBlock> = {}): T
 }
 
 describe('rowKeyColumn', () => {
-	it('picks the first text column, never a numeric rank', () => {
+	it('picks the only text column, never a numeric rank or a formatted figure', () => {
 		expect(rowKeyColumn(table([{ rank: 1, team: 'Core', open: 4 }]))).toBe('team');
+		expect(rowKeyColumn(table([{ rank: '45%', team: 'Core', open: 4 }]))).toBe('team');
+	});
+
+	it('leaves the choice to the author when several columns hold text', () => {
+		const columns = [
+			{ key: 'team', label: 'Team' },
+			{ key: 'person', label: 'Person' },
+			{ key: 'open', label: 'Open', showChange: true }
+		];
+		const current = table([{ team: 'Core', person: 'Bob', open: 5 }], { columns });
+		const before = { rows: [{ team: 'Core', person: 'Alice', open: 90 }] };
+		expect(rowKeyColumn(current)).toBeUndefined();
+		expect(priorTableValues(current, before)).toBeUndefined();
+	});
+
+	it('does not count a column shown as badges', () => {
+		const columns = [
+			{ key: 'team', label: 'Team' },
+			{ key: 'state', label: 'State', scaleRef: 'state' }
+		];
+		expect(rowKeyColumn(table([{ team: 'Core', state: 'late' }], { columns }))).toBe('team');
 	});
 
 	it('gives the author the last word', () => {
@@ -81,6 +102,16 @@ describe('priorTableValues', () => {
 		const before = table([{ rank: '1', team: 'Core', open: '2' }]);
 		expect(rowKeyColumn(current)).toBe('team');
 		expect(priorTableValues(current, before)).toEqual([{ open: 2 }]);
+	});
+
+	it('keeps the previous figures of a badge column out of the result', () => {
+		const badges = table(previous.rows, {
+			columns: [
+				{ key: 'team', label: 'Team' },
+				{ key: 'open', label: 'Open', showChange: true, scaleRef: 'load' }
+			]
+		});
+		expect(priorTableValues(badges, previous)).toBeUndefined();
 	});
 
 	it('does nothing when no column shows changes', () => {

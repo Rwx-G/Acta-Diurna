@@ -12,7 +12,7 @@ The drizzle node-postgres migrator is idempotent: applied migrations are tracked
 in `drizzle.__drizzle_migrations`, so already-applied files are skipped on every
 boot. Re-running the same image is a no-op.
 
-Atomicity (confirmed against drizzle-orm 0.45.2): the migrator wraps the entire
+Atomicity: the migrator wraps the entire
 batch of pending migration files in a SINGLE transaction. If any statement in any
 pending file fails, the whole batch rolls back and `__drizzle_migrations` is left
 untouched. There is no partial-apply state to clean up by hand: either every
@@ -70,15 +70,14 @@ silently retried forever).
    state.
 
 2. **A migration is broken** (SQL/DDL error): the batch rolled back, so the
-   database is exactly as it was before this deploy. Roll the app image back to
-   the previous tag (which has no pending migration against the current schema)
-   to restore service, then fix the migration file and redeploy. Do NOT hand-edit
+   database is exactly as it was before this deploy. Check out the version you ran
+   before and rebuild it with `docker compose up -d --build` to restore service,
+   then fix the migration file and redeploy. Do NOT hand-edit
    `__drizzle_migrations` to skip a file; the migrator's state must match what
    actually ran.
 
 3. **Confirm the applied set** after recovery:
 
    ```bash
-   docker compose exec db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
-     -c 'select id, hash, created_at from drizzle.__drizzle_migrations order by created_at;'
+   docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "select id, hash, created_at from drizzle.__drizzle_migrations order by created_at;"'
    ```

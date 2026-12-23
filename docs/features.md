@@ -7,13 +7,14 @@ How to use them is in [Writing reports](authoring.md).
 - **Slides and scroll.** Sections are fullscreen slides, and long content scrolls inside
   its section. Arrow keys, Page Up / Down, Home, End, space and swipes move between
   sections, `T` opens the contents, `F` goes fullscreen. A section can be linked to.
-- **Reading levels.** The reader switches between summary, full and technical at any time.
-  Levels are for comfort, not confidentiality: every level is in the page.
+- **Reading levels.** At the start of the report, the reader chooses summary, full or
+  technical. Levels are for comfort, not confidentiality: every level is in the page.
 - **Detail pages.** A phrase, a table row or a matrix finding can open a page hidden from
   the main flow, with a way back to where the reader was. A link to a missing page is
   refused when the report is saved.
-- **Presenter view.** A second window shows the current section, your private notes, the
-  next section and a timer. Notes are removed on the server before a reader gets the page.
+- **Presenter view.** A page for you alone shows the current section, your private notes, the
+  next section and a timer. It does not drive the readers' page. Notes are removed on the
+  server before a reader gets the report.
 - **Themes.** Four built-in themes, chosen per report. Fonts are served by the instance.
 - **Data freshness.** A block filled from data says which date the data is from.
 - **Accessible and light.** Report content meets WCAG AAA contrast, and colour is never the
@@ -33,10 +34,12 @@ The exact fields of each block are in the published schema, at `/api/v1/schema`.
 
 ## Data
 
-- CSV and JSON, uploaded in the workspace or pushed through the API or MCP.
+- CSV and JSON, uploaded in the workspace or pushed through the API or MCP: up to 50 MB,
+  10,000 rows and one million cells per file.
 - Fields are mapped to the columns of a table, the axes of a chart or the value of a KPI.
-- On the next file, blocks refill on their own. A field that was renamed or is missing is
-  reported with the closest match, and remapped in one step.
+- With the next file, one action refills every block; data pushed to a report through the API
+  or MCP refills it at once. A field that was renamed or is missing is reported with the
+  closest match, and remapped in one step.
 - Column labels, formatting and row links survive a refill.
 
 ## Recurring reports
@@ -44,8 +47,8 @@ The exact fields of each block are in the published schema, at `/api/v1/schema`.
 - **Next issue.** Duplicating a report starts its next issue and remembers the previous one.
 - **Skeletons.** Any report can be saved as a skeleton: structure, wording and mappings
   without the figures.
-- **Changes on figures.** A KPI filled from data shows its change since the previous
-  published issue. So does each number of a table column when you ask for it; rows are
+- **Changes on figures.** A KPI block with a single figure, filled from data, shows its change
+  since the previous published issue. So does each number of a table column when you ask for it; rows are
   matched by a key column, so sorting does not matter. When there is nothing sure to
   compare with, nothing is shown.
 - **What changed.** The workspace lists the sections and blocks added, removed, moved or

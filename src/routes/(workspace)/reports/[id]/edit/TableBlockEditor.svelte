@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Scales, TableBlock } from '#lib/schema/index.ts';
+	import { rowKeyColumn, type Scales, type TableBlock } from '#lib/schema/index.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import UiIcon from '#lib/ui/UiIcon.svelte';
 	import BindingEditor from './BindingEditor.svelte';
@@ -61,7 +61,23 @@
 		for (const row of block.rows ?? []) {
 			delete row[key];
 		}
+		// Left on the binding, the column would come back at the next refill.
+		for (const field of block.binding?.fields ?? []) {
+			if (field.slot?.role === 'column' && (field.slot.key ?? field.name) === key) {
+				delete field.slot;
+			}
+		}
 	}
+
+	const automaticRowKey = $derived.by(() => {
+		const key = rowKeyColumn({ columns: block.columns, rows: block.rows });
+		return block.columns.find((column) => column.key === key)?.label;
+	});
+	const needsRowKey = $derived(
+		block.columns.some((column) => column.showChange) ||
+			(block.rowLinks ?? []).some((link) => link !== null)
+	);
+	const filledFromData = $derived(block.binding?.dataSetId !== undefined);
 
 	// Each cell is a live input: a bound table of thousands of rows would freeze the
 	// page if they were all rendered.
@@ -129,42 +145,44 @@
 			/>
 			Changes
 		</label>
-		<Button
-			class="row-control"
-			variant="icon"
-			onclick={() => {
-				moveItem(block.columns, columnIndex, -1);
-				onEdit();
-			}}
-			disabled={columnIndex === 0}
-		>
-			<span class="sr-only">{`Move column ${columnIndex + 1} left`}</span>
-			<UiIcon name="chevron-left" />
-		</Button>
-		<Button
-			class="row-control"
-			variant="icon"
-			onclick={() => {
-				moveItem(block.columns, columnIndex, 1);
-				onEdit();
-			}}
-			disabled={columnIndex === block.columns.length - 1}
-		>
-			<span class="sr-only">{`Move column ${columnIndex + 1} right`}</span>
-			<UiIcon name="chevron-right" />
-		</Button>
-		<Button
-			class="row-control"
-			variant="icon-danger"
-			onclick={() => {
-				removeColumn(columnIndex);
-				onEdit();
-			}}
-			disabled={block.columns.length === 1}
-		>
-			<span class="sr-only">{`Remove column ${columnIndex + 1}`}</span>
-			<UiIcon name="x" />
-		</Button>
+		<div class="row-controls">
+			<Button
+				class="row-control"
+				variant="icon"
+				onclick={() => {
+					moveItem(block.columns, columnIndex, -1);
+					onEdit();
+				}}
+				disabled={columnIndex === 0}
+			>
+				<span class="sr-only">{`Move column ${columnIndex + 1} left`}</span>
+				<UiIcon name="chevron-left" />
+			</Button>
+			<Button
+				class="row-control"
+				variant="icon"
+				onclick={() => {
+					moveItem(block.columns, columnIndex, 1);
+					onEdit();
+				}}
+				disabled={columnIndex === block.columns.length - 1}
+			>
+				<span class="sr-only">{`Move column ${columnIndex + 1} right`}</span>
+				<UiIcon name="chevron-right" />
+			</Button>
+			<Button
+				class="row-control"
+				variant="icon-danger"
+				onclick={() => {
+					removeColumn(columnIndex);
+					onEdit();
+				}}
+				disabled={block.columns.length === 1}
+			>
+				<span class="sr-only">{`Remove column ${columnIndex + 1}`}</span>
+				<UiIcon name="x" />
+			</Button>
+		</div>
 	</div>
 {/each}
 {#if duplicateKeyIndex !== null}
@@ -188,9 +206,9 @@
 >
 	Add column
 </Button>
-{#if block.columns.some((column) => column.showChange)}
+{#if needsRowKey}
 	<label class="field-row">
-		<span class="field-label">Match rows with the previous issue by</span>
+		<span class="field-label">Recognize each row by</span>
 		<select
 			value={block.rowKey ?? ''}
 			onchange={(event) => {
@@ -200,15 +218,25 @@
 				onEdit();
 			}}
 		>
-			<option value="">First text column</option>
+			<option value="">
+				{automaticRowKey === undefined ? 'Choose a column' : `Automatic (${automaticRowKey})`}
+			</option>
 			{#each block.columns as column (column.key)}
 				<option value={column.key}>{column.label}</option>
 			{/each}
 		</select>
 	</label>
+	{#if block.rowKey === undefined && automaticRowKey === undefined && block.rows?.length}
+		<p class="row-key-hint">
+			No single column names the rows. Choose one, or changes and row links cannot follow a row from
+			one issue to the next.
+		</p>
+	{/if}
 {/if}
 
-<p class="field-label">Static rows</p>
+<p class="field-label">
+	{filledFromData ? 'Rows (replaced by the next refill)' : 'Rows'}
+</p>
 {#each (block.rows ?? []).slice(0, visibleRows) as row, rowIndex (rowIndex)}
 	<div class="field-row">
 		{#each block.columns as column (column.key)}
@@ -230,41 +258,43 @@
 				onEdit();
 			}}
 		/>
-		<Button
-			class="row-control"
-			variant="icon"
-			onclick={() => {
-				moveTableRow(block, rowIndex, -1);
-				onEdit();
-			}}
-			disabled={rowIndex === 0}
-		>
-			<span class="sr-only">{`Move row ${rowIndex + 1} up`}</span>
-			<UiIcon name="chevron-up" />
-		</Button>
-		<Button
-			class="row-control"
-			variant="icon"
-			onclick={() => {
-				moveTableRow(block, rowIndex, 1);
-				onEdit();
-			}}
-			disabled={rowIndex === (block.rows?.length ?? 0) - 1}
-		>
-			<span class="sr-only">{`Move row ${rowIndex + 1} down`}</span>
-			<UiIcon name="chevron-down" />
-		</Button>
-		<Button
-			class="row-control"
-			variant="icon-danger"
-			onclick={() => {
-				removeTableRow(block, rowIndex);
-				onEdit();
-			}}
-		>
-			<span class="sr-only">{`Remove row ${rowIndex + 1}`}</span>
-			<UiIcon name="x" />
-		</Button>
+		<div class="row-controls">
+			<Button
+				class="row-control"
+				variant="icon"
+				onclick={() => {
+					moveTableRow(block, rowIndex, -1);
+					onEdit();
+				}}
+				disabled={rowIndex === 0}
+			>
+				<span class="sr-only">{`Move row ${rowIndex + 1} up`}</span>
+				<UiIcon name="chevron-up" />
+			</Button>
+			<Button
+				class="row-control"
+				variant="icon"
+				onclick={() => {
+					moveTableRow(block, rowIndex, 1);
+					onEdit();
+				}}
+				disabled={rowIndex === (block.rows?.length ?? 0) - 1}
+			>
+				<span class="sr-only">{`Move row ${rowIndex + 1} down`}</span>
+				<UiIcon name="chevron-down" />
+			</Button>
+			<Button
+				class="row-control"
+				variant="icon-danger"
+				onclick={() => {
+					removeTableRow(block, rowIndex);
+					onEdit();
+				}}
+			>
+				<span class="sr-only">{`Remove row ${rowIndex + 1}`}</span>
+				<UiIcon name="x" />
+			</Button>
+		</div>
 	</div>
 {/each}
 {#if hiddenRows > 0}
@@ -301,6 +331,12 @@
 		align-items: center;
 		gap: var(--space-1);
 		font-size: var(--text-sm);
+	}
+
+	.row-key-hint {
+		margin: 0 0 var(--space-3);
+		font-size: var(--text-sm);
+		color: var(--color-ink-65);
 	}
 
 	.field-error {

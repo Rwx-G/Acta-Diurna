@@ -187,7 +187,8 @@ function fieldAlreadyBound(detail: string): AppError {
  * remap PERSISTS in the document. 404 if the block or the expected field is not
  * found, or if `availableField` is absent from the fresh data set; 409 if it
  * collides with another bound field on the block; 422 if the remapped mapping is
- * incoherent for the block type.
+ * incoherent for the block type. A block with several drifted fields resolves on the
+ * last remap; the earlier ones only record the new names.
  *
  * The remap reuses `bindBlock`'s write path semantics: the data set is read, the
  * slot mapping recovered from the (now corrected) binding, and the document
@@ -250,23 +251,38 @@ export async function remapField(
 		delete mapping[expectedField];
 		// A table column keeps its key under the new field name: the author's label and
 		// formatting, and the comparison with the previous issue, all hang on it.
-		mapping[availableField] =
+		const slot =
 			target.slot.role === 'column'
 				? { ...target.slot, key: target.slot.key ?? expectedField }
 				: target.slot;
+		mapping[availableField] = slot;
 
-		try {
-			section.blocks[index] = applyBinding(
-				block,
-				dataSetId,
-				dataSet.fields,
-				mapping,
-				table.rows,
-				resolveDataAsOf(dataSet)
-			);
-		} catch (error) {
-			if (error instanceof ParseError) throw unparseable(error);
-			throw error;
+		// While another bound field is still missing, resolving would drop its column or
+		// refuse the chart. The remap is recorded and the block keeps its last data until
+		// the author has mapped them all.
+		const available = new Map(dataSet.fields.map((field) => [field.name, field.type]));
+		if (Object.keys(mapping).every((name) => available.has(name))) {
+			try {
+				section.blocks[index] = applyBinding(
+					block,
+					dataSetId,
+					dataSet.fields,
+					mapping,
+					table.rows,
+					resolveDataAsOf(dataSet)
+				);
+			} catch (error) {
+				if (error instanceof ParseError) throw unparseable(error);
+				throw error;
+			}
+		} else {
+			block.binding.fields = block.binding.fields
+				.filter((field) => field === target || field.name !== availableField)
+				.map((field) =>
+					field === target
+						? { name: availableField, type: available.get(availableField) ?? field.type, slot }
+						: field
+				);
 		}
 		// Optimistic concurrency (Epic 10.5): assert `report.updatedAt`, the token read
 		// at the start of this action, so a concurrent producer write landing between
