@@ -123,6 +123,7 @@ All notable changes to Acta Diurna are documented here. The format follows [Keep
 
 ### Fixed
 
+- - **A mistyped recipient address is reported.** It was dropped silently, and that reader waited for a link that never came. (Romain G.)
 - - **Skeleton blocks fill from uploaded data.** Tables, charts and KPIs built from the block library had no column mapping, so a data set never reached them. (Romain G.)
 - - **Lists go past the first hundred entries.** Older reports and data sets were unreachable from the workspace. (Romain G.)
 - - **"Reload latest" loads the latest version**, and a report filled by AI appears in the editor at once. Both kept the old text on screen, and the next save was refused or overwrote the new content. An AI fill also no longer replaces edits made elsewhere in the meantime. (Romain G.)

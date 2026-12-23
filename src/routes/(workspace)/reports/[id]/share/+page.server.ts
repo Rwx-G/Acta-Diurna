@@ -78,14 +78,28 @@ export const load: PageServerLoad = async ({ params, url, locals }): Promise<Sha
 	}
 };
 
-/** Parses a textarea/CSV blob of emails into a normalized, deduped, valid list. */
-function parseRecipients(raw: string): string[] {
+/**
+ * Parses a textarea/CSV blob of emails into a normalized, deduped list, setting the
+ * malformed entries apart: dropped silently, a typo would leave that reader waiting
+ * for a link that never comes.
+ */
+function parseRecipients(raw: FormDataEntryValue | null): { valid: string[]; invalid: string[] } {
+	if (typeof raw !== 'string') return { valid: [], invalid: [] };
 	const candidates = raw
 		.split(/[\n,;]+/)
 		.map((value) => normalizeEmail(value))
 		.filter((value) => value.length > 0);
 	const valid = candidates.filter((value) => isPlausibleEmail(value));
-	return Array.from(new Set(valid));
+	return {
+		valid: Array.from(new Set(valid)),
+		invalid: candidates.filter((value) => !isPlausibleEmail(value))
+	};
+}
+
+function invalidRecipients(invalid: string[]) {
+	return fail(400, {
+		message: `Not a valid email address: ${invalid.slice(0, 5).join(', ')}. Nothing was saved.`
+	});
 }
 
 export const actions: Actions = {
@@ -119,10 +133,8 @@ export const actions: Actions = {
 		// mode reads the author's choice as before.
 		const multi = isMultiAuthor();
 		const mode: ShareMode = multi && rawMode !== 'open' ? 'restricted' : 'open';
-		const recipients =
-			multi && typeof data.get('recipients') === 'string'
-				? parseRecipients(data.get('recipients') as string)
-				: [];
+		const { valid: recipients, invalid } = parseRecipients(multi ? data.get('recipients') : null);
+		if (mode === 'restricted' && invalid.length > 0) return invalidRecipients(invalid);
 
 		try {
 			const scope = await resolveAuthorScope(locals.authorSession?.authorId);
@@ -160,11 +172,11 @@ export const actions: Actions = {
 	'set-recipients': async ({ request, locals }) => {
 		const data = await request.formData();
 		const shareId = data.get('shareId');
-		const raw = data.get('recipients');
 		if (typeof shareId !== 'string' || shareId.length === 0) {
 			return fail(400, { message: 'Missing share.' });
 		}
-		const recipients = typeof raw === 'string' ? parseRecipients(raw) : [];
+		const { valid: recipients, invalid } = parseRecipients(data.get('recipients'));
+		if (invalid.length > 0) return invalidRecipients(invalid);
 		try {
 			// setShareRecipients validates the share id (unknown/malformed/foreign -> 404)
 			// and the list size (over the cap -> 422) before any write, so a stale or

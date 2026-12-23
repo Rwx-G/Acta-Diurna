@@ -411,11 +411,23 @@ describe('set-mode action', () => {
 describe('set-recipients action', () => {
 	it('parses, normalizes and dedups the submitted list', async () => {
 		const result = await actions['set-recipients'](
-			actionEvent({ shareId: 's1', recipients: 'A@X.com\nb@x.com; A@X.com, not-an-email' })
+			actionEvent({ shareId: 's1', recipients: 'A@X.com\nb@x.com; A@X.com' })
 		);
 
 		expect(setShareRecipientsMock).toHaveBeenCalledWith('s1', ['a@x.com', 'b@x.com'], TEST_SCOPE);
 		expect(result).toMatchObject({ recipientsSet: { shareId: 's1', count: 2 } });
+	});
+
+	it('names a malformed address and saves nothing', async () => {
+		const result = await actions['set-recipients'](
+			actionEvent({ shareId: 's1', recipients: 'a@x.com, not-an-email' })
+		);
+
+		expect(result).toMatchObject({
+			status: 400,
+			data: { message: expect.stringContaining('not-an-email') as string }
+		});
+		expect(setShareRecipientsMock).not.toHaveBeenCalled();
 	});
 
 	it('an empty submission clears the list', async () => {
