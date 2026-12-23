@@ -111,15 +111,12 @@ The tool carries the skeleton - structure, templates, rendering, sharing, access
 
 ## Quick Start
 
-The target experience, three commands:
-
 ```bash
 git clone https://github.com/Rwx-G/Acta-Diurna.git && cd Acta-Diurna
 cp .env.example .env
-docker compose up -d --build
 ```
 
-Before exposing the instance, set the two `CHANGE-ME` values in `.env` and the author password hash:
+Set the two `CHANGE-ME` values in `.env` and the author password hash:
 
 ```bash
 # A session signing secret (>= 32 chars)
@@ -128,17 +125,24 @@ openssl rand -hex 32                  # paste into SESSION_SECRET
 # A strong database password           # paste into POSTGRES_PASSWORD
 
 # The author password, as an argon2id hash (never the password itself)
-pnpm auth:hash -- 'your-strong-password'   # paste into AUTHOR_PASSWORD_HASH
+docker compose run --rm --no-deps --entrypoint node app scripts/hash-password.ts   # paste into AUTHOR_PASSWORD_HASH
 ```
 
-The app listens on `http://localhost:3000` by default. SMTP (for reader magic links) and the LLM endpoint (for AI generation) are optional and configured later from the same `.env`; the app boots without them and reports a misconfiguration only when the feature is used, never at startup. See [`docs/ops/deployment.md`](docs/ops/deployment.md) for the reverse-proxy contract and production hardening.
+Then start it:
+
+```bash
+docker compose up -d --build
+```
+
+The app listens on `http://localhost:3000`, on this machine only, by default. SMTP (for reader magic links) and the LLM endpoint (for AI generation) are optional and configured later from the same `.env`; the app boots without them and reports a misconfiguration only when the feature is used, never at startup. See [`docs/ops/deployment.md`](docs/ops/deployment.md) for the reverse-proxy contract and production hardening.
 
 ### From source (development)
 
 ```bash
 pnpm install
-pnpm auth:hash -- 'dev-password'      # set AUTHOR_PASSWORD_HASH in .env
-docker compose up -d db               # Postgres only
+cp .env.example .env                  # then uncomment DATABASE_URL
+pnpm auth:hash                        # paste into AUTHOR_PASSWORD_HASH
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db
 pnpm dev                              # app on http://localhost:5173
 ```
 

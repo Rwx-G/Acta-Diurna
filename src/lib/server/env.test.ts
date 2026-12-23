@@ -143,7 +143,7 @@ describe('parseEnv', () => {
 		const { SMTP_FROM, ...partial } = validSmtp;
 		void SMTP_FROM;
 		expect(() => parseEnv({ ...validEnv, ...partial })).toThrowError(
-			/SMTP_FROM: required when any SMTP_\* variable is set/
+			/SMTP_FROM: required when an SMTP relay is configured/
 		);
 	});
 
