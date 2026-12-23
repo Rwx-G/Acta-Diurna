@@ -32,7 +32,7 @@
 	{#if block.title}<figcaption class="timeline-title">{block.title}</figcaption>{/if}
 	<ol class="timeline">
 		{#each block.milestones as milestone, index (index)}
-			{@const scale = resolveScaleRef(scales, milestone.status.scaleRef)}
+			{const scale = $derived(resolveScaleRef(scales, milestone.status.scaleRef))}
 			<li class="milestone">
 				<span class="node" aria-hidden="true"></span>
 				<div class="milestone-content">

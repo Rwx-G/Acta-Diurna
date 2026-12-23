@@ -224,7 +224,7 @@
 
 						{#if share.status === 'active'}
 							{#if share.link}
-								{@const link = share.link}
+								{const link = $derived(share.link)}
 								<div class="link-row">
 									<label class="visually-hidden" for="link-{share.id}">Share link</label>
 									<input

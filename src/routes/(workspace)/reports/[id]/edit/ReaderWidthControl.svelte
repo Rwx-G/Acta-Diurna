@@ -112,7 +112,7 @@
 				<button type="button" aria-pressed={isFixed} onclick={selectFixed}>Fixed</button>
 			</div>
 
-			<div class="fixed-zone" class:disabled={!isFixed} aria-hidden={!isFixed}>
+			<div class={['fixed-zone', { disabled: !isFixed }]} aria-hidden={!isFixed}>
 				<div class="presets" role="group" aria-label="Width presets">
 					{#each PRESETS as preset (preset)}
 						<button

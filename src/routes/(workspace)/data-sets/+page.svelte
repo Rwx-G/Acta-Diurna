@@ -119,8 +119,7 @@
 	onsubmit={upload}
 >
 	<label
-		class="dropzone"
-		class:dragover={dragOver}
+		class={['dropzone', { dragover: dragOver }]}
 		ondragover={(event) => {
 			event.preventDefault();
 			dragOver = true;

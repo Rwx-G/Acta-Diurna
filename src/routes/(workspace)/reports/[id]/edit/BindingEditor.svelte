@@ -31,7 +31,7 @@
 	</label>
 
 	{#if binding}
-		{@const fields = binding.fields}
+		{const fields = $derived(binding.fields)}
 		{#each fields as field, fieldIndex (fieldIndex)}
 			<div class="field-row">
 				<input

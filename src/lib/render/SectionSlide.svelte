@@ -39,8 +39,7 @@
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <section
 	id={section.id}
-	class="section {mode}"
-	class:annex={section.annex}
+	class={['section', mode, { annex: section.annex }]}
 	aria-labelledby="{section.id}-heading"
 	aria-roledescription={mode === 'slide' ? 'slide' : undefined}
 	tabindex={mode === 'slide' ? 0 : undefined}

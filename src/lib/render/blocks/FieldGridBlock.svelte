@@ -17,7 +17,7 @@
 	let { block }: { block: FieldGridBlock } = $props();
 </script>
 
-<dl class="field-grid" class:strip={block.layout === 'strip'}>
+<dl class={['field-grid', { strip: block.layout === 'strip' }]}>
 	{#each block.items as item, index (index)}
 		<div class="field">
 			<dt>{item.label}</dt>

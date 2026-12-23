@@ -147,8 +147,7 @@
      NFR15). Clicking anywhere in the card or focusing into it selects the block, so the
      inspector shows its settings (UX redesign). -->
 <article
-	class="block-card"
-	class:selected
+	class={['block-card', { selected }]}
 	aria-label={`${block.type} block`}
 	tabindex="-1"
 	data-block-id={block.id}
@@ -162,7 +161,7 @@
 			<span class="type-chip">{typeLabel}</span>
 			<div class="state-tags" aria-hidden="true">
 				{#if blockIsBindable}
-					<span class="mini-tag" class:bound={isBound}>{isBound ? 'Bound' : 'Static'}</span>
+					<span class={['mini-tag', { bound: isBound }]}>{isBound ? 'Bound' : 'Static'}</span>
 				{/if}
 				{#if diagnostic}<span class="mini-tag drift">Drift</span>{/if}
 				{#if audienceLabel}<span class="mini-tag">{audienceLabel}</span>{/if}

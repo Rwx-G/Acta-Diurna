@@ -24,7 +24,7 @@
 <fieldset class="level-switcher" aria-label="Reading level">
 	<legend>Level</legend>
 	{#each AUDIENCES as option (option)}
-		<label class="option" class:active={level === option}>
+		<label class={['option', { active: level === option }]}>
 			<input
 				type="radio"
 				name="audience-level"

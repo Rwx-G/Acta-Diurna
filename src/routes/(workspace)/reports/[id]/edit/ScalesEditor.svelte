@@ -346,7 +346,7 @@
 										<div class="color-control">
 											<input
 												type="color"
-												class:auto={entry.color === undefined}
+												class={{ auto: entry.color === undefined }}
 												value={entry.color ?? '#888888'}
 												disabled={!editable}
 												oninput={(event) => setColor(entry, event.currentTarget.value)}

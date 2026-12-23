@@ -141,7 +141,9 @@
 			</thead>
 			<tbody>
 				{#each block.findings as finding, findingIndex (findingIndex)}
-					{@const previous = findingIndex > 0 ? block.findings[findingIndex - 1] : undefined}
+					{const previous = $derived(
+						findingIndex > 0 ? block.findings[findingIndex - 1] : undefined
+					)}
 					{#if previous === undefined || previous.category !== finding.category}
 						<tr class="category-row">
 							<th scope="rowgroup" colspan={sourceColumns.length + 4}>{finding.category}</th>
@@ -171,7 +173,7 @@
 							</span>
 						</td>
 						{#each sourceColumns as column (column.key)}
-							{@const state = cellState(finding.sources, column.key)}
+							{const state = $derived(cellState(finding.sources, column.key))}
 							<td
 								class="source-cell {state}"
 								style={state === 'found'

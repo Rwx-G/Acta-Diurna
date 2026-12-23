@@ -137,8 +137,7 @@
      a section) can move focus to the right section without putting the card in the tab
      order (Story 10.2, NFR15). -->
 <section
-	class="section-card"
-	class:selected={isSelected}
+	class={['section-card', { selected: isSelected }]}
 	aria-label={`Section: ${section.title}`}
 	tabindex="-1"
 	data-section-id={section.id}

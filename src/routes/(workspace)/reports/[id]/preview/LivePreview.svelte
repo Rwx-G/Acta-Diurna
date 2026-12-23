@@ -56,13 +56,13 @@
 		<div class="viewport-toggle" role="group" aria-label="Preview viewport">
 			<button
 				type="button"
-				class:active={viewport === 'desktop'}
+				class={{ active: viewport === 'desktop' }}
 				aria-pressed={viewport === 'desktop'}
 				onclick={() => (viewport = 'desktop')}>Desktop</button
 			>
 			<button
 				type="button"
-				class:active={viewport === 'mobile'}
+				class={{ active: viewport === 'mobile' }}
 				aria-pressed={viewport === 'mobile'}
 				onclick={() => (viewport = 'mobile')}>Mobile</button
 			>
