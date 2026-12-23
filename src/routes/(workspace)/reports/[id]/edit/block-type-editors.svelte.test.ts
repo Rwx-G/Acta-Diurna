@@ -257,4 +257,37 @@ describe('ImageBlockEditor fields', () => {
 
 		expect(block.alt).toBe('A quarterly revenue chart');
 	});
+
+	it('uploads the chosen file and points the block at the stored image', async () => {
+		const id = '0190c0de-0000-7000-8000-000000000000';
+		const fetchMock = vi
+			.spyOn(window, 'fetch')
+			.mockResolvedValue(Response.json({ asset: { id } }, { status: 201 }));
+		const block: ImageBlock = $state({ type: 'image', id: 'figure', assetId: '', alt: '' });
+		const onEdit = vi.fn();
+		const { getByLabelText, getByText } = render(ImageBlockEditor, { block, onEdit });
+
+		await getByLabelText('Image file').upload(new File(['x'], 'été.png', { type: 'image/png' }));
+
+		await expect.element(getByText('été.png uploaded.')).toBeVisible();
+		expect(block.assetId).toBe(id);
+		expect(onEdit).toHaveBeenCalled();
+		const headers = fetchMock.mock.calls[0][1]?.headers as Record<string, string>;
+		expect(headers['x-filename']).toBe(encodeURIComponent('été.png'));
+		fetchMock.mockRestore();
+	});
+
+	it('shows why an upload was refused and keeps the current image', async () => {
+		const fetchMock = vi
+			.spyOn(window, 'fetch')
+			.mockResolvedValue(Response.json({ detail: 'Not a supported image.' }, { status: 415 }));
+		const block: ImageBlock = $state({ type: 'image', id: 'figure', assetId: 'kept', alt: '' });
+		const { getByLabelText, getByRole } = render(ImageBlockEditor, { block, onEdit: vi.fn() });
+
+		await getByLabelText('Image file').upload(new File(['x'], 'a.svg'));
+
+		await expect.element(getByRole('alert')).toHaveTextContent('Not a supported image.');
+		expect(block.assetId).toBe('kept');
+		fetchMock.mockRestore();
+	});
 });
