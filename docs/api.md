@@ -1,7 +1,8 @@
 # REST API
 
-Reports, skeletons, data and images can be managed over HTTP, under `/api/v1`. Sharing is
-only available in the workspace. The instance describes its own endpoints:
+Scripts can manage reports, start one from a skeleton, and send data and images over HTTP,
+under `/api/v1`. Sharing is only available in the workspace. The instance describes its own
+endpoints:
 
 - `/api/v1/openapi.json` - the OpenAPI specification;
 - `/api/v1/schema` - the JSON Schema of a report document, with examples.
@@ -47,6 +48,7 @@ not as an error.
   write is refused with a 409 if the report changed since. Without it, the last write wins.
 - **Published reports are read-only.** Writing to one answers 409: unpublish it first, or
   duplicate it.
-- **Lists of reports** come newest first, in pages: pass `nextCursor` back as `?cursor=`.
+- **Lists of reports** come most recently updated first, in pages: pass `nextCursor` back as
+  `?cursor=`.
 - **Another author's resource** answers 404, like one that does not exist.
-- **Authentication** is rate limited, with a 429 and `Retry-After`.
+- **Failed authentication** is rate limited, with a 429 and `Retry-After`.
