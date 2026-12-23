@@ -54,7 +54,7 @@ export const tableBlockSchema = z
 			.max(10000, 'Too many row links: 10000 maximum.')
 			.optional(),
 		// The key of the column that identifies a row from one issue to the next. When
-		// absent, the first column holding only text is used (`rowKeyColumn`).
+		// absent, the only column holding text is used, if there is one (`rowKeyColumn`).
 		rowKey: z.string().min(1).max(300, 'Row key too long: 300 characters maximum.').optional(),
 		// Computed at publish and parallel to `rows`: the previous issue's numbers for the
 		// `showChange` columns. A draft never needs it, and publishing overwrites it. Only

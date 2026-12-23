@@ -22,21 +22,25 @@ export function cellNumber(cell: TableCell | undefined): number | undefined {
 	return Number.isFinite(value) ? value : undefined;
 }
 
+/** A formatted figure ("45%", "1,234", "2026-12-23") has no letter, so it names nothing. */
+function isWord(cell: TableCell | undefined): boolean {
+	return typeof cell === 'string' && /\p{L}/u.test(cell);
+}
+
 /**
- * The column whose value identifies a row: the author's choice, otherwise the first
- * column that holds only words. A number is never picked on its own, because a rank or
- * a count would pair unrelated rows.
+ * The column whose value identifies a row: the author's choice, otherwise the only
+ * column that holds words. With several, the first could be a group the rows share
+ * (a team above its members) and would pair unrelated rows, so the author decides.
+ * A column shown as badges holds states, never names.
  */
 export function rowKeyColumn(table: TableRows): string | undefined {
 	if (table.rowKey !== undefined) return table.rowKey;
 	const rows = table.rows ?? [];
 	if (rows.length === 0) return undefined;
-	return table.columns.find((column) =>
-		rows.every((row) => {
-			const cell = row[column.key];
-			return typeof cell === 'string' && cell !== '' && cellNumber(cell) === undefined;
-		})
-	)?.key;
+	const candidates = table.columns.filter(
+		(column) => column.scaleRef === undefined && rows.every((row) => isWord(row[column.key]))
+	);
+	return candidates.length === 1 ? candidates[0].key : undefined;
 }
 
 function identity(row: Row, keyColumn: string): string | undefined {
@@ -74,13 +78,16 @@ export function matchRows(
 
 /**
  * The previous issue's number behind each cell of the columns that show a change,
- * parallel to the current rows. Undefined when no cell is comparable.
+ * parallel to the current rows. Undefined when no cell is comparable. A column shown as
+ * badges displays no change, so its previous figures stay out of the reader's document.
  */
 export function priorTableValues(
 	current: TableRows,
 	previous: Pick<TableBlock, 'rows'>
 ): NonNullable<TableBlock['priorValues']> | undefined {
-	const columns = current.columns.filter((column) => column.showChange).map((column) => column.key);
+	const columns = current.columns
+		.filter((column) => column.showChange && column.scaleRef === undefined)
+		.map((column) => column.key);
 	const keyColumn = rowKeyColumn(current);
 	if (columns.length === 0 || keyColumn === undefined) return undefined;
 
