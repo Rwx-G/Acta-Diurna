@@ -287,7 +287,9 @@ describe('remapField (FR15)', () => {
 		expect(names).toEqual(['severity', 'counts']);
 		expect(block.binding?.fields[1].slot?.role).toBe('column');
 		expect(block.rows).toHaveLength(2);
-		expect(block.rows?.[0]).toMatchObject({ counts: '4' });
+		// The column itself is unchanged: same key, so the same label and settings.
+		expect(block.columns[1].key).toBe('count');
+		expect(block.rows?.[0]).toMatchObject({ count: '4' });
 		// Persisted to the store.
 		const stored = dbState.reports.get(REPORT_ID) as { document: typeof report.document };
 		expect(stored.document).toEqual(report.document);

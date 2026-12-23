@@ -124,6 +124,7 @@ All notable changes to Acta Diurna are documented here. The format follows [Keep
 
 ### Fixed
 
+- **Refilling a table keeps your column settings.** Labels, badge scales and row links were reset to the raw data set at every refill. Remapping a renamed field keeps the column as well. (Romain G.)
 - **A KPI fed by a CSV shows its change.** CSV figures are stored as text and were never compared with the previous issue. (Romain G.)
 - **The access history shows every visit.** Only the first email verification was recorded, so a regular reader appeared once. A visit within the hour of the previous one counts as the same. (Romain G.)
 - **A mistyped recipient address is reported.** It was dropped silently, and that reader waited for a link that never came. (Romain G.)

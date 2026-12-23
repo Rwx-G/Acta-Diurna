@@ -248,7 +248,12 @@ export async function remapField(
 		// data set's fields, so the recovered mapping must key by the NEW name.
 		const mapping = recoverSlotMapping(block.binding);
 		delete mapping[expectedField];
-		mapping[availableField] = target.slot;
+		// A table column keeps its key under the new field name: the author's label and
+		// formatting, and the comparison with the previous issue, all hang on it.
+		mapping[availableField] =
+			target.slot.role === 'column'
+				? { ...target.slot, key: target.slot.key ?? expectedField }
+				: target.slot;
 
 		try {
 			section.blocks[index] = applyBinding(

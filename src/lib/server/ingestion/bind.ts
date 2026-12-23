@@ -19,7 +19,14 @@ import type {
 	KpiBlock,
 	TableBlock
 } from '#lib/schema/index.ts';
-import { resolveChart, resolveKpi, resolveTable, type DataRow } from './resolve.ts';
+import { matchRows, rowKeyColumn } from '#lib/schema/index.ts';
+import {
+	resolveChart,
+	resolveKpi,
+	resolveTable,
+	type DataRow,
+	type ResolvedTable
+} from './resolve.ts';
 import type { DataSetField } from '#lib/server/db/schema.ts';
 
 export type SlotMapping = Record<string, BindingSlot>;
@@ -47,6 +54,35 @@ export function buildBinding(
 }
 
 /**
+ * Replaces a table's data and keeps what the author set on it. A column that survives
+ * keeps its label, scale and change display, and a row link follows its row: the data
+ * set knows none of these, so rebuilding them from it would undo the author's work at
+ * every refill.
+ */
+function bindTable(block: TableBlock, binding: Binding, resolved: ResolvedTable): TableBlock {
+	const authored = new Map(block.columns.map((column) => [column.key, column]));
+	const { rowKey, rowLinks, ...rest } = block;
+	const bound: TableBlock = {
+		...rest,
+		binding,
+		columns: resolved.columns.map((column) => authored.get(column.key) ?? column),
+		rows: resolved.rows
+	};
+	if (rowKey !== undefined && bound.columns.some((column) => column.key === rowKey)) {
+		bound.rowKey = rowKey;
+	}
+
+	const keyColumn = rowKeyColumn(block);
+	if (rowLinks !== undefined && keyColumn !== undefined) {
+		const links = matchRows(resolved.rows, block.rows ?? [], keyColumn).map((previous) =>
+			previous === undefined ? null : (rowLinks[previous] ?? null)
+		);
+		if (links.some((link) => link !== null)) bound.rowLinks = links;
+	}
+	return bound;
+}
+
+/**
  * Applies a data set to a data-bound block. Returns a new block with the binding
  * recorded (including the FR16 `dataAsOf` freshness instant) and the static data
  * resolved from `rows`. Throws via the resolver (ParseError -> 422) when the slot
@@ -64,14 +100,7 @@ export function applyBinding(
 
 	switch (block.type) {
 		case 'table': {
-			const resolved = resolveTable(binding, rows);
-			const bound: TableBlock = {
-				...block,
-				binding,
-				columns: resolved.columns,
-				rows: resolved.rows
-			};
-			return bound;
+			return bindTable(block, binding, resolveTable(binding, rows));
 		}
 		case 'chart': {
 			const series = resolveChart(binding, rows);
