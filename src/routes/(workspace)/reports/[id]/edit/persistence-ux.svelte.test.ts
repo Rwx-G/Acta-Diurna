@@ -47,8 +47,8 @@ function sampleReport(overrides: Partial<ReportProp> = {}): ReportProp {
 	} as ReportProp;
 }
 
-function renderEditor(report: ReportProp) {
-	return render(ReportEditor, {
+async function renderEditor(report: ReportProp) {
+	return await render(ReportEditor, {
 		report,
 		dataSets: [],
 		skeletons: [],
@@ -59,7 +59,7 @@ function renderEditor(report: ReportProp) {
 
 describe('ReportEditor persistence UX (Story 10.7)', () => {
 	it('undo restores the prior document and redo re-applies it', async () => {
-		const { getByLabelText, getByRole } = renderEditor(sampleReport());
+		const { getByLabelText, getByRole } = await renderEditor(sampleReport());
 
 		const titleInput = getByLabelText('Report title');
 		const undoButton = getByRole('button', { name: 'Undo', exact: true });
@@ -96,7 +96,7 @@ describe('ReportEditor persistence UX (Story 10.7)', () => {
 			publishedAt: new Date('2026-06-14T10:00:00Z')
 		});
 
-		const { getByRole } = renderEditor(published);
+		const { getByRole } = await renderEditor(published);
 
 		// A published report is read-only: there is no undo/redo affordance to step
 		// into a stale pre-publish document (the controls render only when editable).
@@ -105,12 +105,12 @@ describe('ReportEditor persistence UX (Story 10.7)', () => {
 	});
 
 	it('shows the saved-at autosave status by default', async () => {
-		const { getByRole } = renderEditor(sampleReport());
+		const { getByRole } = await renderEditor(sampleReport());
 
 		// The status indicator is an announced `role="status"` region; at rest it shows
 		// the saved-at confirmation.
 		const status = getByRole('status');
-		await expect.element(status).toHaveTextContent('Saved at');
+		await expect.element(status).toMatchTextContent('Saved at');
 	});
 
 	it('a view-only preview interaction is not a document edit, so it never enables undo', async () => {
@@ -120,7 +120,7 @@ describe('ReportEditor persistence UX (Story 10.7)', () => {
 		// preview viewport (a LivePreview-owned control) and confirming undo stays
 		// disabled, then confirming a real document edit DOES enable it - so the control
 		// is live, and only the document edit moved the history.
-		const { getByLabelText, getByRole } = renderEditor(sampleReport());
+		const { getByLabelText, getByRole } = await renderEditor(sampleReport());
 		const undoButton = getByRole('button', { name: 'Undo', exact: true });
 
 		await expect.element(undoButton).toBeDisabled();
@@ -147,7 +147,7 @@ describe('ReportEditor persistence UX (Story 10.7)', () => {
 		// dirty and re-arms the save. We assert the observable seam - after an edit and
 		// an undo, the title input reflects the restored document (what the next save
 		// would post), proving undo mutates the working copy, not a parallel store.
-		const { getByLabelText, getByRole } = renderEditor(sampleReport());
+		const { getByLabelText, getByRole } = await renderEditor(sampleReport());
 		const titleInput = getByLabelText('Report title');
 
 		await titleInput.fill('First Edit');

@@ -59,8 +59,8 @@ const block: SetMembershipBlockType = {
 };
 
 describe('SetMembershipBlock render', () => {
-	it('renders one filled dot per source in the set and a hollow guide per source', () => {
-		const { container } = render(SetMembershipBlock, {
+	it('renders one filled dot per source in the set and a hollow guide per source', async () => {
+		const { container } = await render(SetMembershipBlock, {
 			block,
 			matrix: matrix([
 				finding({ tag: 'a', sources: { siem: { state: 'found' }, edr: { state: 'found' } } })
@@ -72,8 +72,8 @@ describe('SetMembershipBlock render', () => {
 		expect(container.querySelectorAll('.dot-guide')).toHaveLength(2);
 	});
 
-	it('draws a connector line through the filled dots', () => {
-		const { container } = render(SetMembershipBlock, {
+	it('draws a connector line through the filled dots', async () => {
+		const { container } = await render(SetMembershipBlock, {
 			block,
 			matrix: matrix([finding({ sources: { siem: { state: 'found' }, edr: { state: 'found' } } })]),
 			scales
@@ -82,8 +82,8 @@ describe('SetMembershipBlock render', () => {
 		expect(connector?.getAttribute('d')).toMatch(/^M/);
 	});
 
-	it('renders severity-coloured pills carrying the finding tag', () => {
-		const { container } = render(SetMembershipBlock, {
+	it('renders severity-coloured pills carrying the finding tag', async () => {
+		const { container } = await render(SetMembershipBlock, {
 			block,
 			matrix: matrix([
 				finding({ tag: 'K1', severity: 'critical', sources: { siem: { state: 'found' } } })
@@ -96,8 +96,8 @@ describe('SetMembershipBlock render', () => {
 		expect(pill?.getAttribute('style')).toContain('#7a2e3a');
 	});
 
-	it('renders one content-sized row per intersection, each with its own dot strip and pills', () => {
-		const { container } = render(SetMembershipBlock, {
+	it('renders one content-sized row per intersection, each with its own dot strip and pills', async () => {
+		const { container } = await render(SetMembershipBlock, {
 			block,
 			matrix: matrix([
 				// {siem,edr}: count 2 -> first row.
@@ -121,8 +121,8 @@ describe('SetMembershipBlock render', () => {
 		expect(textOf(pillRows[1])).toEqual(['C']);
 	});
 
-	it('x-aligns the source columns across rows (same dot x per source on every strip)', () => {
-		const { container } = render(SetMembershipBlock, {
+	it('x-aligns the source columns across rows (same dot x per source on every strip)', async () => {
+		const { container } = await render(SetMembershipBlock, {
 			block,
 			matrix: matrix([
 				finding({ tag: 'A', sources: { siem: { state: 'found' } } }),
@@ -138,11 +138,11 @@ describe('SetMembershipBlock render', () => {
 		expect(guideXs(pillRows[0])).toEqual(guideXs(pillRows[1]));
 	});
 
-	it('does not height-constrain a dense row: all pills render without a fixed-height clip', () => {
+	it('does not height-constrain a dense row: all pills render without a fixed-height clip', async () => {
 		const denseFindings = Array.from({ length: 10 }, (_, i) =>
 			finding({ tag: `T${i}`, sources: { siem: { state: 'found' }, edr: { state: 'found' } } })
 		);
-		const { container } = render(SetMembershipBlock, {
+		const { container } = await render(SetMembershipBlock, {
 			block,
 			matrix: matrix(denseFindings),
 			scales
@@ -158,8 +158,8 @@ describe('SetMembershipBlock render', () => {
 		expect(inlineStyle).not.toMatch(/overflow\s*:\s*hidden/);
 	});
 
-	it('renders a trailing source-label row x-aligned to the dot column', () => {
-		const { container } = render(SetMembershipBlock, {
+	it('renders a trailing source-label row x-aligned to the dot column', async () => {
+		const { container } = await render(SetMembershipBlock, {
 			block,
 			matrix: matrix([finding({ tag: 'A', sources: { siem: { state: 'found' } } })]),
 			scales
@@ -172,8 +172,8 @@ describe('SetMembershipBlock render', () => {
 		expect(labels).toEqual(['SIEM', 'EDR']);
 	});
 
-	it('carries a per-row visually-hidden summary beside each pill group', () => {
-		const { container } = render(SetMembershipBlock, {
+	it('carries a per-row visually-hidden summary beside each pill group', async () => {
+		const { container } = await render(SetMembershipBlock, {
 			block,
 			matrix: matrix([
 				finding({ tag: 'both', sources: { siem: { state: 'found' }, edr: { state: 'found' } } })
@@ -189,8 +189,8 @@ describe('SetMembershipBlock render', () => {
 		expect(pillRow?.querySelector('.pills')?.getAttribute('aria-hidden')).toBe('true');
 	});
 
-	it('falls back to the finding label when no tag is present', () => {
-		const { container } = render(SetMembershipBlock, {
+	it('falls back to the finding label when no tag is present', async () => {
+		const { container } = await render(SetMembershipBlock, {
 			block,
 			matrix: matrix([finding({ label: 'No tag finding', sources: { siem: { state: 'found' } } })]),
 			scales
@@ -198,8 +198,8 @@ describe('SetMembershipBlock render', () => {
 		expect(container.querySelector('.pill')?.textContent?.trim()).toBe('No tag finding');
 	});
 
-	it('carries a per-row words summary in the document flow for assistive tech', () => {
-		const { container } = render(SetMembershipBlock, {
+	it('carries a per-row words summary in the document flow for assistive tech', async () => {
+		const { container } = await render(SetMembershipBlock, {
 			block,
 			matrix: matrix([
 				finding({ tag: 'both', sources: { siem: { state: 'found' }, edr: { state: 'found' } } })
@@ -211,8 +211,8 @@ describe('SetMembershipBlock render', () => {
 		expect(summary?.textContent).toContain('both');
 	});
 
-	it('escapes HTML-looking tag text in the pills and summary (XSS rule)', () => {
-		const { container } = render(SetMembershipBlock, {
+	it('escapes HTML-looking tag text in the pills and summary (XSS rule)', async () => {
+		const { container } = await render(SetMembershipBlock, {
 			block,
 			matrix: matrix([
 				finding({ tag: '<script>alert(1)</script>', sources: { siem: { state: 'found' } } })
@@ -223,8 +223,8 @@ describe('SetMembershipBlock render', () => {
 		expect(container.querySelector('.pill')?.textContent).toContain('<script>');
 	});
 
-	it('renders the neutral empty state when every finding has an empty found-set', () => {
-		const { container } = render(SetMembershipBlock, {
+	it('renders the neutral empty state when every finding has an empty found-set', async () => {
+		const { container } = await render(SetMembershipBlock, {
 			block,
 			matrix: matrix([
 				finding({ sources: { siem: { state: 'missing' }, edr: { state: 'none' } } })
@@ -235,13 +235,13 @@ describe('SetMembershipBlock render', () => {
 		expect(container.querySelector('svg')).toBeNull();
 	});
 
-	it('renders a placeholder when the referenced matrix is not resolved', () => {
-		const { container } = render(SetMembershipBlock, { block, matrix: undefined, scales });
+	it('renders a placeholder when the referenced matrix is not resolved', async () => {
+		const { container } = await render(SetMembershipBlock, { block, matrix: undefined, scales });
 		expect(container.querySelector('.block-placeholder')).not.toBeNull();
 	});
 
-	it('wraps the block in a role img figure with an accessible name', () => {
-		const { container } = render(SetMembershipBlock, {
+	it('wraps the block in a role img figure with an accessible name', async () => {
+		const { container } = await render(SetMembershipBlock, {
 			block,
 			matrix: matrix([finding({ sources: { siem: { state: 'found' } } })]),
 			scales
@@ -251,8 +251,8 @@ describe('SetMembershipBlock render', () => {
 		expect(figure?.getAttribute('aria-label')).toBe('Coverage');
 	});
 
-	it('marks the dot strips decorative so colour/dots are never the sole signal', () => {
-		const { container } = render(SetMembershipBlock, {
+	it('marks the dot strips decorative so colour/dots are never the sole signal', async () => {
+		const { container } = await render(SetMembershipBlock, {
 			block,
 			matrix: matrix([finding({ tag: 'x', sources: { siem: { state: 'found' } } })]),
 			scales
@@ -264,8 +264,8 @@ describe('SetMembershipBlock render', () => {
 		expect(row?.querySelector('.visually-hidden')?.getAttribute('aria-hidden')).toBeNull();
 	});
 
-	it('colours a pill by treatment status: done resolved-green, deferred neutral grey', () => {
-		const done = render(SetMembershipBlock, {
+	it('colours a pill by treatment status: done resolved-green, deferred neutral grey', async () => {
+		const done = await render(SetMembershipBlock, {
 			block,
 			matrix: matrix([
 				finding({
@@ -280,7 +280,7 @@ describe('SetMembershipBlock render', () => {
 			'--report-trend-up'
 		);
 
-		const deferred = render(SetMembershipBlock, {
+		const deferred = await render(SetMembershipBlock, {
 			block,
 			matrix: matrix([
 				finding({

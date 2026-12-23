@@ -72,8 +72,8 @@ function sampleReport(document: DocumentV1): ReportProp {
 	} as ReportProp;
 }
 
-function renderEditor(document: DocumentV1) {
-	return render(ReportEditor, {
+async function renderEditor(document: DocumentV1) {
+	return await render(ReportEditor, {
 		report: sampleReport(document),
 		dataSets: [],
 		skeletons: [],
@@ -84,14 +84,14 @@ function renderEditor(document: DocumentV1) {
 
 describe('Story 10.6 audience-aware preview', () => {
 	it('renders the embedded reader level switcher only when the draft carries audience tags', async () => {
-		const { getByRole } = renderEditor(plainDocument());
+		const { getByRole } = await renderEditor(plainDocument());
 		// An untagged draft reads identically at every level, so the switcher is hidden
 		// (the same `hasAudiences` gate the reader uses).
 		expect(getByRole('group', { name: 'Reading level' }).query()).toBeNull();
 	});
 
 	it('switches the live preview between levels using the same filtering the reader uses', async () => {
-		const { container, getByRole } = renderEditor(taggedDocument());
+		const { container, getByRole } = await renderEditor(taggedDocument());
 
 		// The right pane shows the inspector by default; switch it to the preview.
 		await getByRole('button', { name: 'Preview' }).click();
@@ -131,7 +131,7 @@ describe('Story 10.6 audience-aware preview', () => {
 		// fresh snapshot identity remounts the Report tree, as a settled edit does), and
 		// the chosen level must survive instead of snapping back to the default `full`.
 		const first = taggedDocument();
-		const { container, rerender } = render(LivePreview, { document: first });
+		const { container, rerender } = await render(LivePreview, { document: first });
 
 		const reportRoot = () => container.querySelector<HTMLElement>('.report.embedded')!;
 		expect(reportRoot().getAttribute('data-level')).toBe('full');
@@ -153,7 +153,7 @@ describe('Story 10.6 audience-aware preview', () => {
 	});
 
 	it('reflects an audience tag set in the editor immediately in the level-switched preview', async () => {
-		const { container, getByRole } = renderEditor(plainDocument());
+		const { container, getByRole } = await renderEditor(plainDocument());
 
 		// Select the section so its settings show in the inspector (UX redesign: the
 		// AudiencePicker lives in the right-pane inspector, not inline on the card). Open
@@ -196,7 +196,7 @@ describe('Story 10.6 audience-aware preview', () => {
 describe('Story 10.6 speaker notes editing', () => {
 	it('edits the section notes on the working copy as an optional field', async () => {
 		const document = plainDocument();
-		const { container } = renderEditor(document);
+		const { container } = await renderEditor(document);
 
 		// Select the section so its notes editor shows in the inspector (UX redesign), then
 		// open the speaker-notes disclosure.
@@ -229,7 +229,7 @@ describe('Story 10.6 speaker notes editing', () => {
 		// bindable `notes` prop is mutated in place, so a state proxy lets the component
 		// write the cleared value back and the test observes it.
 		const state = $state<{ notes?: string }>({ notes: 'seed note' });
-		const { container } = render(SectionNotesEditor, {
+		const { container } = await render(SectionNotesEditor, {
 			get notes() {
 				return state.notes;
 			},
@@ -250,7 +250,7 @@ describe('Story 10.6 speaker notes editing', () => {
 	});
 
 	it('tells the author that readers never see speaker notes', async () => {
-		const { container, getByText } = render(SectionNotesEditor, {
+		const { container, getByText } = await render(SectionNotesEditor, {
 			notes: undefined,
 			onEdit: () => {}
 		});

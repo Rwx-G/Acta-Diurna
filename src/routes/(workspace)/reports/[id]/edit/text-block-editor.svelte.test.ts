@@ -24,7 +24,7 @@ describe('TextBlockEditor inline runs', () => {
 			id: 'intro',
 			paragraphs: [[{ text: 'Hello ' }, { text: 'world' }]]
 		});
-		const { getByLabelText } = render(TextBlockEditor, { block, onEdit: vi.fn() });
+		const { getByLabelText } = await render(TextBlockEditor, { block, onEdit: vi.fn() });
 
 		await getByLabelText('Paragraph 1, run 1 text').fill('Goodbye ');
 
@@ -39,7 +39,7 @@ describe('TextBlockEditor inline runs', () => {
 			paragraphs: [[{ text: 'emphasis' }]]
 		});
 		const onEdit = vi.fn();
-		const { getByLabelText } = render(TextBlockEditor, { block, onEdit });
+		const { getByLabelText } = await render(TextBlockEditor, { block, onEdit });
 
 		await getByLabelText('Paragraph 1, run 1 Bold').click();
 
@@ -59,7 +59,7 @@ describe('TextBlockEditor inline runs', () => {
 			id: 'intro',
 			paragraphs: [[{ text: 'docs' }]]
 		});
-		const { getByLabelText } = render(TextBlockEditor, { block, onEdit: vi.fn() });
+		const { getByLabelText } = await render(TextBlockEditor, { block, onEdit: vi.fn() });
 
 		await getByLabelText('Paragraph 1, run 1 link URL').fill('https://example.com/x');
 		expect(block.paragraphs[0][0].link).toEqual({ href: 'https://example.com/x' });
@@ -75,7 +75,7 @@ describe('TextBlockEditor inline runs', () => {
 			id: 'intro',
 			paragraphs: [[{ text: '' }]]
 		});
-		const { getByLabelText } = render(TextBlockEditor, { block, onEdit: vi.fn() });
+		const { getByLabelText } = await render(TextBlockEditor, { block, onEdit: vi.fn() });
 
 		await getByLabelText('Paragraph 1, run 1 text').fill('<b>not bold</b>');
 
@@ -90,7 +90,7 @@ describe('TextBlockEditor inline runs', () => {
 			id: 'intro',
 			paragraphs: [[{ text: 'one' }]]
 		});
-		const { getByRole } = render(TextBlockEditor, { block, onEdit: vi.fn() });
+		const { getByRole } = await render(TextBlockEditor, { block, onEdit: vi.fn() });
 
 		await getByRole('button', { name: 'Add run to paragraph 1' }).click();
 		expect(block.paragraphs[0]).toHaveLength(2);

@@ -27,38 +27,38 @@ function block(overrides: Partial<ChipClusterBlockType> = {}): ChipClusterBlockT
 }
 
 describe('ChipClusterBlock render', () => {
-	it('renders one pill per listed entry', () => {
-		const { container } = render(ChipClusterBlock, { block: block(), scales });
+	it('renders one pill per listed entry', async () => {
+		const { container } = await render(ChipClusterBlock, { block: block(), scales });
 		expect(container.querySelectorAll('.chip').length).toBe(2);
 		expect(container.querySelectorAll('.badge').length).toBe(2);
 	});
 
-	it('carries the entry label text on every pill (colour is never alone, AAA)', () => {
-		const { container } = render(ChipClusterBlock, { block: block(), scales });
+	it('carries the entry label text on every pill (colour is never alone, AAA)', async () => {
+		const { container } = await render(ChipClusterBlock, { block: block(), scales });
 		const labels = Array.from(container.querySelectorAll('.badge')).map((b) =>
 			b.textContent?.trim()
 		);
 		expect(labels).toEqual(['Done', 'Blocked']);
 	});
 
-	it('derives pill colour from the scale (default-palette token and explicit hex)', () => {
-		const { container } = render(ChipClusterBlock, { block: block(), scales });
+	it('derives pill colour from the scale (default-palette token and explicit hex)', async () => {
+		const { container } = await render(ChipClusterBlock, { block: block(), scales });
 		const badges = Array.from(container.querySelectorAll('.badge')) as HTMLElement[];
 		// done index 0 -> categorical token #66023c; blocked carries explicit #7a2e3a.
 		expect(badges[0].getAttribute('style')).toContain('--badge-color: #66023c');
 		expect(badges[1].getAttribute('style')).toContain('--badge-color: #7a2e3a');
 	});
 
-	it('renders the optional block title', () => {
-		const { container } = render(ChipClusterBlock, {
+	it('renders the optional block title', async () => {
+		const { container } = await render(ChipClusterBlock, {
 			block: block({ title: 'Workstreams' }),
 			scales
 		});
 		expect(container.querySelector('.cluster-title')?.textContent?.trim()).toBe('Workstreams');
 	});
 
-	it('renders the same entry twice when listed twice', () => {
-		const { container } = render(ChipClusterBlock, {
+	it('renders the same entry twice when listed twice', async () => {
+		const { container } = await render(ChipClusterBlock, {
 			block: block({ entries: ['done', 'done'] }),
 			scales
 		});
@@ -68,8 +68,8 @@ describe('ChipClusterBlock render', () => {
 		expect(labels).toEqual(['Done', 'Done']);
 	});
 
-	it('falls back to a placeholder when the referenced scale is missing', () => {
-		const { container } = render(ChipClusterBlock, {
+	it('falls back to a placeholder when the referenced scale is missing', async () => {
+		const { container } = await render(ChipClusterBlock, {
 			block: block({ scaleRef: 'ghost' }),
 			scales
 		});

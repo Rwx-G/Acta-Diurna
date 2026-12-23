@@ -18,20 +18,20 @@ function block(overrides: Partial<CardGridBlockType> = {}): CardGridBlockType {
 }
 
 describe('CardGridBlock render', () => {
-	it('renders the grid with one card list item per item', () => {
-		const { container } = render(CardGridBlock, { block: block() });
+	it('renders the grid with one card list item per item', async () => {
+		const { container } = await render(CardGridBlock, { block: block() });
 		expect(container.querySelector('ul.card-grid')).not.toBeNull();
 		expect(container.querySelectorAll('.card-grid .card').length).toBe(3);
 	});
 
-	it('drives the desktop column count from block.columns (the responsive seam)', () => {
-		const { container } = render(CardGridBlock, { block: block({ columns: 4 }) });
+	it('drives the desktop column count from block.columns (the responsive seam)', async () => {
+		const { container } = await render(CardGridBlock, { block: block({ columns: 4 }) });
 		const grid = container.querySelector('.card-grid') as HTMLElement | null;
 		expect(grid?.style.getPropertyValue('--card-columns')).toBe('4');
 	});
 
-	it('renders the bold title and the description for each card', () => {
-		const { container } = render(CardGridBlock, { block: block() });
+	it('renders the bold title and the description for each card', async () => {
+		const { container } = await render(CardGridBlock, { block: block() });
 		const titles = Array.from(container.querySelectorAll('.card-title')).map((t) =>
 			t.textContent?.trim()
 		);
@@ -46,20 +46,20 @@ describe('CardGridBlock render', () => {
 		]);
 	});
 
-	it('renders the optional icon when set and omits it when absent', () => {
-		const { container } = render(CardGridBlock, { block: block() });
+	it('renders the optional icon when set and omits it when absent', async () => {
+		const { container } = await render(CardGridBlock, { block: block() });
 		const cards = container.querySelectorAll('.card');
 		expect(cards[0].querySelector('.card-icon svg')).not.toBeNull();
 		expect(cards[2].querySelector('.card-icon')).toBeNull();
 	});
 
-	it('marks the icon decorative (aria-hidden) so it is never the sole signal (NFR14)', () => {
-		const { container } = render(CardGridBlock, { block: block() });
+	it('marks the icon decorative (aria-hidden) so it is never the sole signal (NFR14)', async () => {
+		const { container } = await render(CardGridBlock, { block: block() });
 		expect(container.querySelector('.card-icon svg')?.getAttribute('aria-hidden')).toBe('true');
 	});
 
-	it('escapes an HTML-looking description instead of rendering it (XSS rule)', () => {
-		const { container } = render(CardGridBlock, {
+	it('escapes an HTML-looking description instead of rendering it (XSS rule)', async () => {
+		const { container } = await render(CardGridBlock, {
 			block: block({
 				columns: 1,
 				items: [{ title: 'Scope', description: '<script>alert(1)</script>' }]
@@ -71,8 +71,8 @@ describe('CardGridBlock render', () => {
 		);
 	});
 
-	it('escapes an HTML-looking title instead of rendering it', () => {
-		const { container } = render(CardGridBlock, {
+	it('escapes an HTML-looking title instead of rendering it', async () => {
+		const { container } = await render(CardGridBlock, {
 			block: block({ columns: 1, items: [{ title: '<b>Status</b>', description: 'Final' }] })
 		});
 		expect(container.querySelector('.card-title b')).toBeNull();

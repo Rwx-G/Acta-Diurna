@@ -48,8 +48,8 @@ function block(overrides: Partial<ComparisonMatrixBlockType> = {}): ComparisonMa
 }
 
 describe('ComparisonMatrixBlock render', () => {
-	it('renders a category banner once per category change, preserving authored order', () => {
-		const { container } = render(ComparisonMatrixBlock, {
+	it('renders a category banner once per category change, preserving authored order', async () => {
+		const { container } = await render(ComparisonMatrixBlock, {
 			block: block({
 				findings: [
 					{
@@ -91,14 +91,14 @@ describe('ComparisonMatrixBlock render', () => {
 		expect(labels).toEqual(['Access', 'Network', 'Access']);
 	});
 
-	it('shows a severity pill with the entry label', () => {
-		const { container } = render(ComparisonMatrixBlock, { block: block(), scales });
+	it('shows a severity pill with the entry label', async () => {
+		const { container } = await render(ComparisonMatrixBlock, { block: block(), scales });
 		const pill = container.querySelector('.pill');
 		expect(pill?.textContent?.trim()).toBe('High');
 	});
 
-	it('aligns columns to the sources-scale order regardless of record order', () => {
-		const { container } = render(ComparisonMatrixBlock, {
+	it('aligns columns to the sources-scale order regardless of record order', async () => {
+		const { container } = await render(ComparisonMatrixBlock, {
 			block: block({
 				// Authored with edr first, but the columns must follow scale order (siem, edr).
 				findings: [
@@ -119,8 +119,8 @@ describe('ComparisonMatrixBlock render', () => {
 		expect(headers).toEqual(['SIEM', 'EDR']);
 	});
 
-	it('renders found / missing / none cells with their state classes', () => {
-		const { container } = render(ComparisonMatrixBlock, {
+	it('renders found / missing / none cells with their state classes', async () => {
+		const { container } = await render(ComparisonMatrixBlock, {
 			block: block({
 				findings: [
 					{
@@ -148,8 +148,8 @@ describe('ComparisonMatrixBlock render', () => {
 		expect(container.querySelector('.source-cell.none')).not.toBeNull();
 	});
 
-	it('carries the missing state class and a visually-hidden "Missed" label on a missing cell', () => {
-		const { container } = render(ComparisonMatrixBlock, {
+	it('carries the missing state class and a visually-hidden "Missed" label on a missing cell', async () => {
+		const { container } = await render(ComparisonMatrixBlock, {
 			block: block({
 				findings: [
 					{
@@ -168,8 +168,8 @@ describe('ComparisonMatrixBlock render', () => {
 		expect(missing?.querySelector('.visually-hidden')?.textContent?.trim()).toBe('Missed:');
 	});
 
-	it('renders the escaped text of a found source cell in .cell-text', () => {
-		const { container } = render(ComparisonMatrixBlock, {
+	it('renders the escaped text of a found source cell in .cell-text', async () => {
+		const { container } = await render(ComparisonMatrixBlock, {
 			block: block({
 				findings: [
 					{
@@ -187,8 +187,8 @@ describe('ComparisonMatrixBlock render', () => {
 		expect(cellText?.textContent?.trim()).toBe('INT-04');
 	});
 
-	it('tints treatment cells by status', () => {
-		const { container } = render(ComparisonMatrixBlock, {
+	it('tints treatment cells by status', async () => {
+		const { container } = await render(ComparisonMatrixBlock, {
 			block: block({
 				findings: [
 					{
@@ -205,8 +205,8 @@ describe('ComparisonMatrixBlock render', () => {
 		expect(container.querySelectorAll('.treatment-cell.deferred').length).toBe(2);
 	});
 
-	it('escapes HTML-looking finding text instead of rendering it (XSS rule)', () => {
-		const { container } = render(ComparisonMatrixBlock, {
+	it('escapes HTML-looking finding text instead of rendering it (XSS rule)', async () => {
+		const { container } = await render(ComparisonMatrixBlock, {
 			block: block({
 				findings: [
 					{
@@ -225,16 +225,16 @@ describe('ComparisonMatrixBlock render', () => {
 		expect(container.textContent).toContain('<script>alert(1)</script>');
 	});
 
-	it('does not author colour per cell: found tint derives from the source scale colour', () => {
-		const { container } = render(ComparisonMatrixBlock, { block: block(), scales });
+	it('does not author colour per cell: found tint derives from the source scale colour', async () => {
+		const { container } = await render(ComparisonMatrixBlock, { block: block(), scales });
 		const found = container.querySelector('.source-cell.found') as HTMLElement | null;
 		// The found tint is driven by --source-color resolved from the scale, not an
 		// authored cell colour. siem is index 0 -> --report-chart-1 = #66023c.
 		expect(found?.getAttribute('style')).toContain('--source-color: #66023c');
 	});
 
-	it('falls back to a placeholder when a referenced scale is missing', () => {
-		const { container } = render(ComparisonMatrixBlock, {
+	it('falls back to a placeholder when a referenced scale is missing', async () => {
+		const { container } = await render(ComparisonMatrixBlock, {
 			block: block({ severityScale: 'ghost' }),
 			scales
 		});
@@ -242,8 +242,8 @@ describe('ComparisonMatrixBlock render', () => {
 		expect(container.querySelector('.block-placeholder')).not.toBeNull();
 	});
 
-	it('renders a finding linkTo as an in-page anchor on the finding label (#section-id, Epic 11)', () => {
-		const { container } = render(ComparisonMatrixBlock, {
+	it('renders a finding linkTo as an in-page anchor on the finding label (#section-id, Epic 11)', async () => {
+		const { container } = await render(ComparisonMatrixBlock, {
 			block: block({
 				findings: [
 					{
@@ -264,14 +264,14 @@ describe('ComparisonMatrixBlock render', () => {
 		expect(link?.textContent?.trim()).toBe('Weak policy');
 	});
 
-	it('renders a finding label as plain text when it carries no linkTo (additivity)', () => {
-		const { container } = render(ComparisonMatrixBlock, { block: block(), scales });
+	it('renders a finding label as plain text when it carries no linkTo (additivity)', async () => {
+		const { container } = await render(ComparisonMatrixBlock, { block: block(), scales });
 		expect(container.querySelector('a.finding-link')).toBeNull();
 		expect(container.querySelector('.finding-label')?.textContent?.trim()).toBe('Weak policy');
 	});
 
-	it('builds the finding anchor href as # + the section id only, never a scriptable URL', () => {
-		const { container } = render(ComparisonMatrixBlock, {
+	it('builds the finding anchor href as # + the section id only, never a scriptable URL', async () => {
+		const { container } = await render(ComparisonMatrixBlock, {
 			block: block({
 				findings: [
 					{
@@ -291,14 +291,14 @@ describe('ComparisonMatrixBlock render', () => {
 		expect(href).not.toMatch(/^[a-z]+:/i);
 	});
 
-	it('renders the built-in Before / After treatment headers by default', () => {
-		const { container } = render(ComparisonMatrixBlock, { block: block(), scales });
+	it('renders the built-in Before / After treatment headers by default', async () => {
+		const { container } = await render(ComparisonMatrixBlock, { block: block(), scales });
 		const headers = [...container.querySelectorAll('th.col-treatment')].map((th) => th.textContent);
 		expect(headers).toEqual(['Before', 'After']);
 	});
 
-	it('renders author-overridden treatment column headers', () => {
-		const { container } = render(ComparisonMatrixBlock, {
+	it('renders author-overridden treatment column headers', async () => {
+		const { container } = await render(ComparisonMatrixBlock, {
 			block: block({ treatmentLabels: { before: 'Current status', after: 'Target' } }),
 			scales
 		});
@@ -306,8 +306,8 @@ describe('ComparisonMatrixBlock render', () => {
 		expect(headers).toEqual(['Current status', 'Target']);
 	});
 
-	it('tags a resolved finding with the done treatment class', () => {
-		const { container } = render(ComparisonMatrixBlock, {
+	it('tags a resolved finding with the done treatment class', async () => {
+		const { container } = await render(ComparisonMatrixBlock, {
 			block: block({
 				findings: [
 					{
@@ -327,8 +327,8 @@ describe('ComparisonMatrixBlock render', () => {
 
 	it.each(['decision-required', 'in-progress'] as const)(
 		'tags a finding with its %s lifecycle treatment class',
-		(status) => {
-			const { container } = render(ComparisonMatrixBlock, {
+		async (status) => {
+			const { container } = await render(ComparisonMatrixBlock, {
 				block: block({
 					findings: [
 						{

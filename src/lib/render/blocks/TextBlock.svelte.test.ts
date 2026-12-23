@@ -10,7 +10,7 @@ describe('TextBlock', () => {
 			id: 't1',
 			paragraphs: [[{ text: '<script>alert(1)</script> & <b>bold</b>' }]]
 		};
-		const { container } = render(TextBlock, { block });
+		const { container } = await render(TextBlock, { block });
 		// The literal characters must appear as text; no injected element exists.
 		expect(container.querySelector('script')).toBeNull();
 		const paragraph = container.querySelector('p');
@@ -27,7 +27,7 @@ describe('TextBlock', () => {
 				[{ text: 'strong', bold: true }, { text: ' and ' }, { text: 'em', italic: true }]
 			]
 		};
-		const { container } = render(TextBlock, { block });
+		const { container } = await render(TextBlock, { block });
 		expect(container.querySelector('strong')?.textContent).toBe('strong');
 		expect(container.querySelector('em')?.textContent).toBe('em');
 	});
@@ -38,7 +38,7 @@ describe('TextBlock', () => {
 			id: 't3',
 			paragraphs: [[{ text: 'docs', link: { href: 'https://example.com/x' } }]]
 		};
-		const { container } = render(TextBlock, { block });
+		const { container } = await render(TextBlock, { block });
 		const link = container.querySelector('a');
 		expect(link?.getAttribute('href')).toBe('https://example.com/x');
 		expect(link?.getAttribute('rel')).toBe('external noopener noreferrer');
@@ -51,7 +51,7 @@ describe('TextBlock', () => {
 			id: 't4',
 			paragraphs: [[{ text: 'Run ' }, { text: 'pnpm build', code: true }, { text: ' next.' }]]
 		};
-		const { container } = render(TextBlock, { block });
+		const { container } = await render(TextBlock, { block });
 		const chip = container.querySelector('code.run-code');
 		expect(chip?.textContent).toBe('pnpm build');
 		// The surrounding prose is untouched.
@@ -64,7 +64,7 @@ describe('TextBlock', () => {
 			id: 't5',
 			paragraphs: [[{ text: '<script>alert(1)</script>', code: true }]]
 		};
-		const { container } = render(TextBlock, { block });
+		const { container } = await render(TextBlock, { block });
 		expect(container.querySelector('code.run-code script')).toBeNull();
 		expect(container.querySelector('code.run-code')?.textContent).toBe('<script>alert(1)</script>');
 	});
@@ -75,7 +75,7 @@ describe('TextBlock', () => {
 			id: 't6',
 			paragraphs: [[{ text: 'plain prose' }]]
 		};
-		const { container } = render(TextBlock, { block });
+		const { container } = await render(TextBlock, { block });
 		expect(container.querySelector('code')).toBeNull();
 		expect(container.querySelector('p')?.textContent?.trim()).toBe('plain prose');
 	});

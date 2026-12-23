@@ -40,8 +40,8 @@ function sampleReport(overrides: Partial<ReportProp> = {}): ReportProp {
 	} as ReportProp;
 }
 
-function renderEditor(report: ReportProp) {
-	return render(ReportEditor, {
+async function renderEditor(report: ReportProp) {
+	return await render(ReportEditor, {
 		report,
 		dataSets: [],
 		skeletons: [],
@@ -55,7 +55,7 @@ describe('ReportEditor shell', () => {
 		const report = sampleReport();
 		const source = report.document;
 
-		const { getByLabelText } = renderEditor(report);
+		const { getByLabelText } = await renderEditor(report);
 
 		const titleInput = getByLabelText('Report title');
 		await expect.element(titleInput).toHaveValue('Shell Fixture');
@@ -69,7 +69,7 @@ describe('ReportEditor shell', () => {
 	});
 
 	it('shows the inspector by default and swaps the right pane to the preview on demand', async () => {
-		const { getByLabelText, getByRole } = renderEditor(sampleReport());
+		const { getByLabelText, getByRole } = await renderEditor(sampleReport());
 
 		// The right pane shows the Inspector by default - no preview pane the author did
 		// not ask for (the "Preview" segment is unpressed at rest).
@@ -89,7 +89,7 @@ describe('ReportEditor shell', () => {
 	});
 
 	it('renders the authoritative live preview through the pure renderer', async () => {
-		const { getByText, getByLabelText, getByRole } = renderEditor(sampleReport());
+		const { getByText, getByLabelText, getByRole } = await renderEditor(sampleReport());
 
 		// The split preview is off by default; reveal it via the toolbar toggle.
 		await getByRole('button', { name: 'Preview' }).click();
@@ -103,7 +103,7 @@ describe('ReportEditor shell', () => {
 	});
 
 	it('updates the live preview from the in-edit document as the author edits', async () => {
-		const { getByLabelText, getByRole } = renderEditor(sampleReport());
+		const { getByLabelText, getByRole } = await renderEditor(sampleReport());
 
 		await getByRole('button', { name: 'Preview' }).click();
 		await getByLabelText('Report title').fill('Renamed Report');
@@ -121,7 +121,7 @@ describe('ReportEditor shell', () => {
 		// needs a title.") appears once the snapshot settles. `expect.element` polls,
 		// so it waits out the debounce - proving the issue is driven off the settled
 		// snapshot reactively, not computed synchronously on the live doc per edit.
-		const { getByLabelText, getByText } = renderEditor(sampleReport());
+		const { getByLabelText, getByText } = await renderEditor(sampleReport());
 
 		await getByLabelText('Report title').fill('');
 
@@ -133,7 +133,7 @@ describe('ReportEditor shell', () => {
 		// working copy (no parallel model). A fresh seeded section ("New section", one
 		// empty text block) lands in the editor as its own labelled section region
 		// (the default report has no "New section", so its appearance is the add).
-		const { getByRole } = renderEditor(sampleReport());
+		const { getByRole } = await renderEditor(sampleReport());
 
 		expect(getByRole('region', { name: 'Section: New section' }).query()).toBeNull();
 		await getByRole('button', { name: 'Add section', exact: true }).click();
@@ -150,7 +150,7 @@ describe('ReportEditor shell', () => {
 			blocks: [{ type: 'text', id: 'note', paragraphs: [[{ text: 'Annex note.' }]] }]
 		});
 
-		const { getByRole } = renderEditor(twoSections);
+		const { getByRole } = await renderEditor(twoSections);
 		await expect.element(getByRole('region', { name: 'Section: Appendix' })).toBeVisible();
 
 		// Two sections render two "Remove section" controls; removing the second drops
@@ -175,7 +175,7 @@ describe('ReportEditor shell', () => {
 			blocks: [{ type: 'text', id: 'note', paragraphs: [[{ text: 'Annex note.' }]] }]
 		});
 
-		const { getByRole, container } = renderEditor(twoSections);
+		const { getByRole, container } = await renderEditor(twoSections);
 
 		// Scope to the editor FORM: the embedded live preview renders the SAME sections
 		// with their own `data-section-id`, so an unscoped query would see each section
@@ -212,7 +212,7 @@ describe('ReportEditor shell', () => {
 		const report = sampleReport();
 		const EMPTY_SECTION_MESSAGE = 'A section must contain at least one block.';
 
-		const { getByRole, container } = renderEditor(report);
+		const { getByRole, container } = await renderEditor(report);
 
 		// The seeded section has exactly one block; remove it to empty the section.
 		await getByRole('button', { name: 'Remove block' }).first().click();
@@ -240,7 +240,7 @@ describe('ReportEditor shell', () => {
 			publishedAt: new Date('2026-06-12T10:00:00Z')
 		});
 
-		const { getByText, getByRole } = renderEditor(published);
+		const { getByText, getByRole } = await renderEditor(published);
 
 		await expect
 			.element(getByText('This report is published and read-only.', { exact: false }))

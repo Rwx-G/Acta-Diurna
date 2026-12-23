@@ -19,24 +19,24 @@ describe('Icon registry / enum lockstep', () => {
 });
 
 describe('Icon render', () => {
-	it('renders an <svg> carrying at least one <path> for every enum name', () => {
+	it('renders an <svg> carrying at least one <path> for every enum name', async () => {
 		for (const name of ICON_NAMES) {
-			const { container } = render(Icon, { name });
+			const { container } = await render(Icon, { name });
 			const svg = container.querySelector('svg.icon');
 			expect(svg, name).not.toBeNull();
 			expect(svg?.querySelectorAll('path').length, name).toBeGreaterThan(0);
 		}
 	});
 
-	it('marks the icon decorative (aria-hidden + focusable="false") so it is never the sole signal (NFR14)', () => {
-		const { container } = render(Icon, { name: 'check' satisfies IconName });
+	it('marks the icon decorative (aria-hidden + focusable="false") so it is never the sole signal (NFR14)', async () => {
+		const { container } = await render(Icon, { name: 'check' satisfies IconName });
 		const svg = container.querySelector('svg.icon');
 		expect(svg?.getAttribute('aria-hidden')).toBe('true');
 		expect(svg?.getAttribute('focusable')).toBe('false');
 	});
 
-	it('strokes in currentColor with no hardcoded colour, so it inherits the token context', () => {
-		const { container } = render(Icon, { name: 'info' satisfies IconName });
+	it('strokes in currentColor with no hardcoded colour, so it inherits the token context', async () => {
+		const { container } = await render(Icon, { name: 'info' satisfies IconName });
 		const svg = container.querySelector('svg.icon');
 		expect(svg?.getAttribute('stroke')).toBe('currentColor');
 		expect(svg?.getAttribute('fill')).toBe('none');
@@ -47,8 +47,8 @@ describe('Icon render', () => {
 		}
 	});
 
-	it('sizes from the surrounding context (1em square), so callers control size via font-size', () => {
-		const { container } = render(Icon, { name: 'shield' satisfies IconName });
+	it('sizes from the surrounding context (1em square), so callers control size via font-size', async () => {
+		const { container } = await render(Icon, { name: 'shield' satisfies IconName });
 		const svg = container.querySelector('svg.icon') as SVGElement | null;
 		const styles = svg ? getComputedStyle(svg) : null;
 		expect(styles?.width).toBe(styles?.height);

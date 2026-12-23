@@ -4,7 +4,7 @@ import Page from './+page.svelte';
 
 describe('login page', () => {
 	it('renders the wordmark and the password form in single mode', async () => {
-		const { getByRole, getByLabelText, getByText, container } = render(Page, {
+		const { getByRole, getByLabelText, getByText, container } = await render(Page, {
 			data: { multi: false },
 			form: null
 		});
@@ -23,7 +23,7 @@ describe('login page', () => {
 	});
 
 	it('shows the uniform error message after a failed attempt (single mode)', async () => {
-		const { getByRole } = render(Page, {
+		const { getByRole } = await render(Page, {
 			data: { multi: false },
 			form: { message: 'Invalid credentials' }
 		});
@@ -32,7 +32,7 @@ describe('login page', () => {
 	});
 
 	it('renders the email field and no password field in multi mode', async () => {
-		const { getByLabelText, getByRole, getByText, container } = render(Page, {
+		const { getByLabelText, getByRole, getByText, container } = await render(Page, {
 			data: { multi: true },
 			form: null
 		});
@@ -45,11 +45,11 @@ describe('login page', () => {
 	});
 
 	it('shows the neutral confirmation after a sign-in request (multi mode)', async () => {
-		const { getByRole } = render(Page, {
+		const { getByRole } = await render(Page, {
 			data: { multi: true },
 			form: { state: 'sent' }
 		});
 
-		await expect.element(getByRole('status')).toHaveTextContent('Check your email');
+		await expect.element(getByRole('status')).toMatchTextContent('Check your email');
 	});
 });

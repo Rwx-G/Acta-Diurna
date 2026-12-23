@@ -20,9 +20,9 @@ function fixtureSection(): Section {
 	};
 }
 
-function renderSection(section: Section, onEdit = vi.fn()) {
+async function renderSection(section: Section, onEdit = vi.fn()) {
 	const reactiveSection = $state(section);
-	const result = render(SectionEditor, {
+	const result = await render(SectionEditor, {
 		section: reactiveSection,
 		sectionIndex: 0,
 		count: 1,
@@ -38,7 +38,7 @@ function renderSection(section: Section, onEdit = vi.fn()) {
 
 describe('SectionEditor structural block editing', () => {
 	it('adds a block of the chosen type from the palette and signals an edit', async () => {
-		const { getByRole, section, onEdit } = renderSection(fixtureSection());
+		const { getByRole, section, onEdit } = await renderSection(fixtureSection());
 
 		// The palette is a disclosure now (UX redesign): open it, then pick the entry.
 		await getByRole('button', { name: '+ Add block' }).click();
@@ -51,7 +51,7 @@ describe('SectionEditor structural block editing', () => {
 	});
 
 	it('reorders a block with the keyboard-accessible move-down control', async () => {
-		const { getByRole, section } = renderSection(fixtureSection());
+		const { getByRole, section } = await renderSection(fixtureSection());
 
 		// Two text blocks render two "Move block down" controls; the first one moves
 		// the first block past the second. (Keyboard activation: a button is operated
@@ -63,7 +63,7 @@ describe('SectionEditor structural block editing', () => {
 	});
 
 	it('deletes a block from the working copy and moves focus to the neighbour', async () => {
-		const { getByRole, section } = renderSection(fixtureSection());
+		const { getByRole, section } = await renderSection(fixtureSection());
 
 		await getByRole('button', { name: 'Remove block' }).first().click();
 
@@ -80,7 +80,7 @@ describe('SectionEditor structural block editing', () => {
 		const source = fixtureSection();
 		// The editor binds a $state copy; the source array length is the contract we
 		// assert is untouched by an add against the reactive copy.
-		const { getByRole } = renderSection(structuredClone(source));
+		const { getByRole } = await renderSection(structuredClone(source));
 
 		await getByRole('button', { name: '+ Add block' }).click();
 		await getByRole('button', { name: 'Add a Code block' }).click();

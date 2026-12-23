@@ -75,7 +75,7 @@ function scaleCardCount(container: HTMLElement): number {
 
 describe('ScalesEditor', () => {
 	it('lists the document scales with their keys once expanded', async () => {
-		const { container } = render(ScalesEditor, {
+		const { container } = await render(ScalesEditor, {
 			doc: makeDoc(),
 			editable: true,
 			onEdit: vi.fn()
@@ -87,7 +87,7 @@ describe('ScalesEditor', () => {
 
 	it('renames a scale key on commit and shows the new key (cascade applied)', async () => {
 		const onEdit = vi.fn();
-		const { container, getByText } = render(ScalesEditor, {
+		const { container, getByText } = await render(ScalesEditor, {
 			doc: makeDoc(),
 			editable: true,
 			onEdit
@@ -102,7 +102,7 @@ describe('ScalesEditor', () => {
 
 	it('rejects an invalid key with a notice and reverts the field, without editing', async () => {
 		const onEdit = vi.fn();
-		const { container, getByRole } = render(ScalesEditor, {
+		const { container, getByRole } = await render(ScalesEditor, {
 			doc: makeDoc(),
 			editable: true,
 			onEdit
@@ -118,7 +118,7 @@ describe('ScalesEditor', () => {
 	});
 
 	it('rejects a duplicate key with a notice', async () => {
-		const { container, getByRole } = render(ScalesEditor, {
+		const { container, getByRole } = await render(ScalesEditor, {
 			doc: makeDoc(),
 			editable: true,
 			onEdit: vi.fn()
@@ -132,7 +132,7 @@ describe('ScalesEditor', () => {
 
 	it('blocks deleting a referenced scale and keeps it', async () => {
 		const onEdit = vi.fn();
-		const { container, getByRole } = render(ScalesEditor, {
+		const { container, getByRole } = await render(ScalesEditor, {
 			doc: makeDoc(),
 			editable: true,
 			onEdit
@@ -154,7 +154,7 @@ describe('ScalesEditor', () => {
 		// `{#each}` does not re-render off an in-place splice - it does in the real editor
 		// where `doc` is $state - but the mutation still writes through to this object).
 		const doc = makeDoc();
-		const { container } = render(ScalesEditor, { doc, editable: true, onEdit });
+		const { container } = await render(ScalesEditor, { doc, editable: true, onEdit });
 		openAll(container);
 
 		// The third "Delete scale" control belongs to the unreferenced `extra` scale.
@@ -169,7 +169,7 @@ describe('ScalesEditor', () => {
 	it('adds a scale', async () => {
 		const onEdit = vi.fn();
 		const doc = makeDoc();
-		const { container, getByRole } = render(ScalesEditor, { doc, editable: true, onEdit });
+		const { container, getByRole } = await render(ScalesEditor, { doc, editable: true, onEdit });
 		openAll(container);
 
 		await getByRole('button', { name: 'Add scale' }).click();
@@ -185,7 +185,7 @@ describe('ScalesEditor', () => {
 	});
 
 	it('disables every control when the report is not editable', async () => {
-		const { container } = render(ScalesEditor, {
+		const { container } = await render(ScalesEditor, {
 			doc: makeDoc(),
 			editable: false,
 			onEdit: vi.fn()

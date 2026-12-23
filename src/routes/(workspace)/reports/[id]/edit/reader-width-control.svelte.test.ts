@@ -27,7 +27,7 @@ function byAria(container: HTMLElement, label: string): HTMLElement {
 
 describe('ReaderWidthControl', () => {
 	it('shows the full-bleed state in the trigger and opens the popover', async () => {
-		const { container, getByRole } = render(ReaderWidthControl, {
+		const { container, getByRole } = await render(ReaderWidthControl, {
 			value: undefined,
 			editable: true,
 			onChange: vi.fn()
@@ -39,7 +39,7 @@ describe('ReaderWidthControl', () => {
 	});
 
 	it('shows the fixed width in the trigger label', async () => {
-		const { getByRole } = render(ReaderWidthControl, {
+		const { getByRole } = await render(ReaderWidthControl, {
 			value: 1280,
 			editable: true,
 			onChange: vi.fn()
@@ -49,7 +49,7 @@ describe('ReaderWidthControl', () => {
 
 	it('switches to a fixed width with a sensible default', async () => {
 		const onChange = vi.fn();
-		const { container } = render(ReaderWidthControl, {
+		const { container } = await render(ReaderWidthControl, {
 			value: undefined,
 			editable: true,
 			onChange
@@ -61,7 +61,11 @@ describe('ReaderWidthControl', () => {
 
 	it('switches back to full-bleed by clearing the width', async () => {
 		const onChange = vi.fn();
-		const { container } = render(ReaderWidthControl, { value: 1280, editable: true, onChange });
+		const { container } = await render(ReaderWidthControl, {
+			value: 1280,
+			editable: true,
+			onChange
+		});
 		await open(container);
 		byText(container, '.seg button', 'Full width').click();
 		expect(onChange).toHaveBeenCalledExactlyOnceWith(undefined);
@@ -69,7 +73,11 @@ describe('ReaderWidthControl', () => {
 
 	it('applies a preset', async () => {
 		const onChange = vi.fn();
-		const { container } = render(ReaderWidthControl, { value: 1080, editable: true, onChange });
+		const { container } = await render(ReaderWidthControl, {
+			value: 1080,
+			editable: true,
+			onChange
+		});
 		await open(container);
 		byText(container, '.chip', '1600').click();
 		expect(onChange).toHaveBeenCalledExactlyOnceWith(1600);
@@ -77,7 +85,11 @@ describe('ReaderWidthControl', () => {
 
 	it('steps the width up by the step', async () => {
 		const onChange = vi.fn();
-		const { container } = render(ReaderWidthControl, { value: 1080, editable: true, onChange });
+		const { container } = await render(ReaderWidthControl, {
+			value: 1080,
+			editable: true,
+			onChange
+		});
 		await open(container);
 		(byAria(container, 'Increase width') as HTMLButtonElement).click();
 		expect(onChange).toHaveBeenCalledExactlyOnceWith(1100);
@@ -85,7 +97,11 @@ describe('ReaderWidthControl', () => {
 
 	it('clamps a custom value committed below the minimum', async () => {
 		const onChange = vi.fn();
-		const { container } = render(ReaderWidthControl, { value: 1080, editable: true, onChange });
+		const { container } = await render(ReaderWidthControl, {
+			value: 1080,
+			editable: true,
+			onChange
+		});
 		await open(container);
 		const input = byAria(container, 'Max width in pixels') as HTMLInputElement;
 		input.value = '100';
@@ -95,7 +111,7 @@ describe('ReaderWidthControl', () => {
 	});
 
 	it('closes on a pointer press outside the control', async () => {
-		const { container } = render(ReaderWidthControl, {
+		const { container } = await render(ReaderWidthControl, {
 			value: 1080,
 			editable: true,
 			onChange: vi.fn()
@@ -110,7 +126,7 @@ describe('ReaderWidthControl', () => {
 	});
 
 	it('stays open on a pointer press inside the popover', async () => {
-		const { container } = render(ReaderWidthControl, {
+		const { container } = await render(ReaderWidthControl, {
 			value: 1080,
 			editable: true,
 			onChange: vi.fn()
@@ -126,7 +142,7 @@ describe('ReaderWidthControl', () => {
 	});
 
 	it('cannot be opened when the report is not editable', async () => {
-		const { getByRole } = render(ReaderWidthControl, {
+		const { getByRole } = await render(ReaderWidthControl, {
 			value: undefined,
 			editable: false,
 			onChange: vi.fn()

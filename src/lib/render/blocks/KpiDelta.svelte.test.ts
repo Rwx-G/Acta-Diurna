@@ -28,8 +28,8 @@ describe('formatDelta', () => {
 });
 
 describe('KpiDelta render', () => {
-	it('renders nothing when no delta is supplied (omitted, no placeholder)', () => {
-		const { container } = render(KpiDelta, { delta: undefined });
+	it('renders nothing when no delta is supplied (omitted, no placeholder)', async () => {
+		const { container } = await render(KpiDelta, { delta: undefined });
 		expect(container.querySelector('.kpi-delta')).toBeNull();
 		expect(container.textContent?.trim()).toBe('');
 	});
@@ -40,8 +40,8 @@ describe('KpiDelta render', () => {
 		['flat', '▬', 'no change']
 	] as const)(
 		'renders the %s direction glyph (decorative) with its visually-hidden accessible word',
-		(direction, glyph, word) => {
-			const { container } = render(KpiDelta, { delta: delta({ direction }) });
+		async (direction, glyph, word) => {
+			const { container } = await render(KpiDelta, { delta: delta({ direction }) });
 			const root = container.querySelector(`.kpi-delta.kpi-delta-${direction}`) as HTMLElement;
 			expect(root).not.toBeNull();
 
@@ -54,8 +54,8 @@ describe('KpiDelta render', () => {
 		}
 	);
 
-	it('renders the signed figure and the fixed baseline label', () => {
-		const { container } = render(KpiDelta, { delta: delta() });
+	it('renders the signed figure and the fixed baseline label', async () => {
+		const { container } = await render(KpiDelta, { delta: delta() });
 		expect(container.querySelector('.figure')?.textContent?.trim()).toBe('+8 (+8%)');
 		expect(container.querySelector('.baseline')?.textContent?.trim()).toBe('vs previous issue');
 	});
