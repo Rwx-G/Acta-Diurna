@@ -10,6 +10,12 @@
 
 	let sending = $state(false);
 
+	const TLS_LABEL = {
+		starttls: 'encrypted with STARTTLS',
+		tls: 'encrypted with TLS',
+		none: 'without encryption'
+	};
+
 	// The test-send action returns `{ sent, message }`; the test-ai action returns
 	// `{ ai: { ok, message } }`; the token actions return `{ token: ... }`.
 	// Discriminate so each result renders under its own section.
@@ -74,8 +80,7 @@
 	{#if data.smtp}
 		<p class="status">
 			<span class="chip ok">SMTP configured</span>
-			Sending as <strong>{data.smtp.from}</strong> over
-			<strong>{data.smtp.tlsMode}</strong>.
+			<span>Sending as <strong>{data.smtp.from}</strong>, {TLS_LABEL[data.smtp.tlsMode]}.</span>
 		</p>
 
 		<form
@@ -136,7 +141,7 @@
 		{#if data.ai.enabled}
 			<p class="status">
 				<span class="chip ok">Enabled</span>
-				Model <strong>{data.ai.model}</strong> at <strong>{data.ai.baseUrl}</strong>.
+				<span>Model <strong>{data.ai.model}</strong> at <strong>{data.ai.baseUrl}</strong></span>
 			</p>
 
 			<form
@@ -165,7 +170,7 @@
 		{:else}
 			<p class="status">
 				<span class="chip off">Configured, disabled</span>
-				Model <strong>{data.ai.model}</strong> at <strong>{data.ai.baseUrl}</strong>.
+				<span>Model <strong>{data.ai.model}</strong> at <strong>{data.ai.baseUrl}</strong></span>
 			</p>
 			<p class="hint">
 				The endpoint is configured but generation is not enabled. Set
@@ -302,6 +307,8 @@
 
 	.status {
 		display: flex;
+		flex-wrap: wrap;
+		overflow-wrap: anywhere;
 		align-items: center;
 		gap: var(--space-3);
 		color: var(--color-ink-65);
@@ -342,12 +349,14 @@
 
 	.row {
 		display: flex;
+		flex-wrap: wrap;
 		gap: var(--space-3);
 		align-items: center;
 	}
 
 	.row input {
 		flex: 1;
+		min-width: 0;
 		padding: var(--space-2) var(--space-3);
 		font: inherit;
 		border: 1px solid var(--color-ink-25);

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { resolve } from '$app/paths';
 
 	// One header treatment for every workspace content page (Reports, Skeletons,
 	// Data sets, Settings): a title, an optional one-line lede, and an optional
@@ -10,13 +11,20 @@
 		title: string;
 		lede?: string;
 		action?: Snippet;
+		/** The report whose editor the page belongs to, linked above the title. */
+		reportId?: string;
 	}
 
-	let { title, lede, action }: Props = $props();
+	let { title, lede, action, reportId }: Props = $props();
 </script>
 
 <header class="page-header">
 	<div class="titles">
+		{#if reportId}
+			<a href={resolve('/(workspace)/reports/[id]/edit', { id: reportId })} class="back">
+				&larr; Back to editor
+			</a>
+		{/if}
 		<h1>{title}</h1>
 		{#if lede}
 			<p class="lede">{lede}</p>
@@ -41,8 +49,21 @@
 		min-width: 0;
 	}
 
+	.back {
+		display: inline-block;
+		margin-bottom: var(--space-2);
+		color: var(--color-ink-65);
+		font-size: var(--text-sm);
+		text-decoration: none;
+	}
+
+	.back:hover {
+		color: var(--color-purple);
+	}
+
 	h1 {
 		margin: 0;
+		overflow-wrap: anywhere;
 		font-size: var(--text-2xl);
 		font-weight: 600;
 		line-height: var(--leading-tight);

@@ -162,7 +162,7 @@
 		font-size: var(--text-xs);
 		text-transform: uppercase;
 		letter-spacing: 0.04em;
-		color: var(--color-ink-50);
+		color: var(--color-ink-65);
 	}
 
 	select {

@@ -89,6 +89,28 @@ describe('SeriesDiffView', () => {
 		await expect.element(getByText('Unchanged').first()).toBeVisible();
 	});
 
+	it('never says a changed block or its section is unchanged', async () => {
+		const { container } = render(SeriesDiffView, {
+			diff: {
+				kind: 'diff',
+				sections: [
+					{
+						id: 'summary',
+						title: 'Summary',
+						change: 'kept',
+						blocks: [
+							{ id: 'kpi-1', type: 'kpi', change: 'kept', dataChanged: true, contentChanged: false }
+						]
+					}
+				]
+			},
+			baseline: null
+		});
+		const tags = Array.from(container.querySelectorAll('.tag')).map((tag) => tag.textContent);
+		expect(tags).toEqual(['Updated', 'Data changed']);
+		expect(container.querySelector('.block-type')?.textContent).toBe('KPI');
+	});
+
 	it('labels the comparison with the predecessor baseline (issue label and date)', async () => {
 		const { getByTestId } = render(SeriesDiffView, {
 			diff: computedDiff(),

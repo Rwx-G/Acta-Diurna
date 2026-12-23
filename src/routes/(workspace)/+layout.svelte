@@ -158,15 +158,14 @@
 		font-size: var(--text-xs);
 		text-transform: uppercase;
 		letter-spacing: 0.04em;
-		color: var(--color-ink-50);
+		color: var(--color-ink-65);
 	}
 
 	.identity-email {
+		font-size: var(--text-sm);
 		font-weight: 600;
 		color: var(--color-ink);
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		overflow-wrap: anywhere;
 	}
 
 	.signout button {
@@ -200,5 +199,36 @@
 		box-sizing: border-box;
 		margin-inline: auto;
 		padding: var(--space-6) var(--space-5) var(--space-8);
+	}
+
+	/* On a phone the rail becomes a bar above the page, which gets the full width. */
+	@media (max-width: 760px) {
+		.workspace {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: auto 1fr;
+		}
+
+		.rail {
+			position: static;
+			height: auto;
+			flex-flow: row wrap;
+			align-items: center;
+			padding: var(--space-3) var(--space-4);
+			border-right: none;
+			border-bottom: 1px solid var(--color-ink-12);
+		}
+
+		.brand-link {
+			flex-basis: 100%;
+			margin-bottom: var(--space-2);
+		}
+
+		.account {
+			flex: 1 1 100%;
+			flex-direction: row;
+			align-items: center;
+			justify-content: space-between;
+			margin-top: var(--space-2);
+		}
 	}
 </style>

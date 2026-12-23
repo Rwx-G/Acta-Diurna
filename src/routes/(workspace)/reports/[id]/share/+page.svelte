@@ -5,6 +5,7 @@
 	import { formatUtcDateTime } from '#lib/format.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import EmptyState from '#lib/ui/EmptyState.svelte';
+	import PageHeader from '#lib/ui/PageHeader.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -93,12 +94,7 @@
 	<title>Share {data.report.title} - Acta Diurna</title>
 </svelte:head>
 
-<div class="page-header">
-	<div>
-		<a href={editPath} class="back">&larr; Back to editor</a>
-		<h1>Share &ldquo;{data.report.title}&rdquo;</h1>
-	</div>
-</div>
+<PageHeader reportId={data.report.id} title={`Share “${data.report.title}”`} />
 
 {#if !isPublished}
 	<EmptyState
@@ -287,27 +283,6 @@
 {/if}
 
 <style>
-	.page-header {
-		margin-bottom: var(--space-5);
-	}
-
-	.back {
-		display: inline-block;
-		margin-bottom: var(--space-2);
-		color: var(--color-ink-65);
-		font-size: 13px;
-		text-decoration: none;
-	}
-
-	.back:hover {
-		color: var(--color-purple);
-	}
-
-	h1 {
-		margin: 0;
-		font-size: 20px;
-	}
-
 	h2 {
 		margin: 0 0 var(--space-3);
 		font-size: 15px;
