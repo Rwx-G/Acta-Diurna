@@ -25,6 +25,7 @@ import {
 	DETAIL_FIXTURE_DOCUMENT,
 	DETAIL_FIXTURE_REPORT_ID,
 	E2E_AUTHOR_PASSWORD,
+	E2E_PORT,
 	FIXTURE_DOCUMENT,
 	FIXTURE_REPORT_ID,
 	MATRIX_FIXTURE_DOCUMENT,
@@ -37,7 +38,7 @@ import {
 	PRESENTER_FIXTURE_REPORT_ID
 } from './fixtures.ts';
 
-const PORT = 4173;
+const PORT = E2E_PORT;
 const BUILD_ENTRY = path.resolve(process.cwd(), 'build/index.js');
 
 async function seedFixture(databaseUrl: string): Promise<void> {

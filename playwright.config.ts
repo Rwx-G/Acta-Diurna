@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { AUTH_STATE } from './e2e/fixtures.ts';
+import { AUTH_STATE, E2E_BASE_URL } from './e2e/fixtures.ts';
 
 // e2e harness (story 1.6, the readiness decision): an ephemeral Postgres
 // testcontainer backs a real `node build` server with boot migrations and a
@@ -16,7 +16,6 @@ import { AUTH_STATE } from './e2e/fixtures.ts';
 // Requires Docker (GitHub Actions runners provide it). When Docker is
 // unavailable globalSetup throws and the suite fails loudly, never silently
 // passing.
-const PORT = 4173;
 
 export default defineConfig({
 	testDir: 'e2e',
@@ -33,7 +32,7 @@ export default defineConfig({
 	workers: 1,
 	reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
 	use: {
-		baseURL: `http://localhost:${PORT}`,
+		baseURL: E2E_BASE_URL,
 		trace: 'on-first-retry'
 	},
 	projects: [
