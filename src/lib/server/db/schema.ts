@@ -230,6 +230,33 @@ export const dataSets = pgTable(
 
 export type DataSetRow = typeof dataSets.$inferSelect;
 
+// An uploaded image (FR1). Referenced from documents by id only, inside JSONB, so
+// there is no foreign key from a report: the purge sweep collects the assets no
+// document mentions any more. `mime_type` is the sniffed type, never the client's.
+export const assets = pgTable(
+	'assets',
+	{
+		id: uuid('id').primaryKey(),
+		ownerId: uuid('owner_id')
+			.notNull()
+			.references(() => authors.id, { onDelete: 'restrict' }),
+		filename: text('filename').notNull(),
+		mimeType: text('mime_type').notNull(),
+		byteSize: integer('byte_size').notNull(),
+		storagePath: text('storage_path').notNull(),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(table) => [
+		index('assets_owner_id_idx').on(table.ownerId),
+		check(
+			'assets_mime_type_check',
+			sql`${table.mimeType} in ('image/png', 'image/jpeg', 'image/gif', 'image/webp')`
+		)
+	]
+);
+
+export type AssetRow = typeof assets.$inferSelect;
+
 // A share link (FR17/FR21/NFR6) points a reader at a published report. The token
 // is held two ways. `token_hash` is the SHA-256 hash-at-rest (D5, same as the
 // sessions token) and is uniquely indexed: the reader gate (story 3.3) resolves

@@ -16,9 +16,9 @@
  */
 import { unlink } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
-import { and, isNull, lt, or, isNotNull } from 'drizzle-orm';
+import { and, isNull, lt, or, isNotNull, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { accessRecords, dataSets, verificationTokens } from '$lib/server/db/schema';
+import { accessRecords, assets, dataSets, verificationTokens } from '$lib/server/db/schema';
 import type * as schema from '$lib/server/db/schema';
 import { serverEnv } from '$lib/server/env';
 import { logger } from '$lib/server/logger';
@@ -114,8 +114,35 @@ async function unlinkOrphanFile(storagePath: string): Promise<void> {
 		await unlink(resolved);
 	} catch (error) {
 		if ((error as NodeJS.ErrnoException).code === 'ENOENT') return;
-		logger.warn({ err: error, storagePath }, 'purge: failed to unlink orphan data set file');
+		logger.warn({ err: error, storagePath }, 'purge: failed to unlink orphan file');
 	}
+}
+
+/**
+ * Deletes images older than the grace window that no document references: neither
+ * a draft, a published snapshot, nor a skeleton. Documents hold the ids inside
+ * JSONB, so every reference is collected once and compared as a set.
+ */
+export async function purgeOrphanAssets(db: Db, now: Date, retentionDays: number): Promise<number> {
+	const deleted = await db
+		.delete(assets)
+		.where(
+			and(
+				lt(assets.createdAt, orphanCutoff(now, retentionDays)),
+				sql`${assets.id}::text not in (
+					select lower(ref #>> '{}')
+					from (
+						select document as doc from reports
+						union all select published_document from reports where published_document is not null
+						union all select document from skeletons
+					) as documents, jsonb_path_query(doc, '$.sections[*].blocks[*].assetId') as ref
+					where ref #>> '{}' is not null
+				)`
+			)
+		)
+		.returning({ storagePath: assets.storagePath });
+	await Promise.all(deleted.map((row) => unlinkOrphanFile(row.storagePath)));
+	return deleted.length;
 }
 
 /** Resolves the orphan retention window from the environment (default 30 days). */
@@ -172,11 +199,17 @@ export async function runPurgeSweep(db: Db, now: Date = new Date()): Promise<voi
 	try {
 		const tokens = await purgeVerificationTokens(db, now);
 		const orphans = await purgeOrphanDataSets(db, now, orphanRetentionDays());
+		const orphanAssets = await purgeOrphanAssets(db, now, orphanRetentionDays());
 		const retentionDays = accessRecordRetentionDays();
 		const accesses =
 			retentionDays === undefined ? 0 : await purgeAccessRecords(db, now, retentionDays);
 		logger.info(
-			{ verificationTokens: tokens, orphanDataSets: orphans, accessRecords: accesses },
+			{
+				verificationTokens: tokens,
+				orphanDataSets: orphans,
+				orphanAssets,
+				accessRecords: accesses
+			},
 			'purge sweep complete'
 		);
 	} catch (error) {

@@ -134,6 +134,13 @@
       "when": 1781685320331,
       "tag": "0018_share_token_cipher",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798016232402,
+      "tag": "0019_image_assets",
+      "breakpoints": true
     }
   ]
 }
